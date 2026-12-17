@@ -21,6 +21,9 @@ function out = evaluate(obj, pt)
     %     val = obj.evaluate(1);
 
     prefix = string(class(obj));
+    if nargin < 2
+        error(prefix + ":InvalidPoint", "evaluate requires an evaluation point.");
+    end
     pt = helper.chk(pt, prefix + ":InvalidPoint", ...
         "evaluation point", ...
         "numeric", "real", "vector", "finite", "Numel", obj.npar());
@@ -61,6 +64,10 @@ function out = evaluate(obj, pt)
     % symbolic rows retain their formulas without assignment metadata.
     nRows = size(coeffs, 1);
     rows = cell(1, nRows);
+    if any(cellfun(@isstruct, coeffs(:)))
+        error("pdbase:UnsupportedRateAffine", ...
+            "Rate-affine (Constant/Rate) payloads cannot be evaluated pointwise.");
+    end
     if all(cellfun('isclass', coeffs(:), 'double'))
         % Two-dimensional packing also supports sparse double coefficients.
         % Other payload types retain their arithmetic without coercion.

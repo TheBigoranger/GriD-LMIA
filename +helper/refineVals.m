@@ -1,7 +1,24 @@
 function vals = refineVals(info, obj)
     %REFINEVALS Re-express ordinary coefficients on a common refinement.
-    % The caller validates matching bounds, ordinary rows and coefficient
-    % evidence. Every target interval lies in one original physical cell.
+    %
+    %   Syntax:
+    %     vals = helper.refineVals(info, obj)
+    %
+    %   Arguments:
+    %     info - Target grid struct (Vectors, NumNodes) from helper.mkGrid.
+    %     obj  - Ordinary coefficient-backed pdbase-family object whose grid
+    %            the target refines.
+    %
+    %   Output:
+    %     vals - Nested cell-wise coefficient tree on the target grid.
+    %
+    %   Example (reached through public algebra):
+    %     A = pdmat({[0 1]}, {1, 2}, Degree=1);
+    %     B = pdmat({[0 0.5 1]}, {{1, 1}, {1, 1}}, Degree=1);
+    %     C = A + B;   % A is refined onto [0 0.5 1] by refineVals
+    %
+    %   The caller validates matching bounds, ordinary rows and coefficient
+    %   evidence. Every target interval lies in one original physical cell.
     degree = obj.Degree;
     nPar = numel(degree);
     nCoeff = prod(degree + 1);
@@ -20,15 +37,19 @@ function vals = refineVals(info, obj)
         for cellIdx = 1:nCell(dim)
             % Lower endpoints belong to the cell on their right. Using its
             % own coefficients also preserves the left limit at its upper face.
-            src = find(original <= target(cellIdx), 1, 'last');
+            % Nodes within rounding noise of an original node (see mergeGrid)
+            % belong to that node, so no cell is extrapolated past its faces.
+            tol = 8 * eps * max(abs(original([1 end])));
+            src = min(find(original <= target(cellIdx) + tol, 1, 'last'), ...
+                numel(original) - 1);
             source{dim}(cellIdx) = src;
-            if degree(dim) == 0 || ...
-                    isequal(target(cellIdx:cellIdx+1), original(src:src+1))
+            if degree(dim) == 0 || all(abs( ...
+                    target(cellIdx:cellIdx+1) - original(src:src+1)) <= tol)
                 continue
             end
             width = original(src + 1) - original(src);
-            lo = (target(cellIdx) - original(src)) / width;
-            hi = (target(cellIdx + 1) - original(src)) / width;
+            lo = max((target(cellIdx) - original(src)) / width, 0);
+            hi = min((target(cellIdx + 1) - original(src)) / width, 1);
             maps{dim}{cellIdx} = helper.bernRestrict(degree(dim), lo, hi);
         end
         % Make this axis the slowest varying index. Each column then holds
@@ -40,6 +61,7 @@ function vals = refineVals(info, obj)
     vals = helper.mkNest(nCell, @refineCell);
 
     function coeffs = refineCell(subs)
+        %REFINECELL Re-express one target cell by restricting its source cell per axis.
         src = zeros(1, nPar);
         changed = false(1, nPar);
         for axis = 1:nPar

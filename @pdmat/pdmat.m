@@ -8,6 +8,10 @@ classdef (InferiorClasses = {?sdpvar}) pdmat < pdbase
     %   Arguments:
     %     gridVectors - Parameter grid cell array or one-vector shorthand.
     %     source      - Function handle, global coefficient grid, or LocalValues.
+    %                   An explicitly empty source ({} or []) is rejected
+    %                   (pdmat:InvalidLocalValues / pdmat:InvalidSource);
+    %                   use zeros for a zero object. Single precision
+    %                   grids, coefficients and function outputs enter as double.
     %     Degree      - Optional scalar shorthand or ell-element Bernstein degree.
     %     Continuity  - Optional nonnegative integer or Inf lower bound per
     %                   direction, verified against coefficient evidence.
@@ -56,6 +60,10 @@ classdef (InferiorClasses = {?sdpvar}) pdmat < pdbase
 
     methods
         function obj = pdmat(gridVectors, source, varargin)
+            if nargin < 1 || (nargin < 2 && ~isstruct(gridVectors))
+                error("pdmat:InvalidInput", ...
+                    "pdmat requires grid vectors and a coefficient or function source.");
+            end
             if nargin == 1 && isstruct(gridVectors) && isfield(gridVectors, "PdmatInternal")
                 % Private algebra helpers supply validated metadata so an
                 % internal rewrap never repeats a user-facing warning.
@@ -99,6 +107,9 @@ classdef (InferiorClasses = {?sdpvar}) pdmat < pdbase
                 end
 
                 grid = gridVectors;
+                % Single-precision data enters as double so mixed classes
+                % never downcast later coefficient arithmetic.
+                source = toDouble(source);
                 [sz, deg, vals, continuity, summary, fh, rb] = ...
                     normSource(grid, source, degOpt, degreeSpecified, ...
                     rbOpt, contOpt, contSpecified);
@@ -199,5 +210,14 @@ function [degOpt, degreeSpecified, contOpt, contSpecified, ...
             otherwise
                 error("pdmat:UnknownOption", "Unsupported pdmat option: %s.", name);
         end
+    end
+end
+
+function val = toDouble(val)
+    %TODOUBLE Convert single-precision leaves of a numeric or cell source to double.
+    if iscell(val)
+        val = cellfun(@toDouble, val, UniformOutput=false);
+    elseif isa(val, "single")
+        val = double(val);
     end
 end

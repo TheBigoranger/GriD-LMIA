@@ -4,6 +4,9 @@ function display(obj)
     %   Syntax:
     %     A
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     This method prints to the command window and returns no value.
     %

@@ -9,6 +9,10 @@ function out = cumsum(obj, varargin)
     %
     %   direction is "forward" or "reverse", case-insensitively.
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     varargin - Optional dimension (1 or 2), as for the MATLAB function.
+    %
     %   Output:
     %     C - Same dynamic class with cumulative sums applied to each stored
     %         coefficient matrix.

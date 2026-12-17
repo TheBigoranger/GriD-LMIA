@@ -33,8 +33,11 @@ function test_numeric_equality_reuse_scalar_expansion_matrix(testCase)
 
     testCase.verifyTrue((I - I) == 0);
     testCase.verifyTrue(0 == (I - I));
-    testCase.verifyTrue(O == 1);
-    testCase.verifyTrue(1 == O);
+    % Square comparison with a nonzero scalar is ambiguous; use ones(2).
+    testCase.verifyTrue(O == ones(2));
+    testCase.verifyTrue(ones(2) == O);
+    testCase.verifyError(@() O == 1, "pdmat:AmbiguousScalarComparison");
+    testCase.verifyError(@() 1 == O, "pdmat:AmbiguousScalarComparison");
     testCase.verifyTrue(I == eye(2));
     testCase.verifyTrue(eye(2) == I);
     testCase.verifyFalse(I == 0);

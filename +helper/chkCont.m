@@ -22,8 +22,8 @@ function [tf, continuity] = chkCont(vals, nCell, degree, grids, maxOrders)
     %     [tf, c] = helper.chkCont(vals, [2 1], [2 1], ...
     %         {[0 1 3], [0 2]}, [1 0]);
     %
-    %   Existing three-input, one-output calls perform the historical C0
-    %   check. Classification compares physical derivatives through the
+    %   Without maxOrders every order through the axis degree is verified;
+    %   pass maxOrders=0 for a C0-only check. Classification compares physical derivatives through the
     %   requested order on complete tensor faces, matrix entries, and rows.
     %   Forward differences are divided by the physical cell width to the
     %   requested power; the common Bernstein derivative factor cancels
@@ -37,11 +37,7 @@ function [tf, continuity] = chkCont(vals, nCell, degree, grids, maxOrders)
         grids = arrayfun(@(n) 0:n, nCell, "UniformOutput", false);
     end
     if nargin < 5 || isempty(maxOrders)
-        if nargout < 2 && nargin == 3
-            maxOrders = zeros(1, nPar);
-        else
-            maxOrders = degree;
-        end
+        maxOrders = degree;
     elseif isscalar(maxOrders)
         maxOrders = repmat(maxOrders, 1, nPar);
     else
@@ -94,6 +90,7 @@ function [tf, continuity] = chkCont(vals, nCell, degree, grids, maxOrders)
     end
 
     function matches = orderMatches(dim, leftIndices, rightIndices, weights, widthPowers)
+        %ORDERMATCHES True when every face and rate row of one axis agrees at the given derivative order.
         matches = true;
         step = zeros(1, nPar);
         step(dim) = 1;
@@ -106,11 +103,11 @@ function [tf, continuity] = chkCont(vals, nCell, degree, grids, maxOrders)
             rhs = helper.cellGet(vals, subs + step);
             for row = 1:size(lhs, 1)
                 for faceIdx = 1:size(leftIndices, 1)
-                    leftDiff = faceDiff(lhs, leftIndices(faceIdx, :), weights, ...
-                        widthPowers(subs(dim)), row);
-                    rightDiff = faceDiff(rhs, rightIndices(faceIdx, :), weights, ...
-                        widthPowers(subs(dim) + 1), row);
-                    if ~sameMat(leftDiff, rightDiff)
+                    [leftDiff, leftMag] = faceDiff(lhs, leftIndices(faceIdx, :), ...
+                        weights, widthPowers(subs(dim)), row);
+                    [rightDiff, rightMag] = faceDiff(rhs, rightIndices(faceIdx, :), ...
+                        weights, widthPowers(subs(dim) + 1), row);
+                    if ~sameMat(leftDiff, rightDiff, max(leftMag, rightMag))
                         matches = false;
                         return
                     end
@@ -119,21 +116,30 @@ function [tf, continuity] = chkCont(vals, nCell, degree, grids, maxOrders)
         end
     end
 
-    function out = faceDiff(leaf, indices, weights, widthPower, row)
+    function [out, mag] = faceDiff(leaf, indices, weights, widthPower, row)
+        %FACEDIFF Weighted finite difference of one face (and its stencil magnitude) scaled by the physical width.
         out = 0;
+        mag = 0;
         % Retain accumulation order and exact symbolic comparison semantics.
         for k = 1:numel(weights)
             out = out + weights(k) * leaf{row, indices(k)};
+            if isnumeric(leaf{row, indices(k)})
+                % Stencil input size: the rounding noise of the difference
+                % scales with it, not with the (possibly cancelled) result.
+                mag = mag + abs(weights(k)) * norm(leaf{row, indices(k)}, 'fro');
+            end
         end
         % Exact zero derivatives stay zero when a tiny width power underflows.
         if isnumeric(out) && all(out == 0, "all")
+            mag = 0;
             return
         end
         out = out ./ widthPower;
+        mag = mag / widthPower;
     end
 end
 
-function tf = sameMat(lhs, rhs)
+function tf = sameMat(lhs, rhs, mag)
     %SAMEMAT Compare numeric faces tolerantly and affine faces exactly.
     if isa(lhs, "sdpvar") || isa(rhs, "sdpvar")
         difference = lhs - rhs;
@@ -152,14 +158,18 @@ function tf = sameMat(lhs, rhs)
         return
     end
     difference = lhs - rhs;
-    tol = 1e-9 * max([1, norm(lhs, 'fro'), norm(rhs, 'fro')]);
+    % Purely relative tolerance (no absolute floor): the jump is judged against
+    % the derivative size, plus a rounding allowance proportional to the
+    % stencil inputs, so tiny-scale data and wide cells cannot hide a real
+    % discontinuity while a large common offset does not create a false one.
+    tol = max(1e-9 * max(norm(lhs, 'fro'), norm(rhs, 'fro')), 64 * eps * mag);
     if ~isfinite(tol)
         % Compare in one common scale if finite entries overflow their norms.
         scale = max([abs(lhs(:)); abs(rhs(:))]);
         lhs = lhs / scale;
         rhs = rhs / scale;
         difference = lhs - rhs;
-        tol = 1e-9 * max([1/scale, norm(lhs, 'fro'), norm(rhs, 'fro')]);
+        tol = 1e-9 * max([norm(lhs, 'fro'), norm(rhs, 'fro')]);
     end
     tf = norm(difference, 'fro') <= tol;
 end

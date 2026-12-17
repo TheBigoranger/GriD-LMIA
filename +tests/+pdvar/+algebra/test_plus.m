@@ -188,3 +188,18 @@ function test_complete_residual_in_both_orders(testCase)
     testCase.verifyEqual(A.LocalValues,saved);
     testCase.verifyError(@() A + ones(3), 'pdvar:InvalidAddition');
 end
+
+function test_rate_bounds_metadata_alone_keeps_zero_identity(testCase)
+    % RateBounds without derivative rows must not disable the zero shortcut,
+    % matching pdmat: adding a numeric zero returns the same decision data.
+    P = pdvar(2, {[0 1 2]}, "symmetric", Degree=1, RateBounds=[-1 1]);
+    S = P + zeros(2);
+    D = P - zeros(2);
+    for out = {S, D}
+        testCase.verifyEqual(out{1}.RateBounds, [-1 1]);
+        testCase.verifyEqual(out{1}.NumRateRows, 0);
+        c0 = P.coeffs(1);
+        c1 = out{1}.coeffs(1);
+        testCase.verifyEqual(nnz(getbase(c1{1} - c0{1})), 0);
+    end
+end

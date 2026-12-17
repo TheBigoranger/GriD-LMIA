@@ -17,6 +17,9 @@ function val = evaluate(obj, pt)
     %     A = pdmat({[0 1]}, {1, 3}, Degree=1);
     %     val = A.evaluate(0.25);
 
+    if nargin < 2
+        error("pdmat:InvalidPoint", "evaluate requires an evaluation point.");
+    end
     if isempty(obj.FunctionHandle)
         % Coefficient-backed data uses the same row-aware reconstruction as
         % pdbase and pdvar; only exact function sources remain class-specific.
@@ -47,10 +50,10 @@ function val = evalHandle(obj, pt)
     end
 
     got = scanMats({raw}, "pdmat:InvalidFunctionValue", ...
-        "Each pdmat payload must be a nonempty finite real numeric matrix.");
+        "pdmat coefficient payload");
     if ~isequal(got, obj.MatrixSize)
         error("pdmat:InvalidFunctionValue", ...
             "Function handle must return the pdmat matrix size during evaluation.");
     end
-    val = raw;
+    val = double(raw);   % exact sources report double like coefficient data
 end

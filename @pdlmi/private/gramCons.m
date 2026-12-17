@@ -165,8 +165,10 @@ function plan = mkPlan(gramDeg, alpha, oneMinus, basis)
     else
         basis = chkBasis(basis, gramDeg);
     end
+    % Weighted Gram product raises the degree by twice the basis degree plus the weight powers.
     targetDeg = 2 * gramDeg + alpha + oneMinus;
     targetCount = prod(targetDeg + 1);
+    % Row-major strides map a tensor label to its flat coefficient position.
     mult = ones(1, nPar);
     for k = 1:nPar - 1
         mult(k) = prod(targetDeg(k + 1:end) + 1);
@@ -180,6 +182,7 @@ function plan = mkPlan(gramDeg, alpha, oneMinus, basis)
     output = zeros(pairCount, 1);
     outputLabels = zeros(pairCount, nPar);
     nextPair = 1;
+    % Enumerate each unordered basis pair once: label sum plus the alpha weight.
     for i = 1:nBasis
         for j = i:nBasis
             label = basis(i, :) + basis(j, :) + alpha;
@@ -190,8 +193,10 @@ function plan = mkPlan(gramDeg, alpha, oneMinus, basis)
             nextPair = nextPair + 1;
         end
     end
+    % Bernstein convolution ratios turn basis products into target coefficients.
     scales = helper.bernConvRatios(basis(left, :), gramDeg, ...
         basis(right, :), gramDeg, outputLabels, targetDeg);
+    % Split pairs into diagonal and doubled off-diagonal contributions per output label.
     for pair = 1:pairCount
         out = output(pair);
         if left(pair) == right(pair)

@@ -5,6 +5,11 @@ function obj = subsasgn(obj, S, rhs)
     %     A(rows, cols) = B
     %     A(rows, cols) = M
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     S - Index structure from MATLAB indexing: '()' with row/column subscripts, or '.' property access.
+    %     rhs - Replacement block: numeric matrix or compatible gridded object.
+    %
     %   Output:
     %     A - Updated pdmat with the selected matrix block replaced in every
     %         aligned coefficient.
@@ -50,6 +55,10 @@ function [rows, cols] = sanChk(obj, S, rhs)
         error("pdmat:UnsupportedAssignment", ...
             "pdmat does not support deletion assignment.");
     end
+    if isa(rhs, "pdvar") || isa(rhs, "sdpvar")
+        error("pdmat:UnsupportedAssignment", ...
+            "A pdmat cannot hold decision variables; assign into a pdvar instead.");
+    end
 
     if obj.SourceSummary == "function"
         error("pdmat:FunctionOnlyAlgebra", ...
@@ -60,7 +69,7 @@ function [rows, cols] = sanChk(obj, S, rhs)
 end
 
 function out = setBlock(lhs, rhs, rows, cols)
-    %ASSIGNBLOCK Replace one aligned matrix coefficient block.
+    %SETBLOCK Replace one aligned matrix coefficient block.
     out = lhs;
     out(rows, cols) = rhs;
 end

@@ -41,12 +41,11 @@ function out = mkCoeffObj(grid, vals, deg, rb, summary, continuity, sz, ...
         firstLeaf = helper.cellGet(vals, firstSubs);
         sz = size(firstLeaf{1});
     end
-    if nargin < 6 || isempty(continuity)
-        nCell = cellfun(@numel, grid) - 1;
-        [~, continuity] = helper.chkCont(vals, nCell, deg, grid);
-    elseif any(continuity < 0)
-        continuity = recoverC0(vals, grid, deg, continuity);
+    if nargin < 6
+        continuity = [];
     end
+    % One shared rule (kept identical for pdvar): infer when missing, recover C0.
+    continuity = helper.resolveCont(vals, grid, deg, continuity);
     if nargin < 8
         validationMode = "fast";
     end
@@ -69,13 +68,4 @@ function out = mkCoeffObj(grid, vals, deg, rb, summary, continuity, sz, ...
     init.FunctionHandle = [];
     init.ValidationMode = validationMode;
     out = pdmat(init);
-end
-
-function continuity = recoverC0(vals, grid, degree, continuity)
-    %RECOVERC0 Recover only lost C0 evidence after a propagated -1 bound.
-    nCell = cellfun(@numel, grid) - 1;
-    [~, recovered] = helper.chkCont(vals, nCell, degree, grid, ...
-        zeros(1, numel(grid)));
-    lost = continuity < 0;
-    continuity(lost) = recovered(lost);
 end

@@ -38,7 +38,7 @@ function [sz, deg, vals] = gridToLocal(src, vecs, optDeg, owner)
     deg = gridDeg(dims, nCell, optDeg, owner);
 
     sz = scanMats(src(:), owner + ":InvalidData", ...
-        "Each coefficient payload must be a nonempty finite real numeric matrix.");
+        "coefficient payload");
     vals = helper.mkNest(nCell, @(subs) gridCoeffs(src, subs, deg));
 end
 

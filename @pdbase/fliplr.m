@@ -4,6 +4,9 @@ function out = fliplr(obj)
     %   Syntax:
     %     out = fliplr(obj)
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     out - Same dynamic class with each coefficient matrix reversed
     %           left-to-right.

@@ -135,6 +135,10 @@ function chkLeaf(leaf, fromDeg, nRateRows, plan)
     sz = [];
     for k = 1:numel(leaf)
         val = leaf{k};
+        if isstruct(val)
+            error("pdbase:UnsupportedRateAffine", ...
+                "Rate-affine (Constant/Rate) payloads cannot be elevated.");
+        end
         if isa(val, "sdpvar")
             valid = ismatrix(val) && isreal(val) && islinear(val);
         else

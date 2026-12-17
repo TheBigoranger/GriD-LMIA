@@ -59,6 +59,7 @@ function [dims, args, spc, rateVertex] = parseArgs(obj, args)
         dims = [1 2];
     end
 
+    % A leading numeric argument selects one or two parameter axes.
     if ~isempty(args) && isnumeric(args{1})
         dims = helper.chk(args{1}, "pdmat:InvalidPlotDimensions", ...
             "plot dimensions", ...
@@ -72,6 +73,7 @@ function [dims, args, spc, rateVertex] = parseArgs(obj, args)
         args = args(2:end);
     end
 
+    % Strip SamplesPerCell and RateVertex; the rest is passed to MATLAB plot/surf.
     spc = 15;
     hasRows = obj.NumRateRows ~= 0;
     rateVertex = 1;
@@ -107,6 +109,7 @@ function [dims, args, spc, rateVertex] = parseArgs(obj, args)
             k = k + 1;
         end
     end
+    % RateVertex is meaningful only for stored derivative (rate-vertex) rows.
     if seenRate && ~hasRows
         error("pdmat:InvalidRateVertex", ...
             "RateVertex is supported only for pdmat objects with explicit rate rows.");
@@ -144,6 +147,7 @@ function h = plot1(obj, dim, args, spc, rateVertex, lbls)
         vals(k, :) = reshape(plotValue(obj, pt, rateVertex), 1, []);
     end
 
+    % Respect the caller hold state: clear only when hold is off.
     ax = gca;
     wasHold = ishold(ax);
     if ~wasHold
@@ -183,6 +187,7 @@ function h = plot2(obj, dims, args, spc, rateVertex, lbls)
         end
     end
 
+    % Default semi-transparent surfaces so overlapping entries stay visible.
     hasAlpha = false;
     for k = 1:numel(args)
         if (ischar(args{k}) || (isstring(args{k}) && isscalar(args{k}))) && ...

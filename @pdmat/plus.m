@@ -6,6 +6,10 @@ function out = plus(lhs, rhs)
     %     C = A + M
     %     C = M + A
     %
+    %   Arguments:
+    %     lhs - Left operand: gridded object, numeric matrix, or compatible sdpvar.
+    %     rhs - Right operand: gridded object, numeric matrix, or compatible sdpvar.
+    %
     %   Output:
     %     C - Coefficient-backed pdmat sum after grid and degree alignment.
     %
@@ -32,7 +36,10 @@ function out = plus(lhs, rhs)
 
         % The identity fast path must still enforce ordinary addition compatibility.
         if ~isempty(zeroVal)
-            if zeroVal.NumRateRows ~= 0 || out.NumRateRows ~= 0
+            % A size change from 1-by-1 expansion must reach knownBinOp.
+            if zeroVal.NumRateRows ~= 0 || out.NumRateRows ~= 0 || ...
+                    (~isequal(zeroVal.MatrixSize, out.MatrixSize) && ...
+                    (isequal(zeroVal.MatrixSize, [1 1]) || isequal(out.MatrixSize, [1 1])))
                 zeroVal = [];
             end
         end

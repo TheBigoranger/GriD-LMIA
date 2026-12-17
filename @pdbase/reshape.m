@@ -5,6 +5,10 @@ function out = reshape(obj, varargin)
     %     B = reshape(A, m, n)
     %     B = reshape(A, [m n])
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     varargin - New matrix size given as rows and columns.
+    %
     %   Output:
     %     B - Same dynamic class with each coefficient reshaped to [m n].
     %

@@ -19,7 +19,7 @@ function vals = chkBernstein(fh, info, deg, sz)
 
     nPar = numel(info.Vectors);
     nCell = info.NumNodes - 1;
-    [vals, lbls] = helper.fitVals(info, deg, sz, ...
+    [vals, lbls] = fitVals(info, deg, sz, ...
         @(pt) evalFcn(fh, pt, sz), "pdmat");
     nCoeff = size(lbls, 1);
 
@@ -86,7 +86,7 @@ function vals = chkBernstein(fh, info, deg, sz)
 
             % Map the forward local coordinate back into this physical cell.
             pt = bounds(:, 1).' + alpha .* (bounds(:, 2).' - bounds(:, 1).');
-            actual = evalFcn(fh, pt, sz);
+            [actual, lowPrecision] = evalFcn(fh, pt, sz);
 
             % Reconstruct with the fitted Bernstein coefficients at the probe.
             recon = zeros(sz);
@@ -94,7 +94,12 @@ function vals = chkBernstein(fh, info, deg, sz)
                 recon = recon + coeffs{k} .* probeWeights(p, k);
             end
 
-            tol = 1e-9 * max([1, norm(actual, "fro"), norm(recon, "fro")]);
+            % Single-precision sources are only accurate to their own eps.
+            relTol = 1e-9;
+            if lowPrecision
+                relTol = 16 * eps("single");
+            end
+            tol = relTol * max([1, norm(actual, "fro"), norm(recon, "fro")]);
             if norm(actual - recon, "fro") > tol
                 error("pdmat:NonBernsteinPolynomial", ...
                     "Function handle is not representable by the requested Bernstein degree.");
@@ -131,7 +136,7 @@ function weights = probeWeightsAt(degree, alpha)
     end
 end
 
-function val = evalFcn(fh, pt, sz)
+function [val, lowPrecision] = evalFcn(fh, pt, sz)
     %EVALFCN Evaluate and validate a pdmat function-handle payload.
     %
     %   PT contains one point per parameter dimension. The helper normalizes
@@ -147,10 +152,11 @@ function val = evalFcn(fh, pt, sz)
     end
 
     got = scanMats({raw}, "pdmat:InvalidFunctionValue", ...
-        "Each pdmat payload must be a nonempty finite real numeric matrix.");
+        "pdmat coefficient payload");
     if ~isequal(got, sz)
         error("pdmat:InvalidFunctionValue", ...
             "Function handle must return the same matrix size throughout Bernstein validation.");
     end
-    val = raw;
+    lowPrecision = isa(raw, "single");
+    val = double(raw);   % fit and compare in double precision
 end

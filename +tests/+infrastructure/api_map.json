@@ -10,7 +10,7 @@
     ],
     "Contract": "Restrict a source-cell polynomial to each contained physical interval without changing Bernstein orientation.",
     "Oracle": "Literal discontinuous controls, hand-computed quadratic coefficients, and independent Cox-de Boor basis evaluations at public callers.",
-    "Invalid": "Normalized internal input only; physical bounds and unsupported source modes are validated by public algebra callers."
+    "Invalid": "helper:InvalidRestriction for non-integer degree or an interval outside 0 <= lo < hi <= 1 (tests.helper.test_input_hardening)."
   },
   {
     "Owner": "helper",
@@ -121,18 +121,6 @@
   },
   {
     "Owner": "helper",
-    "Method": "fitVals",
-    "Tests": [
-      "tests.helper.test_fit_vals/test_unequal_cell_matrix_polynomial",
-      "tests.helper.test_fit_vals/test_zero_degree_axis_and_rectangular_tensor_polynomial",
-      "tests.helper.test_fit_vals/test_bilinear_tensor_corner_order"
-    ],
-    "Contract": "helper.fitVals: Compare complete public results with independently specified expectations.",
-    "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
-    "Invalid": "fixture:InvalidDegree"
-  },
-  {
-    "Owner": "helper",
     "Method": "isZero",
     "Tests": [
       "tests.helper.test_is_zero/test_numeric_zero_evidence_finite_real_nonempty",
@@ -206,7 +194,7 @@
     ],
     "Contract": "helper.rateVerts: Compare complete public results with independently specified expectations.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
-    "Invalid": "No additional rejected-input contract for this normalized-input/protocol operation; public caller validation is tested separately."
+    "Invalid": "helper:InvalidRateBounds for malformed shape, nonfinite values or lower > upper (tests.helper.test_input_hardening)."
   },
   {
     "Owner": "installation",
@@ -633,12 +621,12 @@
     "Method": "trace",
     "Tests": [
       "tests.pdbase.algebra.test_trace/test_all_cells_and_rate_rows",
-      "tests.pdbase.algebra.test_trace/test_rectangular_tensor_zero_degree_axis",
-      "tests.pdbase.algebra.test_trace/test_fixed_rate_tensor_preserves_derivative_state"
+      "tests.pdbase.algebra.test_trace/test_square_tensor_uneven_grid_unequal_degrees_with_rates",
+      "tests.pdbase.algebra.test_trace/test_nonsquare_payloads_and_vectors_are_rejected"
     ],
     "Contract": "pdbase.trace: Compare complete public results with independently specified expectations.",
     "Oracle": "Native matrix payload operations and full affine difference bases.",
-    "Invalid": "No additional rejected-input contract for this normalized-input/protocol operation; public caller validation is tested separately."
+    "Invalid": "pdbase:InvalidTrace for 2x3, 3x2, 1x3 and 3x1 payloads (tests.pdbase.algebra.test_trace/test_nonsquare_payloads_and_vectors_are_rejected)."
   },
   {
     "Owner": "pdbase",
@@ -971,7 +959,9 @@
       "tests.pdmat.matrix.test_cat/test_cat_elevate_degrees_dim_1_2",
       "tests.pdmat.matrix.test_cat/test_concatenation_validates_dimension_non_scalar_block",
       "tests.pdmat.matrix.test_cat/test_function_only_block_operands_rejected",
-      "tests.pdmat.matrix.test_cat/test_tensor_refinement_degree_alignment_and_block_order"
+      "tests.pdmat.matrix.test_cat/test_tensor_refinement_degree_alignment_and_block_order",
+      "tests.pdmat.algebra.test_scalar_object_expansion/test_addition_and_subtraction_refine_and_expand",
+      "tests.pdmat.algebra.test_scalar_object_expansion/test_concatenation_broadcasts_like_numeric_scalars"
     ],
     "Contract": "pdmat.cat: Parent forwarding supports object-first and numeric-first forms; degree alignment preserves different operand widths sharing one source degree and rejects unsupported dimensions.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
@@ -1089,11 +1079,13 @@
       "tests.pdmat.algebra.test_eq/test_equality_returns_logical_coefficient_backed",
       "tests.pdmat.algebra.test_eq/test_numeric_equality_reuse_scalar_expansion_matrix",
       "tests.pdmat.algebra.test_eq/test_equality_subtraction_owned_numeric_validation_api",
-      "tests.pdmat.algebra.test_eq/test_function_only_self_equality_rejected"
+      "tests.pdmat.algebra.test_eq/test_function_only_self_equality_rejected",
+      "tests.pdmat.algebra.test_scalar_comparison/test_square_nonzero_scalar_comparisons_error",
+      "tests.pdmat.algebra.test_scalar_comparison/test_zero_scalar_and_explicit_matrices_stay_allowed"
     ],
     "Contract": "pdmat.eq: Equality returns one logical from the coefficient-backed difference.; Numeric equality should reuse scalar expansion and matrix subtraction.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
-    "Invalid": "pdmat:InvalidEquality, pdmat:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable."
+    "Invalid": "pdmat:InvalidEquality, pdmat:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable; pdmat:AmbiguousScalarComparison for an n-by-n (n>1) operand compared with a nonzero numeric or 1-by-1 pdmat scalar."
   },
   {
     "Owner": "pdmat",
@@ -1160,11 +1152,13 @@
     "Tests": [
       "tests.pdmat.algebra.test_ge/test_residual_signs_and_operand_order",
       "tests.pdmat.algebra.test_ge/test_function_only_both_operand_orders_rejected",
-      "tests.pdmat.algebra.test_ge/test_fixed_tensor_rate_rows_export_complete_signs"
+      "tests.pdmat.algebra.test_ge/test_fixed_tensor_rate_rows_export_complete_signs",
+      "tests.pdmat.algebra.test_scalar_comparison/test_square_nonzero_scalar_comparisons_error",
+      "tests.pdmat.algebra.test_scalar_comparison/test_zero_scalar_and_explicit_matrices_stay_allowed"
     ],
     "Contract": "pdmat.ge: Compare complete public results with independently specified expectations.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
-    "Invalid": "pdmat:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable."
+    "Invalid": "pdmat:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable; pdmat:AmbiguousScalarComparison for an n-by-n (n>1) operand compared with a nonzero numeric or 1-by-1 pdmat scalar."
   },
   {
     "Owner": "pdmat",
@@ -1217,11 +1211,13 @@
     "Tests": [
       "tests.pdmat.algebra.test_le/test_residual_signs_and_operand_order",
       "tests.pdmat.algebra.test_le/test_function_only_both_operand_orders_rejected",
-      "tests.pdmat.algebra.test_le/test_fixed_tensor_rate_rows_export_complete_signs"
+      "tests.pdmat.algebra.test_le/test_fixed_tensor_rate_rows_export_complete_signs",
+      "tests.pdmat.algebra.test_scalar_comparison/test_square_nonzero_scalar_comparisons_error",
+      "tests.pdmat.algebra.test_scalar_comparison/test_zero_scalar_and_explicit_matrices_stay_allowed"
     ],
     "Contract": "pdmat.le: Compare complete public results with independently specified expectations.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
-    "Invalid": "pdmat:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable."
+    "Invalid": "pdmat:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable; pdmat:AmbiguousScalarComparison for an n-by-n (n>1) operand compared with a nonzero numeric or 1-by-1 pdmat scalar."
   },
   {
     "Owner": "pdmat",
@@ -1255,7 +1251,9 @@
       "tests.pdmat.algebra.test_minus/test_refined_tensor_subtraction_preserves_values",
       "tests.pdmat.algebra.test_minus/test_function_only_cancellation_shortcuts_rejected",
       "tests.pdmat.algebra.test_algebra_integration/test_tensor_refinement_product_transpose_and_reduction",
-      "tests.pdmat.algebra.test_minus/test_near_equal_large_coefficients_keep_nonzero_residual"
+      "tests.pdmat.algebra.test_minus/test_near_equal_large_coefficients_keep_nonzero_residual",
+      "tests.pdmat.algebra.test_scalar_object_expansion/test_addition_and_subtraction_refine_and_expand",
+      "tests.pdmat.algebra.test_scalar_object_expansion/test_concatenation_broadcasts_like_numeric_scalars"
     ],
     "Contract": "pdmat.minus: Compare complete public results with independently specified expectations.",
     "Oracle": "Native matrix payload operations and full affine difference bases.",
@@ -1358,6 +1356,7 @@
       "tests.pdmat.construction.test_constructor/test_polynomial_handles_become_coefficient_backed_when",
       "tests.pdmat.construction.test_constructor/test_each_cell_order_fitted_controls_physical",
       "tests.pdmat.construction.test_constructor/test_numeric_fallback_certify_matrix_polynomials_cell",
+      "tests.pdmat.construction.test_function_fit/test_asymmetric_interval_endpoint_certificate",
       "tests.pdmat.construction.test_constructor/test_plain_numeric_vector_accepted_as_parameter",
       "tests.pdmat.construction.test_constructor/test_function_only_construction_probe_size_without",
       "tests.pdmat.construction.test_constructor/test_scalar_global_bernstein_data_form_overlapping",
@@ -1429,7 +1428,9 @@
       "tests.pdmat.algebra.test_plus/test_ordinary_operands_broadcast_products_allow_explicit",
       "tests.pdmat.algebra.test_plus/test_complete_residual_in_both_orders",
       "tests.pdmat.algebra.test_plus/test_refinement_preserves_discontinuous_source_cell_endpoints",
-      "tests.pdmat.algebra.test_plus/test_function_only_zero_shortcuts_rejected"
+      "tests.pdmat.algebra.test_plus/test_function_only_zero_shortcuts_rejected",
+      "tests.pdmat.algebra.test_scalar_object_expansion/test_addition_and_subtraction_refine_and_expand",
+      "tests.pdmat.algebra.test_scalar_object_expansion/test_concatenation_broadcasts_like_numeric_scalars"
     ],
     "Contract": "pdmat.plus: Addition should elevate lower-degree operands before summing coefficients.; Numeric scalars should promote to compatible constant pdmat operands.",
     "Oracle": "Native matrix payload operations and full affine difference bases.",
@@ -1561,12 +1562,13 @@
     "Method": "trace",
     "Tests": [
       "tests.pdmat.algebra.test_trace/test_all_cells_and_rate_rows",
-      "tests.pdmat.algebra.test_trace/test_rectangular_tensor_maps_with_fixed_and_mixed_rates",
-      "tests.pdmat.algebra.test_trace/test_function_only_transform_rejected_without_source_change"
+      "tests.pdmat.algebra.test_trace/test_square_tensor_maps_with_fixed_and_mixed_rates",
+      "tests.pdmat.algebra.test_trace/test_function_only_transform_rejected_without_source_change",
+      "tests.pdmat.algebra.test_trace/test_nonsquare_payloads_and_vectors_are_rejected"
     ],
     "Contract": "pdmat.trace: Compare complete public results with independently specified expectations.",
     "Oracle": "Native matrix payload operations and full affine difference bases.",
-    "Invalid": "pdmat:FunctionOnlyAlgebra"
+    "Invalid": "pdmat:InvalidTrace for rectangular payloads and vectors; pdmat:FunctionOnlyAlgebra for function-only data."
   },
   {
     "Owner": "pdmat",
@@ -1707,7 +1709,9 @@
       "tests.pdvar.matrix.test_cat/test_lower_degree_blocks_elevated_coefficient_wise",
       "tests.pdvar.matrix.test_cat/test_affine_sdpvar_blocks_promote_degree_0",
       "tests.pdvar.matrix.test_cat/test_ordinary_coefficient_rows_broadcast_across",
-      "tests.pdvar.matrix.test_cat/test_tensor_mixed_rate_affine_blocks_preserve_written_order"
+      "tests.pdvar.matrix.test_cat/test_tensor_mixed_rate_affine_blocks_preserve_written_order",
+      "tests.pdvar.algebra.test_scalar_object_expansion/test_addition_and_subtraction_refine_and_expand",
+      "tests.pdvar.algebra.test_scalar_object_expansion/test_concatenation_broadcasts_like_numeric_scalars"
     ],
     "Contract": "pdvar.cat: Clear YALMIP global state so variable IDs do not leak between tests.; Lower-degree blocks are elevated before coefficient-wise concatenation.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
@@ -1804,11 +1808,13 @@
       "tests.pdvar.algebra.test_eq/test_single_distinct_rate_vertex_derivative_equality",
       "tests.pdvar.algebra.test_eq/test_once_both_sides_derivative_rows_algebra",
       "tests.pdvar.algebra.test_eq/test_elevated_tensor_identity_exports_no_constraints",
-      "tests.pdvar.algebra.test_comparisons/test_function_only_equality_rejected_in_both_orders"
+      "tests.pdvar.algebra.test_comparisons/test_function_only_equality_rejected_in_both_orders",
+      "tests.pdvar.algebra.test_scalar_comparison/test_square_nonzero_scalar_comparisons_error",
+      "tests.pdvar.algebra.test_scalar_comparison/test_zero_scalar_and_explicit_matrices_stay_allowed"
     ],
     "Contract": "pdvar.eq: Equality tests rely on isolated YALMIP handles and assignments.; Subtraction aligns grids/degrees and promotes supported ordinary operands.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
-    "Invalid": "pdvar:InvalidEqualityRows, pdvar:InvalidSubtraction, pdvar:MixedGrid; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable."
+    "Invalid": "pdvar:InvalidEqualityRows, pdvar:InvalidSubtraction, pdvar:MixedGrid; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable; pdvar:AmbiguousScalarComparison for an n-by-n (n>1) operand compared with a nonzero numeric or 1-by-1 pdmat scalar."
   },
   {
     "Owner": "pdvar",
@@ -1870,11 +1876,13 @@
     "Tests": [
       "tests.pdvar.algebra.test_ge/test_residual_signs_and_operand_order",
       "tests.pdvar.algebra.test_ge/test_tensor_fixed_rate_constraint_sign_and_order",
-      "tests.pdvar.algebra.test_ge/test_function_only_comparison_rejected_in_both_orders"
+      "tests.pdvar.algebra.test_ge/test_function_only_comparison_rejected_in_both_orders",
+      "tests.pdvar.algebra.test_scalar_comparison/test_square_nonzero_scalar_comparisons_error",
+      "tests.pdvar.algebra.test_scalar_comparison/test_zero_scalar_and_explicit_matrices_stay_allowed"
     ],
     "Contract": "pdvar.ge: Compare complete public results with independently specified expectations.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
-    "Invalid": "pdvar:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable."
+    "Invalid": "pdvar:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable; pdvar:AmbiguousScalarComparison for an n-by-n (n>1) operand compared with a nonzero numeric or 1-by-1 pdmat scalar."
   },
   {
     "Owner": "pdvar",
@@ -1926,11 +1934,13 @@
     "Tests": [
       "tests.pdvar.algebra.test_le/test_residual_signs_and_operand_order",
       "tests.pdvar.algebra.test_le/test_tensor_fixed_rate_constraint_sign_and_order",
-      "tests.pdvar.algebra.test_le/test_function_only_comparison_rejected_in_both_orders"
+      "tests.pdvar.algebra.test_le/test_function_only_comparison_rejected_in_both_orders",
+      "tests.pdvar.algebra.test_scalar_comparison/test_square_nonzero_scalar_comparisons_error",
+      "tests.pdvar.algebra.test_scalar_comparison/test_zero_scalar_and_explicit_matrices_stay_allowed"
     ],
     "Contract": "pdvar.le: Compare complete public results with independently specified expectations.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
-    "Invalid": "pdvar:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable."
+    "Invalid": "pdvar:InvalidSubtraction; Function-only coefficient evidence rejected, including zero/cancellation paths where applicable; pdvar:AmbiguousScalarComparison for an n-by-n (n>1) operand compared with a nonzero numeric or 1-by-1 pdmat scalar."
   },
   {
     "Owner": "pdvar",
@@ -1961,7 +1971,9 @@
       "tests.pdvar.algebra.test_minus/test_complete_residual_in_both_orders",
       "tests.pdvar.algebra.test_minus/test_integer_zero_rejected_and_floating_identity_preserved",
       "tests.pdvar.algebra.test_minus/test_tensor_refinement_and_anisotropic_subtraction",
-      "tests.pdvar.algebra.test_minus/test_function_only_rejection_survives_cancelled_decision"
+      "tests.pdvar.algebra.test_minus/test_function_only_rejection_survives_cancelled_decision",
+      "tests.pdvar.algebra.test_scalar_object_expansion/test_addition_and_subtraction_refine_and_expand",
+      "tests.pdvar.algebra.test_scalar_object_expansion/test_concatenation_broadcasts_like_numeric_scalars"
     ],
     "Contract": "pdvar.minus: Compare complete public results with independently specified expectations.",
     "Oracle": "Native matrix payload operations and full affine difference bases.",
@@ -2115,7 +2127,9 @@
       "tests.pdvar.algebra.test_plus/test_restrict_coarse_quadratic_at_alpha_5",
       "tests.pdvar.algebra.test_plus/test_complete_residual_in_both_orders",
       "tests.pdvar.algebra.test_plus/test_tensor_refinement_preserves_full_affine_bases",
-      "tests.pdvar.algebra.test_plus/test_cancelled_decision_still_rejects_function_only_partner"
+      "tests.pdvar.algebra.test_plus/test_cancelled_decision_still_rejects_function_only_partner",
+      "tests.pdvar.algebra.test_scalar_object_expansion/test_addition_and_subtraction_refine_and_expand",
+      "tests.pdvar.algebra.test_scalar_object_expansion/test_concatenation_broadcasts_like_numeric_scalars"
     ],
     "Contract": "pdvar.plus: Clear YALMIP global state so variable IDs do not leak between tests.; Numeric constants become degree-0 data and are elevated to degree 1.",
     "Oracle": "Native matrix payload operations and full affine difference bases.",
@@ -2262,12 +2276,12 @@
     "Method": "trace",
     "Tests": [
       "tests.pdvar.algebra.test_trace/test_all_cells_and_rate_rows",
-      "tests.pdvar.algebra.test_trace/test_rectangular_tensor_diagonal_sum_ordinary",
-      "tests.pdvar.algebra.test_trace/test_rectangular_tensor_diagonal_sum_fixed"
+      "tests.pdvar.algebra.test_trace/test_square_tensor_uneven_grid_unequal_degrees_with_rates",
+      "tests.pdvar.algebra.test_trace/test_nonsquare_payloads_and_vectors_are_rejected"
     ],
     "Contract": "pdvar.trace: Compare complete public results with independently specified expectations.",
     "Oracle": "Native matrix payload operations and full affine difference bases.",
-    "Invalid": "No additional rejected-input contract for this normalized-input/protocol operation; public caller validation is tested separately."
+    "Invalid": "pdvar:InvalidTrace for rectangular payloads and vectors (tests.pdvar.algebra.test_trace/test_nonsquare_payloads_and_vectors_are_rejected)."
   },
   {
     "Owner": "pdvar",
@@ -2383,5 +2397,489 @@
     "Contract": "pdvar.width: Compare complete public results with independently specified expectations.",
     "Oracle": "Explicit expected values, symbols, metadata and errors in the named behavioral cases.",
     "Invalid": "pdbase:InvalidCellSubs"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "permute",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_permute_ipermute_circshift_kron_raise_unsupported_operation"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdbase:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "ipermute",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_permute_ipermute_circshift_kron_raise_unsupported_operation"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdbase:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "circshift",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_permute_ipermute_circshift_kron_raise_unsupported_operation"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdbase:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "kron",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_permute_ipermute_circshift_kron_raise_unsupported_operation"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdbase:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "lt",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdbase:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "gt",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdbase:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "ne",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdbase:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "power",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdbase:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "mpower",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdbase:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "mrdivide",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_division_and_times_need_one_object_and_a_scalar"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdbase:UnsupportedOperator, pdbase:InvalidDivisor"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "rdivide",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_division_and_times_need_one_object_and_a_scalar"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdbase:UnsupportedOperator, pdbase:InvalidDivisor"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "mldivide",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_division_and_times_need_one_object_and_a_scalar"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdbase:UnsupportedOperator, pdbase:InvalidDivisor"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "ldivide",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_division_and_times_need_one_object_and_a_scalar"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdbase:UnsupportedOperator, pdbase:InvalidDivisor"
+  },
+  {
+    "Owner": "pdbase",
+    "Method": "times",
+    "Tests": [
+      "tests.pdbase.matrix.test_unsupported_operations/test_division_and_times_need_one_object_and_a_scalar"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdbase:UnsupportedOperator, pdbase:InvalidDivisor"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "permute",
+    "Tests": [
+      "tests.pdmat.matrix.test_unsupported_operations/test_shape_operations_raise_unsupported_operation"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdmat:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "ipermute",
+    "Tests": [
+      "tests.pdmat.matrix.test_unsupported_operations/test_shape_operations_raise_unsupported_operation"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdmat:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "circshift",
+    "Tests": [
+      "tests.pdmat.matrix.test_unsupported_operations/test_shape_operations_raise_unsupported_operation"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdmat:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "kron",
+    "Tests": [
+      "tests.pdmat.matrix.test_unsupported_operations/test_shape_operations_raise_unsupported_operation"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdmat:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "lt",
+    "Tests": [
+      "tests.pdmat.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdmat:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "gt",
+    "Tests": [
+      "tests.pdmat.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdmat:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "ne",
+    "Tests": [
+      "tests.pdmat.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdmat:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "power",
+    "Tests": [
+      "tests.pdmat.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdmat:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "mpower",
+    "Tests": [
+      "tests.pdmat.matrix.test_unsupported_operations/test_ordering_and_power_operators_raise_unsupported_operator"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdmat:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "mrdivide",
+    "Tests": [
+      "tests.pdmat.algebra.test_scalar_division/test_division_forms_scale_every_coefficient",
+      "tests.pdmat.algebra.test_scalar_division/test_matrix_payload_and_negative_divisor",
+      "tests.pdmat.algebra.test_scalar_division/test_invalid_divisors_and_operands_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdmat:UnsupportedOperator, pdmat:InvalidDivisor"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "rdivide",
+    "Tests": [
+      "tests.pdmat.algebra.test_scalar_division/test_division_forms_scale_every_coefficient",
+      "tests.pdmat.algebra.test_scalar_division/test_matrix_payload_and_negative_divisor",
+      "tests.pdmat.algebra.test_scalar_division/test_invalid_divisors_and_operands_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdmat:UnsupportedOperator, pdmat:InvalidDivisor"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "mldivide",
+    "Tests": [
+      "tests.pdmat.algebra.test_scalar_division/test_division_forms_scale_every_coefficient",
+      "tests.pdmat.algebra.test_scalar_division/test_matrix_payload_and_negative_divisor",
+      "tests.pdmat.algebra.test_scalar_division/test_invalid_divisors_and_operands_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdmat:UnsupportedOperator, pdmat:InvalidDivisor"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "ldivide",
+    "Tests": [
+      "tests.pdmat.algebra.test_scalar_division/test_division_forms_scale_every_coefficient",
+      "tests.pdmat.algebra.test_scalar_division/test_matrix_payload_and_negative_divisor",
+      "tests.pdmat.algebra.test_scalar_division/test_invalid_divisors_and_operands_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdmat:UnsupportedOperator, pdmat:InvalidDivisor"
+  },
+  {
+    "Owner": "pdmat",
+    "Method": "times",
+    "Tests": [
+      "tests.pdmat.algebra.test_scalar_division/test_division_forms_scale_every_coefficient",
+      "tests.pdmat.algebra.test_scalar_division/test_matrix_payload_and_negative_divisor",
+      "tests.pdmat.algebra.test_scalar_division/test_invalid_divisors_and_operands_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdmat:UnsupportedOperator, pdmat:InvalidDivisor"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "permute",
+    "Tests": [
+      "tests.pdvar.matrix.test_unsupported_operations/test_unsupported_shape_operations_and_plot"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdvar:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "ipermute",
+    "Tests": [
+      "tests.pdvar.matrix.test_unsupported_operations/test_unsupported_shape_operations_and_plot"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdvar:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "circshift",
+    "Tests": [
+      "tests.pdvar.matrix.test_unsupported_operations/test_unsupported_shape_operations_and_plot"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdvar:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "kron",
+    "Tests": [
+      "tests.pdvar.matrix.test_unsupported_operations/test_unsupported_shape_operations_and_plot"
+    ],
+    "Contract": "Reject matrix-shape operations that have no cell-wise Bernstein meaning instead of returning the object unchanged.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdvar:UnsupportedOperation"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "lt",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdvar:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "gt",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdvar:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "ne",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdvar:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "power",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdvar:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "mpower",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Reject relations and powers that have no PD-LMI meaning with a clear operator error.",
+    "Oracle": "Public error identifier asserted for the calling class.",
+    "Invalid": "pdvar:UnsupportedOperator"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "mrdivide",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_division_forms_scale_affine_coefficients",
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdvar:UnsupportedOperator, pdvar:InvalidDivisor"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "rdivide",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_division_forms_scale_affine_coefficients",
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdvar:UnsupportedOperator, pdvar:InvalidDivisor"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "mldivide",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_division_forms_scale_affine_coefficients",
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdvar:UnsupportedOperator, pdvar:InvalidDivisor"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "ldivide",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_division_forms_scale_affine_coefficients",
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdvar:UnsupportedOperator, pdvar:InvalidDivisor"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "times",
+    "Tests": [
+      "tests.pdvar.algebra.test_scalar_division/test_division_forms_scale_affine_coefficients",
+      "tests.pdvar.algebra.test_scalar_division/test_invalid_divisors_and_operators_error"
+    ],
+    "Contract": "Scalar division and element-wise scaling equal multiplication by the reciprocal or scalar; object or matrix operands are rejected.",
+    "Oracle": "Hand-halved or hand-scaled literal coefficients and affine bases; explicit error identifiers for invalid operands.",
+    "Invalid": "pdvar:UnsupportedOperator, pdvar:InvalidDivisor"
+  },
+  {
+    "Owner": "pdvar",
+    "Method": "plot",
+    "Tests": [
+      "tests.pdvar.matrix.test_unsupported_operations/test_unsupported_shape_operations_and_plot"
+    ],
+    "Contract": "Plotting a decision-variable object is rejected; plot value(P) instead.",
+    "Oracle": "Public error identifier asserted.",
+    "Invalid": "pdvar:UnsupportedPlot"
+  },
+  {
+    "Owner": "helper",
+    "Method": "normCont",
+    "Tests": [
+      "tests.helper.test_norm_cont/test_scalar_expands_and_saturates_per_direction",
+      "tests.helper.test_norm_cont/test_vector_request_is_kept_per_axis",
+      "tests.helper.test_norm_cont/test_validation_only_call_skips_saturation",
+      "tests.helper.test_norm_cont/test_invalid_requests_use_owner_identifier"
+    ],
+    "Contract": "Validate a public Continuity request and saturate matched or single-cell axes to Inf for pdmat and pdvar.",
+    "Oracle": "Hand-derived orders per axis.",
+    "Invalid": "owner:InvalidContinuity"
+  },
+  {
+    "Owner": "helper",
+    "Method": "resolveCont",
+    "Tests": [
+      "tests.helper.test_resolve_cont/test_missing_request_infers_every_order",
+      "tests.helper.test_resolve_cont/test_lost_bound_recovers_only_c0",
+      "tests.helper.test_resolve_cont/test_discontinuous_data_keeps_lost_bound",
+      "tests.helper.test_resolve_cont/test_nonnegative_request_is_returned_unchanged",
+      "tests.helper.test_resolve_cont/test_per_axis_recovery_touches_only_lost_axes"
+    ],
+    "Contract": "Infer full continuity for rebuilt data, or recover only C0 from a propagated -1 bound, identically for pdmat and pdvar.",
+    "Oracle": "Hand-built Bernstein controls with known seam orders.",
+    "Invalid": "Internal normalized inputs only; chkCont validates shapes (helper:InvalidContinuityInput)."
+  },
+  {
+    "Owner": "pdlmi",
+    "Method": "useDirect",
+    "Tests": [
+      "tests.pdlmi.certificates.test_use_direct/test_every_relaxation_returns_to_direct",
+      "tests.pdlmi.certificates.test_use_direct/test_use_direct_is_idempotent_and_keeps_relation",
+      "tests.pdlmi.certificates.test_use_direct/test_bad_arguments_are_rejected"
+    ],
+    "Contract": "Rebuild any wrapper with every relaxation cleared, equal to pdlmi(Residual, Relation).",
+    "Oracle": "Constraint-by-constraint affine bases compared with a freshly built Direct wrapper.",
+    "Invalid": "pdlmi:InvalidApplyOptions for positional arguments; pdlmi:InvalidValidationMode for a malformed mode."
   }
 ]

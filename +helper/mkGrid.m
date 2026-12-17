@@ -33,9 +33,10 @@ function info = mkGrid(grid, owner)
         v = helper.chk(grid{k}, owner + ":InvalidGridVector", ...
             "grid vector", ...
             "numeric", "real", "vector", "finite", "increasing", "MinNumel", 2);
-        if isinteger(v)
-            % Coordinates must not inherit integer subtraction/division rules.
-            % Reject adjacent 64-bit nodes that collapse on double conversion.
+        if ~isa(v, "double")
+            % Coordinates are always double: integer grids must not inherit
+            % integer arithmetic and single grids must not downcast results.
+            % Reject adjacent nodes that collapse on double conversion.
             v = double(v);
             helper.chk(v, owner + ":InvalidGridVector", "grid vector", "increasing");
         end

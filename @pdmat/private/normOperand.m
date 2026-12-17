@@ -32,7 +32,10 @@ function data = normOperand(grid, val, reqSize, rb, errId)
             error("pdmat:FunctionOnlyAlgebra", ...
                 "Function-backed pdmat objects need explicit Bernstein coefficient evidence for this operation.");
         end
-        if ~isempty(reqSize) && ~isequal(val.MatrixSize, reqSize)
+        % A 1-by-1 pdmat expands like a numeric scalar (applied below).
+        expand = ~isempty(reqSize) && isequal(val.MatrixSize, [1 1]) && ...
+            ~isequal(reqSize, [1 1]);
+        if ~isempty(reqSize) && ~isequal(val.MatrixSize, reqSize) && ~expand
             error(errId, "pdmat matrix sizes are incompatible for this operation.");
         end
         if ~isempty(val.RateBounds) && ...
@@ -58,6 +61,10 @@ function data = normOperand(grid, val, reqSize, rb, errId)
             data.LocalValues = helper.refineVals(info, val);
         end
         data.Continuity = val.Continuity;
+        if expand
+            data.LocalValues = expandScalar(data.LocalValues, reqSize);
+            data.MatrixSize = reqSize;
+        end
         return
     end
 
@@ -65,6 +72,9 @@ function data = normOperand(grid, val, reqSize, rb, errId)
     helper.chk(val, errId, "numeric operand", ...
         "numeric", "floating", "real", "finite", "matrix", "nonempty");
 
+    if isa(val, "single")
+        val = double(val);   % mixed single/double operands never downcast
+    end
     if isempty(reqSize)
         mat = val;
     elseif isscalar(val)
@@ -81,4 +91,14 @@ function data = normOperand(grid, val, reqSize, rb, errId)
     data.LocalValues = helper.mkNest(nCell, @(~) {mat});
     data.Continuity = inf(1, numel(grid));
     data.NumRateRows = 0;
+end
+
+function vals = expandScalar(vals, sz)
+    %EXPANDSCALAR Repeat every 1-by-1 coefficient of a nested tree to size sz.
+    % Kept in sync with @pdvar/private/normOperand.m.
+    if iscell(vals)
+        vals = cellfun(@(v) expandScalar(v, sz), vals, UniformOutput=false);
+    else
+        vals = repmat(vals, sz);
+    end
 end

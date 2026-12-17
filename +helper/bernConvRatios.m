@@ -8,6 +8,10 @@ function ratios = bernConvRatios(lhsLabels, lhsDegree, ...
     %     ratios = helper.bernConvRatios(lhsLabels, lhsDegree, ...
     %         rhsLabels, rhsDegree, outputLabels, outputDegree)
     %
+    %   Example:
+    %     labels = [0; 1];
+    %     ratios = helper.bernConvRatios(labels, 1, labels, 1);
+    %
     %   The four-argument form infers summed output labels and degrees. The
     %   six-argument form supports shifted Gram outputs such as multiplication
     %   by alpha^a*(1-alpha)^b.
@@ -47,6 +51,7 @@ function ratios = bernConvRatios(lhsLabels, lhsDegree, ...
 end
 
 function out = logBinom(degree, labels)
+    %LOGBINOM Log of the binomial coefficient, stable for large degrees.
     out = gammaln(degree + 1) - gammaln(labels + 1) ...
         - gammaln(degree - labels + 1);
 end

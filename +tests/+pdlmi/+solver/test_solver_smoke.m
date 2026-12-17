@@ -233,3 +233,44 @@ function test_composed_fixed_rate_certificate_and_infeasible_control(testCase)
     impossible = optimize([P >= 2 * eye(2), P <= eye(2)], [], options);
     testCase.verifyEqual(impossible.problem, 1, impossible.info);
 end
+
+function test_two_parameter_uneven_grid_feasible_and_infeasible_controls(testCase)
+    % Two-parameter uneven grid with unequal degrees [1 2] and noncommuting data.
+    yalmip("clear");
+    grid = {[0 .3 1], [-1 2]};
+    A1 = [0 .5; .2 0];
+    A2 = [-.1 0; .3 -.2];
+    opts = sdpsettings('solver', testCase.TestData.Solver, 'verbose', 0);
+    for stable = [true false]
+        % Stable control: A0 = [-2 1; 0 -3]; hand-checked symmetric part
+        % stays negative definite, so P = I is a Lyapunov certificate.
+        % Unstable control: A0 = diag(1, -3) keeps an eigenvalue near 0.6..1.
+        if stable
+            A0 = [-2 1; 0 -3];
+        else
+            A0 = [1 0; 0 -3];
+        end
+        A = pdmat(grid, @(x, y) A0 + x * A1 + y^2 * A2, Degree=[1 2]);
+        P = pdvar(2, grid, Degree=[1 1]);
+        decay = P * A + A' * P <= -1e-3 * eye(2);
+        lower = P >= eye(2);
+        F = [decay.toYalmip, lower.toYalmip];
+        sol = optimize(F, [], opts);
+        if stable
+            testCase.verifyEqual(sol.problem, 0, sol.info);
+            tests.infrastructure.verify_solved(testCase, F);
+            Pv = value(P);
+            % Independent residual check on a 7-by-7 sample grid.
+            for x = linspace(0, 1, 7)
+                for y = linspace(-1, 2, 7)
+                    p = Pv.evaluate([x y]);
+                    a = A0 + x * A1 + y^2 * A2;
+                    testCase.verifyLessThanOrEqual( ...
+                        max(eig(p * a + a' * p + 1e-3 * eye(2))), 1e-7);
+                end
+            end
+        else
+            testCase.verifyNotEqual(sol.problem, 0);
+        end
+    end
+end

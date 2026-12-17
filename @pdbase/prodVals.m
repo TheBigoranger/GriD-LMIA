@@ -59,6 +59,7 @@ function vals = prodVals(obj, lhsVals, lhsDeg, rhsVals, rhsDeg, ...
     vals = helper.mkNest(nCell, @prodAt);
 
     function coeffs = prodAt(subs)
+        %PRODAT Return the coefficient tree of one operand at a physical-cell subscript.
         lhs = helper.cellGet(lhsVals, subs);
         rhs = helper.cellGet(rhsVals, subs);
         doChk = validationMode == "strict" || firstCell;
@@ -107,6 +108,7 @@ function out = prodRow(lhs, rhs, plan)
         out = cellfun(@(val) val * rhs{1}, lhs, UniformOutput=false);
         return
     end
+    % The known (numeric) factor is contracted natively; the other side may be affine.
     knownLeft = all(cellfun(@isnumeric, lhs));
     lhsSize = size(lhs{1});
     rhsSize = size(rhs{1});
@@ -130,11 +132,13 @@ function out = prodRow(lhs, rhs, plan)
         blockSize = size(lhs{1}, 2);
     end
 
+    % Each output coefficient sums weighted pairs (left index, right index, Bernstein weight).
     out = cell(1, plan.OutputCount);
     for outIdx = 1:plan.OutputCount
         pairs = plan.Pairs{outIdx};
         scales = plan.Scales{outIdx};
         nPair = size(pairs, 1);
+        % Gather the selected pairs into one block product to keep operand order.
         if knownLeft
             left = cell(1, nPair);
             for k = 1:nPair

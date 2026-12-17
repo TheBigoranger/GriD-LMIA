@@ -61,15 +61,32 @@ function [vals, labels] = fitVals(info, deg, sz, evalFcn, owner)
     vals = helper.mkNest(nCell, @fitCell);
 
     function coeffs = fitCell(subs)
+        %FITCELL Fit one cell: sample at Bernstein nodes and solve for its controls.
         bounds = zeros(nPar, 2);
         for p = 1:nPar
             bounds(p, :) = vecs{p}(subs(p):(subs(p) + 1));
         end
+        lower = bounds(:, 1).';
+        upper = bounds(:, 2).';
+        width = upper - lower;
         samples = cell(1, nCoeff);
         for s = 1:nCoeff
-            pt = bounds(:, 1).' + alphas(s, :) .* ...
-                (bounds(:, 2).' - bounds(:, 1).');
+            % Anchor each coordinate at its nearer knot to preserve endpoints exactly.
+            alpha = alphas(s, :);
+            nearUpper = alpha > 0.5;
+            pt = lower + alpha .* width;
+            pt(nearUpper) = upper(nearUpper) - (1 - alpha(nearUpper)) .* width(nearUpper);
             samples{s} = evalFcn(pt);
+            if isa(samples{s}, "single")
+                samples{s} = double(samples{s});   % never downcast the fit
+            end
+            % A malformed sample would silently corrupt every coefficient.
+            if ~(isnumeric(samples{s}) && isreal(samples{s}) && ...
+                    isequal(size(samples{s}), sz) && ...
+                    all(isfinite(samples{s}), 'all'))
+                error(owner + ":InvalidFunctionOutput", ...
+                    "The function must return a finite real numeric %dx%d matrix.", sz(1), sz(2));
+            end
         end
         coeffs = cell(1, nCoeff);
         for c = 1:nCoeff

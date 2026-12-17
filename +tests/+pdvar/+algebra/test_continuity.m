@@ -67,3 +67,13 @@ function test_unary_structural_elevation_refinement_zero_and_recovery(testCase)
     testCase.verifyEqual(recovered.Continuity, Inf);
     testCase.verifyTrue(helper.isZero(recovered.LocalValues, "vals"));
 end
+
+function test_two_axis_continuity_follows_minimum_per_direction(testCase)
+    % Hand-derived rule: the sum keeps the weaker proven order on each axis.
+    P = pdvar(1, {[0 1 3], [-2 0 4]}, Degree=[3 2], Continuity=[2 1]);
+    Q = pdvar(1, {[0 2 3], [-2 1 4]}, Degree=[1 3], Continuity=[0 Inf]);
+    S = P + Q;
+    testCase.verifyEqual(S.Continuity, [0 1]);
+    testCase.verifyEqual(S.Degree, [3 3]);
+    testCase.verifyEqual(S.GridInfo.Vectors, {[0 1 2 3], [-2 0 1 4]});
+end

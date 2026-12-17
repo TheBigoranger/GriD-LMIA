@@ -6,6 +6,10 @@ function out = minus(lhs, rhs)
     %     C = P - M
     %     C = M - P
     %
+    %   Arguments:
+    %     lhs - Left operand: gridded object, numeric matrix, or compatible sdpvar.
+    %     rhs - Right operand: gridded object, numeric matrix, or compatible sdpvar.
+    %
     %   Output:
     %     C - pdvar affine expression after grid, degree, and rate-row
     %         alignment.
@@ -16,15 +20,18 @@ function out = minus(lhs, rhs)
 
     if isa(lhs, "pdvar") && (isa(rhs, "pdvar") || isa(rhs, "pdmat")) && ...
             helper.isZero(rhs, "obj") && ...
-            isempty(lhs.RateBounds) && isempty(rhs.RateBounds)
+            lhs.NumRateRows == 0 && rhs.NumRateRows == 0 && ...
+            ~(isa(rhs, "pdmat") && isequal(rhs.MatrixSize, [1 1]) && ...
+            ~isequal(lhs.MatrixSize, [1 1]))
         % The identity fast path must still enforce ordinary subtraction compatibility.
         if ~isequal(rhs.MatrixSize, lhs.MatrixSize)
             error("pdvar:InvalidSubtraction", ...
                 "pdvar operand matrix sizes are incompatible for this operation.");
         end
+        rb = lhs.pickRateBounds("pdvar:InvalidSubtraction", rhs, lhs);
         grid = lhs.mergeGrid("pdvar:MixedGrid", rhs, lhs);
-        % A finer zero grid still changes the affine certificate partition.
-        if isequal(grid, lhs.GridInfo.Vectors)
+        % A finer zero grid or changed rate bounds must reach affineBinOp.
+        if isequal(grid, lhs.GridInfo.Vectors) && isequal(rb, lhs.RateBounds)
             out = lhs;
             return
         end

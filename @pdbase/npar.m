@@ -5,6 +5,9 @@ function n = npar(obj)
     %     n = npar(obj)
     %     n = obj.npar()
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     n - Number of parameter directions in the stored grid.
     %

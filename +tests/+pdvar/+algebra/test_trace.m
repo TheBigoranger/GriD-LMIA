@@ -3,19 +3,22 @@ function tests = test_trace
     tests = functiontests(localfunctions);
 end
 
-function test_rectangular_tensor_diagonal_sum_ordinary(testCase)
-    % Nonuniform tensor cells and ordinary rate storage expose payload and row-order drift.
-    tests.infrastructure.verify_tensor_transform(testCase, "pdvar", ...
-        @(x) trace(x), "ordinary", @(x) sum(diag(x)));
-end
-
-function test_rectangular_tensor_diagonal_sum_fixed(testCase)
-    % Nonuniform tensor cells and fixed rate storage expose payload and row-order drift.
-    tests.infrastructure.verify_tensor_transform(testCase, "pdvar", ...
-        @(x) trace(x), "fixed", @(x) sum(diag(x)));
+function test_square_tensor_uneven_grid_unequal_degrees_with_rates(testCase)
+    for mode = ["ordinary", "fixed", "mixed"]
+        tests.infrastructure.verify_square_trace(testCase, "pdvar", mode);
+    end
 end
 
 function test_all_cells_and_rate_rows(testCase)
     % Compare complete payloads, including symbolic identities and source state.
     tests.infrastructure.verify_transform(testCase, "pdvar", @(x) trace(x));
+end
+
+function test_nonsquare_payloads_and_vectors_are_rejected(testCase)
+    for sz = {[2 3], [3 2], [1 3], [3 1]}
+        P = pdvar(sz{1}(1), sz{1}(2), {[0 1 2]}, Degree=1);
+        saved = P.LocalValues;
+        testCase.verifyError(@() trace(P), "pdvar:InvalidTrace");
+        testCase.verifyEqual(P.LocalValues, saved);
+    end
 end

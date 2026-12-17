@@ -66,16 +66,21 @@ function test_proven_numeric_zeros_identities_only_size(testCase)
     testCase.verifyTrue(isequal(A + 0, A));
     testCase.verifyTrue(isequal(zeros(1) + A, A));
 
+    % A 1-by-1 pdmat now expands like a numeric scalar: 0 + s*ones(2).
     matrixZero = pdmat({[0 1]}, {zeros(2), zeros(2)}, Degree=1);
     scalarData = pdmat({[0 1]}, {1, 2}, Degree=1);
-    testCase.verifyError(@() matrixZero + scalarData, ...
-        "pdmat:InvalidAddition");
+    S = matrixZero + scalarData;
+    testCase.verifyEqual(S.evaluate(.25), 1.25 * ones(2), AbsTol=1e-14);
+    wide = pdmat({[0 1]}, {zeros(2, 3), zeros(2, 3)}, Degree=1);
+    testCase.verifyError(@() matrixZero + wide, "pdmat:InvalidAddition");
 
     otherGrid = pdmat({[0 2]}, {1, 2}, Degree=1);
     testCase.verifyError(@() Z + otherGrid, "pdmat:MixedGrid");
 
     matrixZero = pdmat({[0 1]}, {zeros(2), zeros(2)}, Degree=1);
-    testCase.verifyError(@() A - matrixZero, ...
+    D = A - matrixZero;     % 1-by-1 A expands: (1 + x)*ones(2)
+    testCase.verifyEqual(D.evaluate(.5), 1.5 * ones(2), AbsTol=1e-14);
+    testCase.verifyError(@() matrixZero - wide, ...
         "pdmat:InvalidSubtraction");
 end
 
@@ -233,5 +238,38 @@ function test_refinement_preserves_single_and_sparse_numeric_payloads(testCase)
                     full(double(expected{c}{k})),AbsTol=2e-6);
             end
         end
+    end
+end
+
+function test_nearly_equal_knots_do_not_create_sliver_cells(testCase)
+    % Knots differing by rounding noise (0.3 vs 0.1+0.2) must merge into one node.
+    A = pdmat({[0 0.3 1]}, {{0, 0.3}, {0.3, 1}}, Degree=1);
+    B = pdmat({[0 0.1+0.2 1]}, {{0, 0.3}, {0.3, 1}}, Degree=1);
+    C = A + B;
+    testCase.verifyEqual(numel(C.GridInfo.Vectors{1}), 3);
+    testCase.verifyGreaterThan(min(diff(C.GridInfo.Vectors{1})), 0.29);
+    % Hand arithmetic: A and B are both the piecewise-linear identity map.
+    testCase.verifyEqual(C.evaluate(0.3), 0.6, AbsTol=1e-12);
+    testCase.verifyEqual(C.evaluate(0.65), 1.3, AbsTol=1e-12);
+    % Genuinely distinct nearby knots remain distinct.
+    D = pdmat({[0 0.3+1e-6 1]}, {{0, 0.3}, {0.3, 1}}, Degree=1);
+    E = A + D;
+    testCase.verifyEqual(numel(E.GridInfo.Vectors{1}), 4);
+end
+
+function test_three_axis_uneven_grids_with_unequal_degrees_sum_pointwise(testCase)
+    % Two polynomials on different refinements of a 3-parameter uneven grid.
+    f = @(x, y, z) x^2 * y + 3;          % degrees [2 1 0]
+    g = @(x, y, z) x * y^2 + 2;          % degrees [1 2 0]
+    A = pdmat({[0 1 3], [-2 0 4], [10 12 16]}, f, Degree=[2 1 0]);
+    B = pdmat({[0 2 3], [-2 1 4], [10 16]}, g, Degree=[1 2 0]);
+    C = A + B;
+    testCase.verifyEqual(C.Degree, [2 2 0]);
+    testCase.verifyEqual(C.GridInfo.Vectors, {[0 1 2 3], [-2 0 1 4], [10 12 16]});
+    pts = [0 -2 10; 0.5 -1 11; 1 0 12; 1.5 0.5 13; 2.5 2 15; 3 4 16; 2 1 10];
+    for k = 1:size(pts, 1)
+        p = num2cell(pts(k, :));
+        testCase.verifyEqual(C.evaluate(pts(k, :)), f(p{:}) + g(p{:}), ...
+            AbsTol=1e-10, RelTol=1e-12);
     end
 end

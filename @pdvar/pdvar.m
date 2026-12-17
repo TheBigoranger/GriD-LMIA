@@ -15,6 +15,8 @@ classdef (InferiorClasses = {?pdmat, ?sdpvar}) pdvar < pdbase
     %     Degree      - Nonnegative scalar shorthand or ell-element degree; default 1.
     %     Continuity  - Nonnegative integer or Inf lower bound per direction.
     %     RateBounds  - Optional parameter-rate box with one row per parameter.
+    %   pdvar takes no LocalValues argument: its coefficients are always fresh
+    %   decisions (use pdmat or pdbase for explicit, possibly empty, data).
     %
     %   Output:
     %     P - Cell-wise YALMIP decision variable with the requested continuity.
@@ -166,6 +168,7 @@ function [sz, grid, info, typ, deg, continuity, rb, validationMode] = parseArgs(
     continuity = 0;
     continuitySpecified = false;
     seenContinuity = false;
+    seenRate = false;
     rb = [];
     validationMode = "fast";
     seenValidation = false;
@@ -202,6 +205,7 @@ function [sz, grid, info, typ, deg, continuity, rb, validationMode] = parseArgs(
     sz = double(helper.chk(dims, "pdvar:InvalidMatrixSize", ...
         "pdvar matrix dimensions", ...
         "numeric", "real", "finite", "integer", "positive", "Size", [1, 2]));
+    % Square matrices default to symmetric decisions; others are full.
     if sz(1) == sz(2)
         typ = "symmetric";
     else
@@ -209,6 +213,7 @@ function [sz, grid, info, typ, deg, continuity, rb, validationMode] = parseArgs(
     end
 
     k = 1;
+    % Structure flags and Name=Value options may appear in any order.
     while k <= numel(rest)
         item = rest{k};
         if ischar(item) || (isstring(item) && isscalar(item))
@@ -241,8 +246,17 @@ function [sz, grid, info, typ, deg, continuity, rb, validationMode] = parseArgs(
         val = rest{k + 1};
         switch name
             case "RateBounds"
+                if seenRate
+                    error("pdvar:DuplicateOption", ...
+                        "RateBounds may be supplied only once.");
+                end
                 rb = val;
+                seenRate = true;
             case "Degree"
+                if degreeSpecified
+                    error("pdvar:DuplicateOption", ...
+                        "Degree may be supplied only once.");
+                end
                 deg = val;
                 degreeSpecified = true;
             case "Continuity"
@@ -274,6 +288,7 @@ function [sz, grid, info, typ, deg, continuity, rb, validationMode] = parseArgs(
         error("pdvar:InvalidStructure", ...
             "symmetric pdvar variables must be square.");
     end
+    % Normalize degree and continuity against the final grid.
     info = helper.mkGrid(grid, "pdvar");
     scalarDegree = isnumeric(deg) && isscalar(deg);
     deg = helper.normDeg(deg, numel(info.Vectors), ...
@@ -283,8 +298,8 @@ function [sz, grid, info, typ, deg, continuity, rb, validationMode] = parseArgs(
             "Scalar Degree expands uniformly across all parameter directions.");
     end
     scalarContinuity = isnumeric(continuity) && isscalar(continuity);
-    continuity = normPublicContinuity(continuity, numel(info.Vectors), ...
-        info.NumNodes - 1, deg);
+    continuity = helper.normCont(continuity, numel(info.Vectors), ...
+        info.NumNodes - 1, deg, "pdvar");
     if continuitySpecified && scalarContinuity && numel(info.Vectors) > 1
         warning("pdvar:ScalarContinuityExpansion", ...
             "Scalar Continuity expands uniformly across all parameter directions.");
@@ -305,26 +320,6 @@ function tf = hasHigherContinuity(continuity, degree, nCell)
     %HASHIGHERCONTINUITY Keep the historical C0 allocation path unchanged.
     tf = any(nCell > 1 & degree > 0 & ...
         (isinf(continuity) | continuity >= 1));
-end
-
-function continuity = normPublicContinuity(value, nPar, nCell, degree)
-    %NORMPUBLICCONTINUITY Validate and normalize requested seam orders.
-    if ~(isnumeric(value) && isreal(value) && isvector(value) && ...
-            ~isempty(value) && all(~isnan(value), "all") && ...
-            all(value == inf | ...
-            (isfinite(value) & value >= 0 & value == fix(value)), "all"))
-        error("pdvar:InvalidContinuity", ...
-            "Continuity must contain nonnegative integers or Inf.");
-    end
-    if isscalar(value)
-        continuity = repmat(double(value), 1, nPar);
-    elseif numel(value) == nPar
-        continuity = reshape(double(value), 1, []);
-    else
-        error("pdvar:InvalidContinuity", ...
-            "Continuity must be scalar or have one entry per parameter.");
-    end
-    continuity(nCell == 1 | continuity >= degree) = inf;
 end
 
 function coeffs = splineCellVals(packed, plans, subs, lbls, strides, ...

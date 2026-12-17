@@ -15,8 +15,10 @@ function test_constructor_forms_and_immutability(testCase)
     named = pdlmi(P, ">=", UseSparseFullBoxPreorder=true);
     paired = pdlmi(P, ">=", "UseSparseFullBoxPreorder", true, ...
         "BandWidth", 2, "SparseFullBoxOrder", 3);
-    widthOnly = pdlmi(P, ">=", BandWidth=2);
-    orderOnly = pdlmi(P, ">=", SparseFullBoxOrder=3);
+    widthOnly = testCase.verifyWarning(@() pdlmi(P, ">=", BandWidth=2), ...
+        "pdlmi:ImplicitUseSparseFullBox");
+    orderOnly = testCase.verifyWarning(@() pdlmi(P, ">=", SparseFullBoxOrder=3), ...
+        "pdlmi:ImplicitUseSparseFullBox");
     applied = direct.useSpBox();
     tensorP = pdvar(1, {[0 1], [0 1]}, Degree=[3 3]);
     tensorDefault = pdlmi(tensorP, ">=", ...
@@ -39,8 +41,10 @@ function test_endpoint_normalization_bypass_validation_explicit(testCase)
     widthOne = direct.useSpBox(1, 2);
     denseEndpoint = direct.useSpBox(3, 2);
     denseReference = direct.useFullBox(2);
-    constructorDirect = pdlmi(P, ">=", BandWidth=1, SparseFullBoxOrder=2);
-    constructorDense = pdlmi(P, ">=", BandWidth=8, SparseFullBoxOrder=2);
+    constructorDirect = testCase.verifyWarning(@() pdlmi(P, ">=", BandWidth=1, ...
+        SparseFullBoxOrder=2), "pdlmi:ImplicitUseSparseFullBox");
+    constructorDense = testCase.verifyWarning(@() pdlmi(P, ">=", BandWidth=8, ...
+        SparseFullBoxOrder=2), "pdlmi:ImplicitUseSparseFullBox");
 
     verifyInactive(testCase, widthOne);
     verifyInactive(testCase, constructorDirect);

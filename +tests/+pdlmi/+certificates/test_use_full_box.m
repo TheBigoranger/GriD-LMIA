@@ -35,7 +35,8 @@ end
 function test_explicit_absolute_orders_retained_while_insufficient(testCase)
     % Explicit absolute orders are retained, while insufficient orders fail.
     expr = pdvar(1, {[0 1]}, "symmetric", Degree=4);
-    explicit = pdlmi(expr, ">=", FullBoxOrder=3);
+    explicit = testCase.verifyWarning(@() pdlmi(expr, ">=", FullBoxOrder=3), ...
+        "pdlmi:ImplicitUseFullBoxPreorder");
     applied = pdlmi(expr, ">=").useFullBox(2);
 
     testCase.verifyTrue(explicit.UseFullBoxPreorder);
@@ -103,7 +104,8 @@ function test_each_gram_block_prod_order_mask(testCase)
     grid = {[0 1], [10 20]};
     P = pdvar(2, grid, "symmetric", Degree=[1 4]);
     default = pdlmi(P, ">=", UseFullBoxPreorder=true);
-    explicit = pdlmi(P, ">=", FullBoxOrder=[2; 3]);
+    explicit = testCase.verifyWarning(@() pdlmi(P, ">=", FullBoxOrder=[2; 3]), ...
+        "pdlmi:ImplicitUseFullBoxPreorder");
 
     testCase.verifyEqual(default.FullBoxOrder, [1 2]);
     testCase.verifyEqual(psdDimensionsAt(default, 1:4), [12 8 6 4]);

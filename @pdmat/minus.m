@@ -6,6 +6,10 @@ function out = minus(lhs, rhs)
     %     C = A - M
     %     C = M - A
     %
+    %   Arguments:
+    %     lhs - Left operand: gridded object, numeric matrix, or compatible sdpvar.
+    %     rhs - Right operand: gridded object, numeric matrix, or compatible sdpvar.
+    %
     %   Output:
     %     C - Coefficient-backed pdmat difference after grid and degree
     %         alignment.
@@ -23,7 +27,8 @@ function out = minus(lhs, rhs)
 
     if isa(lhs, "pdmat") && isa(rhs, "pdmat") && ...
             helper.isZero(rhs, "obj") && ...
-            lhs.NumRateRows == 0 && rhs.NumRateRows == 0
+            lhs.NumRateRows == 0 && rhs.NumRateRows == 0 && ...
+            ~(xor(isequal(lhs.MatrixSize, [1 1]), isequal(rhs.MatrixSize, [1 1])))
         if ~isequal(rhs.MatrixSize, lhs.MatrixSize)
             error("pdmat:InvalidSubtraction", ...
                 "pdmat matrix sizes are incompatible for this operation.");

@@ -39,7 +39,27 @@ function grid = mergeGrid(obj, errId, varargin)
             if isequal(grid{p}, vec)
                 continue
             end
-            grid{p} = unique([grid{p}, vec], "sorted");
+            grid{p} = mergeNodes([grid{p}, vec]);
         end
     end
+end
+
+function nodes = mergeNodes(nodes)
+    %MERGENODES Sort nodes and collapse rounding-noise duplicates.
+    %
+    %   Nodes closer than 8*eps*scale are one physical knot, so 0.3 and
+    %   0.1+0.2 no longer create a sliver cell. The first and last nodes are
+    %   the parameter bounds and are always kept.
+    nodes = unique(nodes, "sorted");
+    tol = 8 * eps * max(abs(nodes([1 end])));
+    keep = true(size(nodes));
+    last = nodes(1);
+    for k = 2:numel(nodes) - 1
+        if nodes(k) - last <= tol || nodes(end) - nodes(k) <= tol
+            keep(k) = false;     % noise duplicate of a kept neighbor or bound
+        else
+            last = nodes(k);
+        end
+    end
+    nodes = nodes(keep);
 end

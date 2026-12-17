@@ -239,3 +239,28 @@ function test_anisotropic_tensor_fixed_rate_complete_expression_order(testCase)
     testCase.verifyEqual(numel(wrapper.Constraints), index);
     testCase.verifyEqual(wrapper.Residual.NumRateRows, 1);
 end
+
+function test_multicell_unequal_degree_rate_complete_expression_order(testCase)
+    % Independent elevation checks every cell, rate row and label on an
+    % uneven two-axis grid with unequal nonzero degrees [1 2] and increments [1 1].
+    P = pdvar(2, {[0 1 4], [-2 0 3]}, "symmetric", Degree=[1 2], ...
+        RateBounds=[-1 2; 3 3]);
+    R = rhodiff(P);
+    wrapper = usePolya(R <= 0, [1 1]);
+    from = R.Degree;
+    index = 0;
+    for i = 1:2
+        for j = 1:2
+            expected = tests.infrastructure.elevate(R.coeffs([i j]), from, from + [1 1]);
+            for row = 1:size(expected, 1)
+                for k = 1:size(expected, 2)
+                    index = index + 1;
+                    tests.infrastructure.verify_expr(testCase, ...
+                        sdpvar(wrapper.Constraints{index}), -expected{row, k});
+                end
+            end
+        end
+    end
+    testCase.verifyEqual(numel(wrapper.Constraints), index);
+    testCase.verifyEqual(size(R.coeffs([1 1]), 1), 2);       % two rate vertices
+end

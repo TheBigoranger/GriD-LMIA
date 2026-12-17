@@ -4,6 +4,9 @@ function n = width(obj)
     %   Syntax:
     %     n = width(obj)
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     n - Number of stored matrix columns.
     %

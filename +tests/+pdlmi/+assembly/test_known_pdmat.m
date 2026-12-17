@@ -174,6 +174,19 @@ function test_known_gram_routes_produce_yalmip_constraints(testCase)
     verifyGram(testCase, sparsePutinarDense);
 end
 
+function test_gram_with_false_logical_entry_is_inconclusive(testCase)
+    % Window one cannot reach the a*b Bernstein cross term of a + b + c on
+    % two axes, so assembly stores numeric false next to Gram constraints;
+    % the export must report an inconclusive certificate, not crash YALMIP.
+    grid = {[0 .5 1], [0 .3 1]};
+    A = pdmat(grid, @(a, b) a + b + 1, Degree=[1 1]);
+    C = useSpPut(A >= 0, 1);
+    isLogical = cellfun(@islogical, C.Constraints);
+    testCase.verifyTrue(any(isLogical));
+    testCase.verifyFalse(all(isLogical));
+    verifyInconclusive(testCase, @() toYalmip(C));
+end
+
 function A = constantPdmat(value)
     % Build one coefficient-backed scalar constant without a function handle.
     A = pdmat([0 1], {{value}}, Degree=0);
@@ -225,4 +238,21 @@ function verifyGram(testCase, C)
     F = toYalmip(C);
     testCase.verifyTrue(isa(F, "lmi") || isa(F, "constraint"));
     testCase.verifyNotEmpty(getvariables(F));
+end
+
+function test_decision_free_pdvar_residual_uses_semidefinite_test(testCase)
+    % P-P+M keeps no decision; M=[1 2;2 1] has eigenvalues 3 and -1 (hand
+    % computed) although every entry is positive, so >= must NOT certify it.
+    P = pdvar(2, {[0 1]}, "symmetric", Degree=1);
+    indefinite = P - P + [1 2; 2 1];
+    state = warning("off", "pdlmi:InconclusiveCertificate");
+    cleanup = onCleanup(@() warning(state)); %#ok<NASGU>
+    testCase.verifyFalse(toYalmip(indefinite >= 0));
+    testCase.verifyFalse(toYalmip(indefinite <= 0));
+    % Eigenvalues 3 and 1 (hand computed): positive definite.
+    definite = P - P + [2 1; 1 2];
+    testCase.verifyTrue(toYalmip(definite >= 0));
+    testCase.verifyFalse(toYalmip(definite <= 0));
+    % Equality returns one scalar logical, not an entry-wise logical array.
+    testCase.verifyFalse(toYalmip((P - P + eye(2)) == 0));
 end

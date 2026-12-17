@@ -27,6 +27,7 @@ function [rows, cols] = matSubs(subs, sz, errId)
 end
 
 function idx = oneSub(sub, n, errId)
+    %ONESUB Normalize one subscript (colon, logical, index list) to row/column indices.
     if (ischar(sub) && strcmp(sub, ":")) || ...
             (isstring(sub) && isscalar(sub) && sub == ":")
         idx = 1:n;

@@ -34,10 +34,11 @@ function [sz, deg, vals, continuity, summary, fh, rb] = normSource( ...
     %   Function-only sources carry -1 because their placeholder LocalValues
     %   are not evidence; an explicit Degree first certifies Bernstein data.
 
+    % Validate grid, continuity request, rate box and degree before routing the source.
     info = helper.mkGrid(grid, "pdmat");
     vecs = info.Vectors;
     if contSpecified
-        chkContinuityRequest(contOpt, numel(vecs));
+        helper.normCont(contOpt, numel(vecs), [], [], "pdmat");
     end
     if nargin < 5 || isempty(rb)
         rb = [];
@@ -56,8 +57,10 @@ function [sz, deg, vals, continuity, summary, fh, rb] = normSource( ...
                 "Scalar Degree expands uniformly across all parameter directions.");
         end
     end
+    % Function sources: exact-only without Degree, Bernstein-fitted with Degree.
     if isa(src, "function_handle")
         [sz, deg, vals, summary, fh] = fcnData(src, info, optDeg);
+        % An exact-only source has no coefficients, so it can prove no seam order (-1).
         if summary == "function"
             if contSpecified
                 error("pdmat:FunctionOnlyContinuity", ...
@@ -78,11 +81,13 @@ function [sz, deg, vals, continuity, summary, fh, rb] = normSource( ...
 
     fh = [];
     summary = "coefficient-backed";
+    % A cell of numbers is a global control grid; nested cells are LocalValues.
     if ~isempty(src) && all(cellfun(@isnumeric, src(:)))
         [sz, deg, vals] = gridToLocal(src, vecs, optDeg, "pdmat");
     else
         [sz, deg, vals] = localData(src, vecs, optDeg, rb);
     end
+    % Coefficient evidence is the only proof of continuity for known data.
     continuity = sourceContinuity(vals, info, deg, contOpt, contSpecified);
 end
 
@@ -105,6 +110,7 @@ function [sz, deg, vals, summary, fh] = fcnData(fh, info, optDeg)
     else
         deg = optDeg;
     end
+    % The handle must take one scalar input per parameter.
     try
         nArg = nargin(fh);
     catch
@@ -119,6 +125,7 @@ function [sz, deg, vals, summary, fh] = fcnData(fh, info, optDeg)
     for k = 1:nPar
         args{k} = vecs{k}(1);
     end
+    % Probe the handle once at the lower corner to learn its matrix size.
     try
         val = fh(args{:});
     catch err
@@ -127,7 +134,8 @@ function [sz, deg, vals, summary, fh] = fcnData(fh, info, optDeg)
     end
 
     sz = scanMats({val}, "pdmat:InvalidFunctionOutput", ...
-        "Each pdmat payload must be a nonempty finite real numeric matrix.");
+        "pdmat coefficient payload");
+    % Without Degree the handle stays exact-only (no coefficient evidence).
     if isempty(optDeg)
         % pdbase allocates placeholder zeros for inherited inspection. The exact
         % evaluator stays on pdmat until a future certified conversion exists.
@@ -136,6 +144,7 @@ function [sz, deg, vals, summary, fh] = fcnData(fh, info, optDeg)
         return
     end
 
+    % With Degree, fit and verify that the handle is a degree-deg Bernstein polynomial.
     vals = chkBernstein(fh, info, deg, sz);
     summary = "function-bernstein";
 end
@@ -151,6 +160,7 @@ function [sz, deg, vals] = localData(src, vecs, optDeg, rb)
 
     nPar = numel(vecs);
     nCell = cellfun(@numel, vecs) - 1;
+    % Rate-vertex LocalValues carry one row per distinct RateBounds vertex.
     nRateRows = size(helper.rateVerts(rb), 1);
     [sz, nCoeff, rowKind] = scanNest(src, nCell, nPar, nRateRows);
     if rowKind == "rate" && isempty(rb)
@@ -158,6 +168,7 @@ function [sz, deg, vals] = localData(src, vecs, optDeg, rb)
             "Explicit rate-vertex LocalValues require nonempty RateBounds.");
     end
 
+    % Infer a uniform degree from the coefficient count when Degree is omitted.
     if isempty(optDeg)
         uniformDeg = round(nCoeff ^ (1 / nPar) - 1);
         if uniformDeg < 0 || (uniformDeg + 1) ^ nPar ~= nCoeff
@@ -179,13 +190,15 @@ end
 function continuity = sourceContinuity(vals, info, degree, request, specified)
     %SOURCECONTINUITY Infer all orders or verify only the requested lower bound.
     nCell = info.NumNodes - 1;
+    % No request: classify the highest seam order the coefficients prove per axis.
     if ~specified
         [~, continuity] = helper.chkCont(vals, nCell, degree, info.Vectors);
         return
     end
 
+    % A request is a lower bound: verify only the requested orders, never infer more.
     scalarRequest = isnumeric(request) && isscalar(request);
-    continuity = normContinuity(request, numel(info.Vectors), nCell, degree);
+    continuity = helper.normCont(request, numel(info.Vectors), nCell, degree, "pdmat");
     if scalarRequest && numel(info.Vectors) > 1
         warning("pdmat:ScalarContinuityExpansion", ...
             "Scalar Continuity expands uniformly across all parameter directions.");
@@ -195,35 +208,6 @@ function continuity = sourceContinuity(vals, info, degree, request, specified)
     if ~helper.chkCont(vals, nCell, degree, info.Vectors, maxOrders)
         error("pdmat:ContinuityMismatch", ...
             "Coefficient evidence does not satisfy the requested Continuity lower bound.");
-    end
-end
-
-function continuity = normContinuity(value, nPar, nCell, degree)
-    %NORMCONTINUITY Validate public pdmat continuity requests.
-    chkContinuityRequest(value, nPar);
-    if isscalar(value)
-        continuity = repmat(double(value), 1, nPar);
-    elseif numel(value) == nPar
-        continuity = reshape(double(value), 1, []);
-    else
-        error("pdmat:InvalidContinuity", ...
-            "Continuity must be scalar or have one entry per parameter.");
-    end
-    continuity(nCell == 1 | continuity >= degree) = inf;
-end
-
-function chkContinuityRequest(value, nPar)
-    %CHKCONTINUITYREQUEST Validate a public request before source routing.
-    if ~(isnumeric(value) && isreal(value) && isvector(value) && ...
-            ~isempty(value) && all(~isnan(value), "all") && ...
-            all(value == inf | ...
-            (isfinite(value) & value >= 0 & value == fix(value)), "all"))
-        error("pdmat:InvalidContinuity", ...
-            "Continuity must contain nonnegative integers or Inf.");
-    end
-    if ~(isscalar(value) || numel(value) == nPar)
-        error("pdmat:InvalidContinuity", ...
-            "Continuity must be scalar or have one entry per parameter.");
     end
 end
 
@@ -258,7 +242,7 @@ function [sz, nCoeff, rowKind] = scanNest(vals, nCell, nPar, nRateRows)
             end
             oneN = size(coeffs, 2);
             oneSz = scanMats(coeffs(:), "pdmat:InvalidCoefficientPayload", ...
-                "Each pdmat payload must be a nonempty finite real numeric matrix.");
+                "pdmat coefficient payload");
         else
             [oneSz, oneN, oneKind] = scanNest(vals{k}, ...
                 nCell(2:end), nPar, nRateRows);

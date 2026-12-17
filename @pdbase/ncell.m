@@ -5,6 +5,9 @@ function n = ncell(obj)
     %     n = ncell(obj)
     %     n = obj.ncell()
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     n - Total number of physical tensor-grid cells.
     %

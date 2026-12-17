@@ -26,6 +26,15 @@ function out = useSpPut(obj, varargin)
     %   A new call replaces any prior certificate selection. Equality wrappers,
     %   invalid window sizes, and orders below the dimension-dependent minimum
     %   are rejected.
+    %
+    %   Note: in more than one parameter, cliqueSize=1 stays SparsePutinar and
+    %   is not nested with Direct, so it can be infeasible where Direct is
+    %   feasible. For example, with
+    %     A = pdmat({[0 .5 1], [0 .3 1]}, @(a, b) a + b + 0.05, Degree=[1 1]);
+    %   toYalmip(A >= 0) certifies A, while toYalmip((A >= 0).useSpPut(1))
+    %   returns false with pdlmi:InconclusiveCertificate because window-one
+    %   multipliers cannot reach the cross Bernstein coefficients. Use
+    %   cliqueSize >= 2, or Direct.
 
     if obj.Relation == "=="
         error("pdlmi:UnsupportedEqualityCertificate", ...

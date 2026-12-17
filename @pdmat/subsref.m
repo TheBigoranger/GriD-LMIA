@@ -5,6 +5,10 @@ function varargout = subsref(obj, S)
     %     B = A(rows, cols)
     %     c = A.coeffs(cellSubs)
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     S - Index structure from MATLAB indexing: '()' with row/column subscripts, or '.' property access.
+    %
     %   Output:
     %     B - Coefficient-backed pdmat block selected from every coefficient.
     %     c - Result of ordinary dot access forwarded to MATLAB dispatch.
@@ -39,6 +43,7 @@ function varargout = subsref(obj, S)
 end
 
 function out = dotRef(obj, S, nOut)
+    %DOTREF Resolve dot-reference of a pdmat property or method.
     out = cell(1, max(nOut, 1));
     if nOut <= 1
         out{1} = builtin("subsref", obj, S);

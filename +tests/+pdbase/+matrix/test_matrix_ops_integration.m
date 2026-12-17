@@ -24,7 +24,6 @@ function test_unary_family_preserve_rate_row_bernstein(testCase)
     verifyMapped(testCase, obj, fliplr(obj), @fliplr, [2 3]);
     verifyMapped(testCase, obj, flipud(obj), @flipud, [2 3]);
     verifyMapped(testCase, obj, rot90(obj), @rot90, [3 2]);
-    verifyMapped(testCase, obj, trace(obj), @mainTrace, [1 1]);
     verifyMapped(testCase, obj, tril(obj, -1), @(a) tril(a, -1), [2 3]);
     verifyMapped(testCase, obj, triu(obj, 1), @(a) triu(a, 1), [2 3]);
     verifyMapped(testCase, obj, vec(obj), @(a) a(:), [6 1]);
@@ -151,14 +150,15 @@ function test_matrix_diagonals_map_directly_while_empty(testCase)
     testCase.verifyError(@() diag(obj, 0.5), "pdbase:InvalidDiag");
 end
 
-function test_trace_scalar_vectors_unsupported_reduction_flags(testCase)
-    % Shared trace is scalar for vectors; unsupported reduction flags fail.
+function test_trace_rejects_vectors_and_square_rate_rows_map_exactly(testCase)
+    % trace errors for vectors; square rate-row payloads sum their diagonal.
     obj = pdbase({[0 1]}, [1 3], 1, {{[1 2 3], [4 5 6]}});
-
-    actual = trace(obj);
-
-    testCase.verifyEqual(size(actual), [1 1]);
-    testCase.verifyEqual(actual.coeffs(1), {1, 4});
+    testCase.verifyError(@() trace(obj), "pdbase:InvalidTrace");
+    square = pdbase({[0 1]}, [2 2], 1, {{[1 2; 3 4], [5 6; 7 8]; ...
+        [9 10; 11 12], [13 14; 15 16]}}, ...
+        IsContinuous=true, ContainsDecision=true, RateBounds=[-2 4], ...
+        SourceSummary="matrix-ops-fixture");
+    verifyMapped(testCase, square, trace(square), @(a) sum(diag(a)), [1 1]);
     testCase.verifyError(@() sum(obj, 1, "native"), "pdbase:InvalidSum");
     testCase.verifyError(@() mean(obj, 1, "omitmissing"), ...
         "pdbase:InvalidMean");
@@ -196,11 +196,4 @@ function verifyMetadata(testCase, source, actual)
     testCase.verifyEqual(actual.ContainsDecision, source.ContainsDecision);
     testCase.verifyEqual(actual.RateBounds, source.RateBounds);
     testCase.verifyEqual(actual.SourceSummary, source.SourceSummary);
-end
-
-function val = mainTrace(val)
-    %MAINTRACE Sum the main diagonal of a possibly rectangular matrix.
-    n = min(size(val));
-    idx = 1:(size(val, 1) + 1):(1 + (n - 1) * (size(val, 1) + 1));
-    val = sum(val(idx));
 end

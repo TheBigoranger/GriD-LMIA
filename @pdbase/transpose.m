@@ -4,6 +4,9 @@ function out = transpose(obj)
     %   Syntax:
     %     out = obj.'
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     out - Same dynamic class with transposed matrix payloads.
     %

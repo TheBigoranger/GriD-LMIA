@@ -17,7 +17,7 @@ function sz = scanMats(vals, errId, msg)
     %     sz = scanMats({eye(2), zeros(2)}, "pkg:BadMatrix");
 
     if nargin < 3
-        msg = "Each payload must be a nonempty finite real numeric matrix.";
+        msg = "coefficient payload";
     end
     if isempty(vals)
         error(errId, "Data cells must not be empty.");

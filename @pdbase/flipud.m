@@ -4,6 +4,9 @@ function out = flipud(obj)
     %   Syntax:
     %     out = flipud(obj)
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     out - Same dynamic class with each coefficient matrix reversed
     %           top-to-bottom.

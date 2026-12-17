@@ -21,36 +21,36 @@ function test_nonfinite_derivatives_and_large_norms_do_not_prove_continuity(test
     lhs = repmat(1e308, 2);
     rhs = lhs;
     rhs(2, 2) = 9e307;
-    testCase.verifyFalse(helper.chkCont({{zeros(2), lhs}, {rhs, zeros(2)}}, 2, 1));
+    testCase.verifyFalse(helper.chkCont({{zeros(2), lhs}, {rhs, zeros(2)}}, 2, 1, [], 0));
 end
 
 function test_tensor_face_checks_every_row_and_corner(testCase)
     % Matching full faces must include the last coefficient of the last row.
     values = {{ {1,2,3,4;11,12,13,14}, {2,5,4,6;12,15,14,16} }, ...
         { {3,4,7,8;13,14,17,18}, {4,6,8,9;14,16,18,19} }};
-    testCase.verifyTrue(helper.chkCont(values, [2 2], [1 1]));
+    testCase.verifyTrue(helper.chkCont(values, [2 2], [1 1], [], 0));
     values{2}{2}{2,3} = 180;
-    testCase.verifyFalse(helper.chkCont(values, [2 2], [1 1]));
+    testCase.verifyFalse(helper.chkCont(values, [2 2], [1 1], [], 0));
 end
 
 function test_zero_degree_axis_still_requires_matching_faces(testCase)
     % A constant axis cannot hide jumps between neighboring physical cells.
     values = {{ {1,2,3} }, { {1,2,3} }};
-    testCase.verifyTrue(helper.chkCont(values, [2 1], [0 2]));
+    testCase.verifyTrue(helper.chkCont(values, [2 1], [0 2], [], 0));
     values{2}{1}{3} = 4;
-    testCase.verifyFalse(helper.chkCont(values, [2 1], [0 2]));
+    testCase.verifyFalse(helper.chkCont(values, [2 1], [0 2], [], 0));
 end
 
 function test_late_cell_row_and_numeric_threshold(testCase)
     values = {{1,2;10,20},{2,3;20,30},{3,4;30,40}};
-    testCase.verifyTrue(helper.chkCont(values,3,1));
+    testCase.verifyTrue(helper.chkCont(values,3,1,[],0));
     values{3}{2,1}=30+1e-9;
-    testCase.verifyTrue(helper.chkCont(values,3,1));
+    testCase.verifyTrue(helper.chkCont(values,3,1,[],0));
     values{3}{2,1}=30+1e-6;
-    testCase.verifyFalse(helper.chkCont(values,3,1));
+    testCase.verifyFalse(helper.chkCont(values,3,1,[],0));
     P=sdpvar(1); Q=sdpvar(1);
-    testCase.verifyTrue(helper.chkCont({{P,P},{P,Q}},2,1));
-    testCase.verifyFalse(helper.chkCont({{P,P},{Q,Q}},2,1));
+    testCase.verifyTrue(helper.chkCont({{P,P},{P,Q}},2,1,[],0));
+    testCase.verifyFalse(helper.chkCont({{P,P},{Q,Q}},2,1,[],0));
 end
 
 function test_directionwise_orders_use_physical_widths(testCase)
@@ -155,7 +155,53 @@ function test_nonunit_derivative_threshold_and_interior_face_entry(testCase)
     face = {{zeros(2),zeros(2),eye(2),eye(2),2*eye(2),2*eye(2)}, ...
         {zeros(2),zeros(2),eye(2),eye(2),2*eye(2),2*eye(2)}};
     nested = {face};
-    testCase.verifyTrue(helper.chkCont(nested,[1 2],[2 1]));
+    testCase.verifyTrue(helper.chkCont(nested,[1 2],[2 1],[],0));
     nested{1}{2}{3}(2,2) = 100;
-    testCase.verifyFalse(helper.chkCont(nested,[1 2],[2 1]));
+    testCase.verifyFalse(helper.chkCont(nested,[1 2],[2 1],[],0));
+end
+
+function test_relative_tolerance_has_no_absolute_floor(testCase)
+    % A 100% C0 jump at 1e-12 scale is a discontinuity, not rounding noise.
+    values = {{0, 1e-12}, {5e-13, 3e-12}};
+    [tf, continuity] = helper.chkCont(values, 2, 1, {[0 1 2]});
+    testCase.verifyFalse(tf);
+    testCase.verifyEqual(continuity, -1);
+    % The same relative jump is also caught at unit scale (control).
+    [tf, continuity] = helper.chkCont({{0, 1}, {.5, 3}}, 2, 1, {[0 1 2]});
+    testCase.verifyFalse(tf);
+    testCase.verifyEqual(continuity, -1);
+end
+
+function test_second_order_jump_on_wide_cells_is_detected(testCase)
+    % Degree-2 data on cells of width 1e5: second differences 1 vs 2 differ.
+    values = {{0, 0, 1}, {1, 2, 3}};
+    [~, continuity] = helper.chkCont(values, 2, 2, {[0 1e5 2e5]});
+    testCase.verifyEqual(continuity, 1);
+end
+
+function test_smooth_polynomial_on_fine_cells_stays_c_infinity(testCase)
+    % x^4 on cells of width 1e-3: independent monomial-to-Bernstein conversion.
+    edges = [0 1e-3 2e-3];
+    degree = 4;
+    values = cell(1, 2);
+    for c = 1:2
+        a = edges(c);
+        b = edges(c + 1);
+        mono = zeros(1, degree + 1);        % coefficients of t^j for (a+(b-a)t)^4
+        for j = 0:degree
+            mono(j + 1) = nchoosek(degree, j) * a^(degree - j) * (b - a)^j;
+        end
+        bern = cell(1, degree + 1);
+        for k = 0:degree
+            s = 0;
+            for j = 0:k
+                s = s + nchoosek(k, j) / nchoosek(degree, j) * mono(j + 1);
+            end
+            bern{k + 1} = s;
+        end
+        values{c} = bern;
+    end
+    [tf, continuity] = helper.chkCont(values, 2, degree, {edges});
+    testCase.verifyTrue(tf);
+    testCase.verifyEqual(continuity, Inf);
 end

@@ -5,6 +5,10 @@ function out = cat(dim, varargin)
     %     C = cat(1, P, Q)
     %     C = cat(2, P, A)
     %
+    %   Arguments:
+    %     dim - Concatenation dimension (1 vertical, 2 horizontal).
+    %     varargin - Gridded objects and compatible numeric blocks, combined in the given order.
+    %
     %   Output:
     %     C - pdvar expression formed by coefficient-wise block concatenation.
     %
@@ -61,8 +65,10 @@ function [data, outSize] = catData(dim, args, grid, rb)
         data(k) = normOperand(grid, val, [], rb, ...
             "pdvar:InvalidConcatenation");
         sz(k, :) = data(k).MatrixSize;
-        isScalar(k) = ~isa(val, "pdbase") && ...
-            (isnumeric(val) || isa(val, "sdpvar")) && isscalar(val);
+        % Numeric/sdpvar scalars and 1-by-1 pdmat blocks broadcast alike.
+        isScalar(k) = (~isa(val, "pdbase") && ...
+            (isnumeric(val) || isa(val, "sdpvar")) && isscalar(val)) || ...
+            (isa(val, "pdmat") && isequal(val.MatrixSize, [1 1]));
     end
 
     if dim == 2

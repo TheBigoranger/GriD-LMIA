@@ -6,6 +6,10 @@ function out = plus(lhs, rhs)
     %     C = P + M
     %     C = M + P
     %
+    %   Arguments:
+    %     lhs - Left operand: gridded object, numeric matrix, or compatible sdpvar.
+    %     rhs - Right operand: gridded object, numeric matrix, or compatible sdpvar.
+    %
     %   Output:
     %     C - pdvar affine expression after grid, degree, and rate-row
     %         alignment.
@@ -33,7 +37,11 @@ function out = plus(lhs, rhs)
 
     % The identity fast path must still enforce ordinary addition compatibility.
     if ~isempty(zeroVal)
-        if ~isempty(zeroVal.RateBounds) || ~isempty(out.RateBounds)
+        % Rule shared with pdmat: only active rate rows disable the shortcut.
+        % A size change from 1-by-1 pdmat expansion must reach affineBinOp.
+        if zeroVal.NumRateRows ~= 0 || out.NumRateRows ~= 0 || ...
+                (~isequal(zeroVal.MatrixSize, out.MatrixSize) && ...
+                isa(zeroVal, "pdmat") && isequal(zeroVal.MatrixSize, [1 1]))
             zeroVal = [];
         end
     end
@@ -42,9 +50,10 @@ function out = plus(lhs, rhs)
             error("pdvar:InvalidAddition", ...
                 "pdvar operand matrix sizes are incompatible for this operation.");
         end
+        rb = out.pickRateBounds("pdvar:InvalidAddition", zeroVal, out);
         grid = out.mergeGrid("pdvar:MixedGrid", zeroVal, out);
-        % A finer zero grid still changes the affine certificate partition.
-        if isequal(grid, out.GridInfo.Vectors)
+        % A finer zero grid or changed rate bounds must reach affineBinOp.
+        if isequal(grid, out.GridInfo.Vectors) && isequal(rb, out.RateBounds)
             return
         end
     end

@@ -553,3 +553,32 @@ function test_complete_direct_constraint_expression_order(testCase)
         testCase.verifyEqual(numel(wrapper.Constraints),index);
     end
 end
+
+function test_false_fullbox_flag_conflicts_with_explicit_order(testCase)
+    P = pdvar(2, {[0 1]}, "symmetric", Degree=2);
+    testCase.verifyError(@() pdlmi(P, "<=", UseFullBoxPreorder=false, ...
+        FullBoxOrder=2), "pdlmi:ConflictingFullBoxOptions");
+end
+
+function test_large_scale_symmetric_residual_stays_semidefinite(testCase)
+    % A'A is exactly symmetric in exact arithmetic; round-off at scale 1e3
+    % must not demote it to an entry-wise inequality.
+    g = {[0 .13 .5 1]};
+    A = pdmat(g, @(r) 1e3 * [1+r r^2 r^3; 2*r 1 .3+r; r^3 sin(1)*r+.1 1], ...
+        Degree=3);
+    testCase.verifyWarningFree(@() A.' * A >= 0);
+end
+
+function test_selector_methods_do_not_warn_about_implicit_enable(testCase)
+    % Order-only constructor forms warn; the use*() methods pass explicit flags.
+    P = pdvar(2, {[0 1], [0 2]}, "symmetric", Degree=[2 2]);
+    direct = P >= 0;
+    testCase.verifyWarningFree(@() direct.usePutinar([1 1]));
+    testCase.verifyWarningFree(@() direct.useFullBox([1 1]));
+    testCase.verifyWarningFree(@() direct.useSpPut(2, [1 1]));
+    testCase.verifyWarningFree(@() direct.useSpBox(2, [1 1]));
+    testCase.verifyWarning(@() pdlmi(P, ">=", PutinarOrder=[1 1]), "pdlmi:ImplicitUsePutinar");
+    testCase.verifyWarning(@() pdlmi(P, ">=", FullBoxOrder=[1 1]), "pdlmi:ImplicitUseFullBoxPreorder");
+    testCase.verifyWarning(@() pdlmi(P, ">=", CliqueSize=2), "pdlmi:ImplicitUseSparsePutinar");
+    testCase.verifyWarning(@() pdlmi(P, ">=", BandWidth=2), "pdlmi:ImplicitUseSparseFullBox");
+end

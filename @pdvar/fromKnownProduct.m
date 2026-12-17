@@ -1,6 +1,20 @@
 function out = fromKnownProduct(lhs, rhs)
     %FROMKNOWNPRODUCT Build a pdvar from one affine pdmat/sdpvar product.
     %
+    %   Syntax:
+    %     out = pdvar.fromKnownProduct(lhs, rhs)
+    %
+    %   Arguments:
+    %     lhs, rhs - One pdmat and one sdpvar, in either order.
+    %
+    %   Output:
+    %     out - pdvar equal to lhs*rhs with the factor order preserved.
+    %
+    %   Example (reached through public pdmat multiplication):
+    %     A = pdmat({[0 1]}, {eye(2), 2*eye(2)}, Degree=1);
+    %     X = sdpvar(2);
+    %     P = A * X;   % pdmat.mtimes dispatches here
+    %
     %   This class-restricted bridge is called by pdmat.mtimes after MATLAB
     %   dispatches either pdmat/sdpvar operand order through pdmat. It keeps
     %   the symbolic factor at Degree zero and preserves matrix-product order.

@@ -13,9 +13,11 @@ function test_constructor_selection_and_immutability(testCase)
     direct = P >= 0;
     bare = pdlmi(P, ">=", "UseSparsePutinar");
     named = pdlmi(P, ">=", UseSparsePutinar=true);
-    paired = pdlmi(P, ">=", CliqueSize=2, SparsePutinarOrder=3);
-    sizeOnly = pdlmi(P, ">=", CliqueSize=2);
-    orderOnly = pdlmi(P, ">=", SparsePutinarOrder=3);
+    id = "pdlmi:ImplicitUseSparsePutinar";
+    paired = testCase.verifyWarning(@() pdlmi(P, ">=", CliqueSize=2, ...
+        SparsePutinarOrder=3), id);
+    sizeOnly = testCase.verifyWarning(@() pdlmi(P, ">=", CliqueSize=2), id);
+    orderOnly = testCase.verifyWarning(@() pdlmi(P, ">=", SparsePutinarOrder=3), id);
     applied = direct.useSpPut();
 
     verifySparse(testCase, bare, 2, 2, [2 2 2], 5);
@@ -95,8 +97,8 @@ function test_anisotropic_orders_and_zero_degree(testCase)
         UseSparsePutinar=true);
     verifySparse(testCase, reversed, [2 0], 2, [2 2 2], 5);
 
-    anisotropic = pdlmi(pdvar(1, grid, Degree=[2 6]), ">=", ...
-        CliqueSize=2, SparsePutinarOrder=[1; 3]);
+    anisotropic = testCase.verifyWarning(@() pdlmi(pdvar(1, grid, Degree=[2 6]), ">=", ...
+        CliqueSize=2, SparsePutinarOrder=[1; 3]), "pdlmi:ImplicitUseSparsePutinar");
     testCase.verifyEqual(anisotropic.SparsePutinarOrder, [1 3]);
     testCase.verifyEqual(psdDimensionsAt(anisotropic, 1:8), ...
         [4 4 4 2 2 2 4 4]);

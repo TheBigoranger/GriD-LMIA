@@ -7,6 +7,10 @@ function out = sum(obj, varargin)
     %     S = sum(A, vecdim)
     %     S = sum(A, "all")
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     varargin - Optional dimension (1 or 2), as for the MATLAB function.
+    %
     %   Output:
     %     S - Same dynamic class with each coefficient replaced by the
     %         requested matrix sum.

@@ -4,6 +4,9 @@ function tf = isequal(varargin)
     %   Syntax:
     %     tf = isequal(P, Q)
     %
+    %   Arguments:
+    %     varargin - Two or more objects to compare.
+    %
     %   Output:
     %     tf - True when compatible coefficient expressions match exactly.
     %

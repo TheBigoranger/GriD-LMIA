@@ -1,10 +1,14 @@
-function varargout = size(obj, dim)
+function varargout = size(obj, varargin)
     %SIZE Matrix size of the coefficient payloads stored by a pdbase object.
     %
     %   Syntax:
     %     sz = size(obj)
     %     n = size(obj, dim)
     %     [m, n] = size(obj)
+    %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     varargin - Optional dimension argument(s), as for MATLAB size.
     %
     %   Output:
     %     sz - 1-by-2 stored matrix payload size.
@@ -16,12 +20,26 @@ function varargout = size(obj, dim)
     %     sz = size(obj);
 
     sz = obj.MatrixSize;
-    if nargin == 2
-        % Match MATLAB matrix behavior: dimensions after row/column are singleton.
-        if dim <= 2
-            varargout{1} = sz(dim);
+    if ~isempty(varargin)
+        % Match MATLAB matrix behavior: dimensions after row/column are
+        % singleton; a vector (or several arguments) selects several sizes.
+        if ~all(cellfun(@isnumeric, varargin))
+            error("pdbase:InvalidDimension", ...
+                "Dimension arguments must be positive integers.");
+        end
+        dim = horzcat(varargin{:});
+        if isempty(dim) || ~isreal(dim) || any(~isfinite(dim)) || ...
+                any(dim < 1) || any(dim ~= fix(dim))
+            error("pdbase:InvalidDimension", ...
+                "Dimension arguments must be positive integers.");
+        end
+        dimSize = ones(size(dim));
+        inside = dim <= 2;
+        dimSize(inside) = sz(dim(inside));
+        if nargout <= 1
+            varargout{1} = dimSize;
         else
-            varargout{1} = 1;
+            varargout = num2cell(dimSize);
         end
         return
     end

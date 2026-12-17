@@ -4,6 +4,10 @@ function n = numel(obj, varargin)
     %   Syntax:
     %     n = numel(obj)
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     varargin - Optional index arguments, accepted for MATLAB compatibility.
+    %
     %   Output:
     %     n - Number of scalar entries in the stored matrix payload.
     %

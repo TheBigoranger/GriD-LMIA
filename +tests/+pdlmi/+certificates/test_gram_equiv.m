@@ -339,3 +339,36 @@ function test_tensor_zero_axis_mixed_rates_complete_gram_identities(testCase)
         veriLegCer(testCase, direct.useSpPut(2, [0 2]), target, put, 2, true);
     end
 end
+
+function test_three_parameter_unequal_degree_putinar_and_full_box_identity(testCase)
+    % Three-parameter uneven grid, degrees [2 0 1], zero-degree middle axis.
+    grid = {[0 1 3], [-2 0 4], [10 14]};
+    residual = pdvar(2, grid, "symmetric", Degree=[2 0 1]);
+    direct = residual >= 0;
+    actual = direct.usePutinar([1 0 1]);
+    veriLegCer(testCase, actual, [2 0 2], putinarSpecs(3, [1 0 1]), []);
+
+    [targetDegree, specs] = fullBoxSpecs(3, residual.Degree, [1 0 1]);
+    veriLegCer(testCase, direct.useFullBox([1 0 1]), targetDegree, specs, []);
+end
+
+function test_spline_residual_c1_c2_putinar_identity(testCase)
+    % Spline-extracted decision (Continuity [2 1], degrees [3 2]) certified per cell.
+    grid = {[0 1 3], [-2 0 4]};
+    residual = pdvar(2, grid, "symmetric", Degree=[3 2], Continuity=[2 1]);
+    direct = residual >= 0;
+    actual = direct.usePutinar([2 1]);
+    veriLegCer(testCase, actual, [4 2], putinarSpecs(2, [2 1]), []);
+end
+
+function test_refined_mixed_pdmat_pdvar_residual_putinar_identity(testCase)
+    % A coarse known pdmat is refined onto the finer decision grid, then certified.
+    coarse = pdmat({[1 3], [2 6]}, @(x, y) x^2 + x * y, Degree=[2 1]);
+    Y = pdvar(1, {[1 2 3], [2 4 6]}, Degree=[0 0]);
+    residual = Y + coarse;
+    testCase.verifyEqual(residual.GridInfo.Vectors, {[1 2 3], [2 4 6]});
+    testCase.verifyEqual(residual.Degree, [2 1]);
+    direct = residual >= 0;
+    actual = direct.usePutinar([1 1]);
+    veriLegCer(testCase, actual, [2 2], putinarSpecs(2, [1 1]), []);
+end

@@ -1,5 +1,5 @@
 function out = usePutinar(obj, varargin)
-    %USEPUTINAR Rebuild the residual with a cell-local Putinar certificate.
+    %USEPUTINAR Rebuild the residual with a cell-wise Putinar certificate.
     %
     %   Syntax:
     %     out = obj.usePutinar()

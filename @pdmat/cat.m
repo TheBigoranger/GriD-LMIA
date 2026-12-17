@@ -5,6 +5,10 @@ function out = cat(dim, varargin)
     %     C = cat(1, A, B)
     %     C = cat(2, A, B)
     %
+    %   Arguments:
+    %     dim - Concatenation dimension (1 vertical, 2 horizontal).
+    %     varargin - Gridded objects and compatible numeric blocks, combined in the given order.
+    %
     %   Output:
     %     C - Coefficient-backed pdmat block concatenation.
     %
@@ -49,6 +53,7 @@ function anchor = sanChk(dim, args)
     end
 
     anchor = [];
+    % The first pdmat operand anchors grid and rate metadata.
     for k = 1:numel(args)
         if isa(args{k}, "pdmat")
             anchor = args{k};
@@ -73,22 +78,26 @@ function [data, outSize] = catData(dim, args, grid, rb)
     sz = zeros(numel(args), 2);
     isScalar = false(1, numel(args));
 
+    % Normalize each operand: pdmat to coefficient data, numeric to a raw block.
     for k = 1:numel(args)
         val = args{k};
         if isa(val, "pdmat")
             data(k) = normOperand(grid, val, [], rb, ...
                 "pdmat:InvalidConcatenation");
             sz(k, :) = data(k).MatrixSize;
+            % A 1-by-1 pdmat broadcasts like a numeric scalar.
+            isScalar(k) = isequal(sz(k, :), [1 1]);
         else
             helper.chk(val, "pdmat:InvalidConcatenation", ...
                 "numeric concatenation operand", ...
                 "numeric", "floating", "real", "finite", "matrix", "nonempty");
-            raw{k} = val;
+            raw{k} = double(val);   % single blocks enter as double
             sz(k, :) = size(val);
             isScalar(k) = isscalar(val);
         end
     end
 
+    % Horizontal: scalars broadcast to the common row count; rows must match.
     if dim == 2
         vals = sz(~isScalar, 1);
         vals = vals(vals > 0);
@@ -107,6 +116,7 @@ function [data, outSize] = catData(dim, args, grid, rb)
         end
         outSize = [common, sum(sz(:, 2))];
     else
+        % Vertical branch: same rule applied to column counts.
         vals = sz(~isScalar, 2);
         vals = vals(vals > 0);
         if isempty(vals)
@@ -125,8 +135,14 @@ function [data, outSize] = catData(dim, args, grid, rb)
         outSize = [sum(sz(:, 1)), common];
     end
 
+    % Promote numeric blocks to degree-0, C-infinity cell-wise coefficient
+    % data, and repeat 1-by-1 pdmat coefficients to their broadcast size.
     for k = 1:numel(args)
-        if ~isa(args{k}, "pdmat")
+        if isa(args{k}, "pdmat") && isScalar(k)
+            data(k).LocalValues = pdbase.mapVals(data(k).LocalValues, ...
+                @(a) repmat(a, sz(k, :)), grid);
+            data(k).MatrixSize = sz(k, :);
+        elseif ~isa(args{k}, "pdmat")
             mat = raw{k};
             if isscalar(mat)
                 mat = repmat(mat, sz(k, :));

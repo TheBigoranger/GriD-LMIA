@@ -14,8 +14,10 @@ function test_constructor_forms_and_inactive_defaults(testCase)
     bare = pdlmi(P, ">=", "UsePutinar");
     named = pdlmi(P, ">=", UsePutinar=true);
     paired = pdlmi(P, ">=", "UsePutinar", true, "PutinarOrder", 2);
-    orderNamed = pdlmi(P, ">=", PutinarOrder=2);
-    orderPaired = pdlmi(P, ">=", "PutinarOrder", 2);
+    orderNamed = testCase.verifyWarning(@() pdlmi(P, ">=", PutinarOrder=2), ...
+        "pdlmi:ImplicitUsePutinar");
+    orderPaired = testCase.verifyWarning(@() pdlmi(P, ">=", "PutinarOrder", 2), ...
+        "pdlmi:ImplicitUsePutinar");
 
     verifyInactive(testCase, direct);
     verifyPutinar(testCase, bare, 1, [2 1], 3);
@@ -137,7 +139,8 @@ function test_putinar_only_empty_admissible_singleton_masks(testCase)
     grid = {[0 1], [10 20]};
     P = pdvar(2, grid, "symmetric", Degree=[1 4]);
     default = pdlmi(P, ">=", UsePutinar=true);
-    explicit = pdlmi(P, ">=", PutinarOrder=[2; 3]);
+    explicit = testCase.verifyWarning(@() pdlmi(P, ">=", PutinarOrder=[2; 3]), ...
+        "pdlmi:ImplicitUsePutinar");
 
     verifyPutinar(testCase, default, [1 2], [12 6 8], 15);
     verifyPutinar(testCase, explicit, [2 3], [24 16 18], 35);

@@ -5,6 +5,9 @@ function out = blkdiag(varargin)
     %     B = blkdiag(P, Q)
     %     B = blkdiag(P, A)
     %
+    %   Arguments:
+    %     varargin - Gridded objects and compatible numeric blocks, combined in the given order.
+    %
     %   Output:
     %     B - pdvar expression formed by coefficient-wise block-diagonal
     %         concatenation.

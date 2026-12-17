@@ -5,6 +5,10 @@ function report = install_pd_lmi()
     %     install_pd_lmi()
     %     report = install_pd_lmi()
     %
+    %   Arguments:
+    %     (none) - The installer takes no arguments; it locates the package
+    %              root from its own file and discovers YALMIP and solvers.
+    %
     %   Output:
     %     report - Struct with PackageRoot, YALMIPRoot, Solver, AddedPaths,
     %              and Persisted fields.

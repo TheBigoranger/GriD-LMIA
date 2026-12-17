@@ -4,6 +4,11 @@ function idx = end(obj, k, n)
     %   Syntax:
     %     B = A(1:end, end)
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     k - Position of the subscript that contains end.
+    %     n - Total number of subscripts in the indexing expression.
+    %
     %   Output:
     %     idx - Last valid matrix-payload subscript for the requested context.
     %

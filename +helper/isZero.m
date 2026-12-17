@@ -52,6 +52,7 @@ function tf = isZero(val, mode, varargin)
 end
 
 function chkArgs(mode, args, nArg)
+    %CHKARGS Validate the mode and size arguments of isZero.
     if numel(args) ~= nArg
         error("helper:InvalidZeroCall", ...
             "Zero-classification mode %s requires %d extra input(s).", mode, nArg);
@@ -59,11 +60,13 @@ function chkArgs(mode, args, nArg)
 end
 
 function tf = isNum(val)
+    %ISNUM True for numeric data that is exactly zero.
     tf = isnumeric(val) && isreal(val) && all(isfinite(val(:))) && ...
         ~isempty(val) && all(val(:) == 0);
 end
 
 function tf = isVals(vals)
+    %ISVALS True for a nested coefficient tree whose leaves are all zero.
     if iscell(vals)
         tf = true;
         for k = 1:numel(vals)
@@ -90,6 +93,7 @@ function tf = isVals(vals)
 end
 
 function tf = isObj(obj)
+    %ISOBJ True for a package object that carries coefficient proof of zero.
     if isa(obj, "pdmat")
         % Function-only pdmat objects expose placeholder zeros, not coefficient evidence.
         tf = obj.SourceSummary ~= "function" && isVals(obj.LocalValues);

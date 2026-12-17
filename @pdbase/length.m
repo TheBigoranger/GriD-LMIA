@@ -4,6 +4,9 @@ function n = length(obj)
     %   Syntax:
     %     n = length(obj)
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     n - Larger of the stored row and column counts.
     %

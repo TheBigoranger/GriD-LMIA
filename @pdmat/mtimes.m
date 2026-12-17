@@ -26,6 +26,9 @@ function out = mtimes(lhs, rhs)
         error("pdmat:InvalidMultiplication", ...
             "Numeric coefficient operands must use double or single values.");
     end
+    % Single-precision numeric factors enter as double (never downcast).
+    if isa(lhs, "single"), lhs = double(lhs); end
+    if isa(rhs, "single"), rhs = double(rhs); end
 
     % Zero and cancellation shortcuts cannot supply missing coefficient evidence.
     if (isa(lhs, "pdmat") && lhs.SourceSummary == "function") || ...

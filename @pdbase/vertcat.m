@@ -4,6 +4,9 @@ function out = vertcat(varargin)
     %   Syntax:
     %     C = [A; B]
     %
+    %   Arguments:
+    %     varargin - Gridded objects and compatible numeric blocks, combined in the given order.
+    %
     %   Output:
     %     C - Concatenated derived object returned by the class-owned cat.
     %

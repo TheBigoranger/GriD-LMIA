@@ -5,6 +5,10 @@ function out = eq(lhs, rhs)
     %     C = P == Q
     %     C = P == M
     %
+    %   Arguments:
+    %     lhs - Left operand: gridded object, numeric matrix, or compatible sdpvar.
+    %     rhs - Right operand: gridded object, numeric matrix, or compatible sdpvar.
+    %
     %   Output:
     %     C - pdlmi wrapper containing exact, direct coefficient equalities.
     %
@@ -19,10 +23,16 @@ function out = eq(lhs, rhs)
     %   pdlmi:UnsupportedEqualityCertificate. A proven identity may contain no
     %   stored constraints, in which case C.toYalmip() returns [].
     %
+    %   Errors:
+    %     pdvar:AmbiguousScalarComparison - an n-by-n (n > 1) operand
+    %     compared with a nonzero scalar or 1-by-1 pdmat; write eye(n) for an
+    %     LMI shift or ones(n) for an entrywise bound. Zero is allowed.
+    %
     %   Example:
     %     P = pdvar(2, {[0 1]});
     %     C = P == eye(2);
 
+    pdbase.chkScalarCmp(lhs, rhs);   % square P == s (s ~= 0) is ambiguous
     lhsKind = rowKind(lhs);
     rhsKind = rowKind(rhs);
     if lhsKind ~= rhsKind

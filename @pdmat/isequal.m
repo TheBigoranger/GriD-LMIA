@@ -4,6 +4,9 @@ function tf = isequal(varargin)
     %   Syntax:
     %     tf = isequal(A, B)
     %
+    %   Arguments:
+    %     varargin - Two or more objects to compare.
+    %
     %   Output:
     %     tf - True when normalized coefficient evidence is exactly equal.
     %
@@ -92,6 +95,7 @@ function tf = valsEqual(a, b)
         tf = false;
         return
     end
-    scale = max([1; abs(a(:)); abs(b(:))]);
+    % Relative tolerance without an absolute floor, so tiny-scale data differ.
+    scale = max([0; abs(a(:)); abs(b(:))]);
     tf = all(abs(a(:) - b(:)) <= 1e-9 * scale);
 end

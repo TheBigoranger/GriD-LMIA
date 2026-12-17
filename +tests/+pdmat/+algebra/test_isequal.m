@@ -67,3 +67,10 @@ function test_equality_compare_coefficient_evidence_grid_degree(testCase)
     testCase.verifyTrue(isequal(exactA, exactB));
     testCase.verifyFalse(isequal(exactA, exactC));
 end
+
+function test_tiny_scale_objects_with_different_values_differ(testCase)
+    a = pdmat({[0 1]}, {{1e-12, 1e-12}}, Degree=1);
+    b = pdmat({[0 1]}, {{5e-12, -7e-12}}, Degree=1);
+    testCase.verifyFalse(isequal(a, b));
+    testCase.verifyTrue(isequal(a, a));
+end

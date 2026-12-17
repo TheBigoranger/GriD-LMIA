@@ -4,6 +4,9 @@ function out = vec(obj)
     %   Syntax:
     %     out = vec(obj)
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     out - Same dynamic class with each coefficient reshaped to a column
     %           vector.

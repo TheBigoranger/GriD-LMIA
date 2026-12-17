@@ -171,6 +171,7 @@ function [coeffs, plans] = diffCell(obj, subs, verts, outDeg, plans, rateMap)
         return
     end
 
+    % Cell-wise Bernstein controls; physical widths h scale each partial derivative.
     vals = helper.cellGet(obj.LocalValues, subs);
     h = zeros(1, nPar);
     for k = 1:nPar
@@ -178,6 +179,7 @@ function [coeffs, plans] = diffCell(obj, subs, verts, outDeg, plans, rateMap)
         h(k) = grid(subs(k) + 1) - grid(subs(k));
     end
 
+    % One row per rate vertex; each row holds the derivative controls of this cell.
     coeffs = cell(nVert, nOut);
     if nPar == 1
         for row = 1:nVert
@@ -201,10 +203,12 @@ function [coeffs, plans] = diffCell(obj, subs, verts, outDeg, plans, rateMap)
     % elevate each active direction once, then reuse those affine expressions.
     activeDims = find(deg > 0);
     [partials, plans] = tensorPartials(vals, deg, h, activeDims, plans);
+    % Affine data: contract the shared partials with the rate map in one product.
     if obj.ContainsDecision
         blocks = [partials{activeDims}];
         packed = horzcat(blocks{:}) * rateMap;
         width = obj.MatrixSize(2);
+        % Known data: combine the shared partials with each rate vertex.
         for row = 1:nVert
             for k = 1:nOut
                 cols = ((row - 1) * nOut + k - 1) * width + (1:width);

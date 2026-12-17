@@ -7,6 +7,10 @@ function out = mean(obj, varargin)
     %     M = mean(A, vecdim)
     %     M = mean(A, "all")
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     varargin - Optional dimension (1 or 2), as for the MATLAB function.
+    %
     %   Output:
     %     M - Same dynamic class with each coefficient replaced by the
     %         requested matrix average.

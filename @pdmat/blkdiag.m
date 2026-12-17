@@ -5,6 +5,9 @@ function out = blkdiag(varargin)
     %     B = blkdiag(A, C)
     %     B = blkdiag(A, M)
     %
+    %   Arguments:
+    %     varargin - Gridded objects and compatible numeric blocks, combined in the given order.
+    %
     %   Output:
     %     B - Coefficient-backed pdmat block-diagonal concatenation.
     %

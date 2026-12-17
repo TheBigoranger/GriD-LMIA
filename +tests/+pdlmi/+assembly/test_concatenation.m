@@ -129,3 +129,21 @@ function restorePath(originalPath)
     path(originalPath);
     clear export
 end
+
+function test_multicell_tensor_wrappers_concatenate_in_stored_order(testCase)
+    % Two certified wrappers on a two-axis uneven grid with unequal degrees
+    % concatenate exactly like their separately exported constraint lists.
+    P = pdvar(2, {[0 1 4], [-2 0 3]}, "symmetric", Degree=[1 2]);
+    A = P >= 0;
+    A = A.usePutinar();
+    B = P <= 0;
+    B = B.usePolya([1 0]);
+    exportedA = toYalmip(A);
+    exportedB = toYalmip(B);
+    x = sdpvar(1);
+    raw = x >= 0;
+
+    veriConCat(testCase, [A, B], [exportedA, exportedB]);
+    veriConCat(testCase, [A; B], [exportedA; exportedB]);
+    veriConCat(testCase, [B, raw, A], [exportedB, raw, exportedA]);
+end

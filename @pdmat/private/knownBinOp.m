@@ -31,6 +31,15 @@ function out = knownBinOp(lhs, rhs, fcn, errId)
     rb = anchor.pickRateBounds(errId, lhs, rhs);
     grid = anchor.mergeGrid("pdmat:MixedGrid", lhs, rhs);
     reqSize = anchor.MatrixSize;
+    if isequal(reqSize, [1 1])
+        % A 1-by-1 anchor acts as a scalar; the other operand sets the size.
+        if isa(lhs, "pdmat"), other = rhs; else, other = lhs; end
+        if isa(other, "pdbase")
+            reqSize = other.MatrixSize;
+        elseif isnumeric(other)
+            reqSize = size(other);
+        end
+    end
     ld = normOperand(grid, lhs, reqSize, rb, errId);
     rd = normOperand(grid, rhs, reqSize, rb, errId);
 

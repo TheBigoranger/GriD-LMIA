@@ -9,7 +9,8 @@ classdef pdbase
     %     gridVectors - Cell array of strictly increasing parameter grids.
     %     matrixSize  - Positive [rows, columns] coefficient-matrix size.
     %     degree      - Nonnegative scalar shorthand or ell-element degree.
-    %     localValues - Optional nested cell-wise coefficient tree.
+    %     localValues - Optional nested cell-wise coefficient tree. Omitted or
+    %                   explicitly empty ([] or {}) gives the zero object.
     %     Continuity  - Scalar or ell-vector lower bound: -1, an integer
     %                   order, or Inf. pdbase stores but does not infer it.
     %     IsContinuous - Legacy parse-only alias: true maps to C0 and false
@@ -83,6 +84,14 @@ classdef pdbase
 
             nCell = info.NumNodes - 1;
             nCoeff = prod(deg + 1);
+            if nCoeff > 1e6
+                error("pdbase:DegreeTooLarge", ...
+                    "The degree implies %g coefficients per cell; the limit is 1e6.", nCoeff);
+            end
+            if isempty(localValues) && options.NumRateRows ~= 0
+                error("pdbase:InvalidRateBounds", ...
+                    "NumRateRows requires explicit LocalValues with rate rows.");
+            end
             if isempty(localValues)
                 % Default construction represents a coefficient-backed zero
                 % object on every physical cell, not sampled node data.
@@ -149,6 +158,7 @@ classdef pdbase
         [out, plan] = elevRow(coeffs, fromDeg, toDeg, plan)
         vals = mapVals(vals, fcn, grid)
         [rows, cols] = matSubs(subs, sz, errId)
+        chkScalarCmp(lhs, rhs)
     end
 
 end
@@ -161,7 +171,7 @@ function [localValues, options] = argParser(args)
         "NumRateRows", 0, ...
         "RateBounds", [], ...
         "SourceSummary", "coefficient-backed", ...
-        "ValidationMode", "fast");
+        "ValidationMode", "strict");     % user-supplied data is fully checked
     localValues = [];
     if isempty(args)
         return
@@ -178,15 +188,16 @@ function [localValues, options] = argParser(args)
             "ValidationMode requires the scalar text 'fast' or 'strict'.");
     end
 
-    names = ["Continuity", "IsContinuous", "ContainsDecision", "NumRateRows", ...
-        "RateBounds", "SourceSummary", "ValidationMode"];
+    % A leading non-text argument is the LocalValues tree.
     first = args{1};
     firstName = "";
     if (ischar(first) && isrow(first)) || ...
             (isstring(first) && isscalar(first) && ~ismissing(first))
         firstName = string(first);
     end
-    if numel(args) > 1 && any(firstName == names)
+    if firstName ~= ""
+        % LocalValues are never text, so a leading text argument starts the
+        % Name=Value list (and an unknown name is reported as such).
         optArgs = args;
     else
         localValues = first;
@@ -196,6 +207,7 @@ function [localValues, options] = argParser(args)
         error("pdbase:InvalidOptions", "pdbase options must be Name=Value pairs.");
     end
 
+    % Name=Value scan; Continuity and IsContinuous are mutually exclusive.
     seenContinuity = false;
     seenLegacyContinuity = false;
     for k = 1:2:numel(optArgs)
@@ -220,10 +232,7 @@ function [localValues, options] = argParser(args)
                     error("pdbase:ConflictingContinuityOptions", ...
                         "Continuity and IsContinuous may not be supplied together or repeated.");
                 end
-                value = logical(value);
-                if ~isscalar(value)
-                    error("pdbase:InvalidOptions", "%s must be a scalar logical.", name);
-                end
+                value = scalarFlag(value, name);
                 if value
                     options.Continuity = 0;
                 else
@@ -231,11 +240,7 @@ function [localValues, options] = argParser(args)
                 end
                 seenLegacyContinuity = true;
             case "ContainsDecision"
-                value = logical(value);
-                if ~isscalar(value)
-                    error("pdbase:InvalidOptions", "%s must be a scalar logical.", name);
-                end
-                options.ContainsDecision = value;
+                options.ContainsDecision = scalarFlag(value, name);
             case "NumRateRows"
                 if ~(isnumeric(value) && isreal(value) && isscalar(value))
                     error("pdbase:InvalidOptions", ...
@@ -248,13 +253,28 @@ function [localValues, options] = argParser(args)
             case "RateBounds"
                 options.RateBounds = value;
             case "SourceSummary"
-                options.SourceSummary = value;
+                if ~((ischar(value) && isrow(value)) || ...
+                        (isstring(value) && isscalar(value) && ~ismissing(value)))
+                    error("pdbase:InvalidSourceSummary", ...
+                        "SourceSummary must be scalar text.");
+                end
+                options.SourceSummary = string(value);
             case "ValidationMode"
                 options.ValidationMode = helper.normMode(value, "pdbase");
             otherwise
                 error("pdbase:UnknownOption", "Unsupported pdbase option: %s.", name);
         end
     end
+end
+
+function flag = scalarFlag(value, name)
+    %SCALARFLAG Accept a scalar logical or numeric 0/1 option value.
+    if ~(isscalar(value) && (islogical(value) || (isnumeric(value) && ...
+            isreal(value) && (value == 0 || value == 1))))
+        error("pdbase:InvalidOptions", ...
+            "%s must be a scalar logical (or 0/1).", name);
+    end
+    flag = logical(value);
 end
 
 function continuity = normContinuity(value, nPar)

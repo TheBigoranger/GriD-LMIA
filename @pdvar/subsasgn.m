@@ -5,6 +5,11 @@ function obj = subsasgn(obj, S, rhs)
     %     P(rows, cols) = Q
     %     P(rows, cols) = M
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     S - Index structure from MATLAB indexing: '()' with row/column subscripts, or '.' property access.
+    %     rhs - Replacement block: numeric matrix or compatible gridded object.
+    %
     %   Output:
     %     P - Updated pdvar expression with the selected matrix block replaced
     %         in every aligned coefficient.
@@ -16,6 +21,11 @@ function obj = subsasgn(obj, S, rhs)
     if ~strcmp(S(1).type, "()")
         obj = builtin("subsasgn", obj, S, rhs);
         return
+    end
+    if ~isa(obj, "pdvar")
+        % MATLAB dispatches here when a pdvar is the right-hand side.
+        error("pdmat:UnsupportedAssignment", ...
+            "A pdmat cannot hold decision variables; assign into a pdvar instead.");
     end
     if numel(S) ~= 1
         error("pdvar:UnsupportedAssignment", ...
@@ -53,6 +63,7 @@ function obj = subsasgn(obj, S, rhs)
 end
 
 function out = setBlock(lhs, rhs, rows, cols)
+    %SETBLOCK Write one replacement block into a copy of a coefficient matrix.
     out = lhs;
     out(rows, cols) = rhs;
 end

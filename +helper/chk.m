@@ -111,10 +111,11 @@ function val = chk(val, errId, label, varargin)
     end
 end
 function failIf(cond, errId, msg, suffix)
+    %FAILIF Raise the caller error identifier with a literal message when the condition holds.
     if cond
         if nargin > 3
             msg = msg + suffix;
         end
-        error(errId, msg);
+        error(errId, "%s", msg);
     end
 end

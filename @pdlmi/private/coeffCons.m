@@ -32,7 +32,9 @@ function cons = coeffCons(expr, relation, usePolya, pDeg, cmpMode, valMode)
         vals = expr.LocalValues;
     end
     chkAsmVals(expr, vals, expr.Degree + usePolya * pDeg, valMode);
-    if isa(expr, "pdmat")
+    if isa(expr, "pdmat") || (~expr.ContainsDecision && cmpMode ~= "equality")
+        % Known numeric data (pdmat, or a pdvar whose decisions cancelled) is
+        % tested numerically; comparing doubles with zero would be entry-wise.
         cons = {numCert(expr, vals, relation, cmpMode)};
         return
     end
@@ -52,7 +54,13 @@ function cons = coeffCons(expr, relation, usePolya, pDeg, cmpMode, valMode)
                         continue
                     end
                     nCons = nCons + 1;
-                    cons{nCons} = mat(:) == 0;
+                    if ~expr.ContainsDecision && isnumeric(mat)
+                        % Nonzero known data violates the equality: one
+                        % scalar logical verdict instead of a logical array.
+                        cons{nCons} = all(abs(mat(:)) <= 1e-10);
+                    else
+                        cons{nCons} = mat(:) == 0;
+                    end
                 elseif cmpMode == "elementwise"
                     nCons = nCons + 1;
                     if relation == "<="
@@ -83,7 +91,9 @@ function tf = numCert(expr, vals, relation, mode)
         for row = 1:size(coeffs, 1)
             for k = 1:size(coeffs, 2)
                 mat = coeffs{row, k};
-                if mode == "elementwise"
+                if mode == "equality"
+                    ok = all(abs(mat(:)) <= tol);
+                elseif mode == "elementwise"
                     if relation == "<="
                         ok = all(mat(:) <= tol);
                     else

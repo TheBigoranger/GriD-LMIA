@@ -4,6 +4,9 @@ function n = height(obj)
     %   Syntax:
     %     n = height(obj)
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     n - Number of stored matrix rows.
     %

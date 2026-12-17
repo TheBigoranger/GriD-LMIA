@@ -11,6 +11,10 @@ function F = horzcat(varargin)
     %   Output:
     %     F - YALMIP constraint object or list in the original operand order.
     %
+    %   Example:
+    %     P = pdvar(1, {[0 1]});
+    %     F = [P >= 0, P <= 1];
+    %
     %   Logical known-data certificates and other operand classes raise
     %   pdlmi:InvalidConcatenation. Concatenation is a terminal conversion;
     %   apply pdlmi certificate selections before forming F.

@@ -1,5 +1,5 @@
 classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
-    %PDLMI Cell-local YALMIP constraints for PD-LMI expressions.
+    %PDLMI Cell-wise YALMIP constraints for PD-LMI expressions.
     %
     %   Syntax:
     %     C = pdlmi(expr, relation)
@@ -65,7 +65,9 @@ classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
     %
     %   SparsePutinar defaults to CliqueSize=2 and the Putinar
     %   dimension-dependent order. CliqueSize=1 returns actual Direct state in
-    %   one parameter, but remains SparsePutinar in multiple parameters. Any
+    %   one parameter, but remains SparsePutinar in multiple parameters, where
+    %   it is not nested with Direct and can be infeasible although Direct is
+    %   feasible (see useSpPut for a small example). Any
     %   larger size satisfying CliqueSize >= max(SparsePutinarOrder+1) returns
     %   actual dense Putinar state. Intermediate sizes use free PSD blocks on
     %   every sliding tensor window of Putinar's parity or empty/singleton
@@ -129,6 +131,10 @@ classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
 
     methods
         function obj = pdlmi(expr, relation, varargin)
+            if nargin < 2
+                error("pdlmi:InvalidInput", ...
+                    "pdlmi requires a residual expression and a relation.");
+            end
             if ~(isa(expr, "pdvar") || isa(expr, "pdmat"))
                 error("pdlmi:InvalidExpression", ...
                     "The pdlmi residual must be a pdvar or pdmat expression.");
@@ -152,6 +158,7 @@ classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
                     "Function-only pdmat residuals need Bernstein coefficient evidence.");
             end
 
+            % Parse certificate selectors, then classify the comparison once from the original data.
             nPar = expr.npar();
             opts = parseOpts(relation == "==", nPar, varargin{:});
             comparisonMode = cmpMode(expr, relation);
@@ -169,35 +176,26 @@ classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
             obj.UseSparseFullBoxPreorder = false;
             obj.SparseFullBoxOrder = zeros(1, nPar);
             obj.BandWidth = 0;
+            % Full-box preorder: one Gram certificate per cell.
             if opts.UseFullBoxPreorder
-                if opts.FullBoxOrderSpecified
-                    opts.FullBoxOrder = chkOrder(expr, "box", ...
-                        opts.FullBoxOrder);
-                else
-                    opts.FullBoxOrder = chkOrder(expr, "box");
-                end
+                opts.FullBoxOrder = resolveOrder(expr, "box", ...
+                    opts.FullBoxOrderSpecified, opts.FullBoxOrder);
                 obj.FullBoxOrder = opts.FullBoxOrder;
                 [targetDeg, specs] = boxSpec(expr, opts.FullBoxOrder);
                 obj.Constraints = gramCons(expr, relation, targetDeg, ...
                     specs, comparisonMode, opts.ValidationMode);
+            % Putinar: generator-weighted Gram certificate per cell.
             elseif opts.UsePutinar
-                if opts.PutinarOrderSpecified
-                    opts.PutinarOrder = chkOrder(expr, "put", ...
-                        opts.PutinarOrder);
-                else
-                    opts.PutinarOrder = chkOrder(expr, "put");
-                end
+                opts.PutinarOrder = resolveOrder(expr, "put", ...
+                    opts.PutinarOrderSpecified, opts.PutinarOrder);
                 obj.PutinarOrder = opts.PutinarOrder;
                 [targetDeg, specs] = putSpec(expr, opts.PutinarOrder);
                 obj.Constraints = gramCons(expr, relation, targetDeg, ...
                     specs, comparisonMode, opts.ValidationMode);
+            % Sparse Putinar: Gram blocks restricted to clique windows.
             elseif opts.UseSparsePutinar
-                if opts.SparsePutinarOrderSpecified
-                    order = chkOrder(expr, "spPut", ...
-                        opts.SparsePutinarOrder);
-                else
-                    order = chkOrder(expr, "spPut");
-                end
+                order = resolveOrder(expr, "spPut", ...
+                    opts.SparsePutinarOrderSpecified, opts.SparsePutinarOrder);
                 cliqueSize = chkClique(opts.CliqueSize);
 
                 % Size one has a family-specific lower endpoint; larger
@@ -212,6 +210,7 @@ classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
                     obj.Constraints = gramCons(expr, relation, targetDeg, ...
                         specs, comparisonMode, opts.ValidationMode);
                 else
+                    % Genuinely sparse: keep the clique-window structure.
                     obj.UseSparsePutinar = true;
                     obj.SparsePutinarOrder = order;
                     obj.CliqueSize = cliqueSize;
@@ -219,13 +218,10 @@ classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
                     obj.Constraints = gramCons(expr, relation, targetDeg, ...
                         specs, comparisonMode, opts.ValidationMode, cliqueSize);
                 end
+            % Sparse full box: banded Gram blocks of the full-box preorder.
             elseif opts.UseSparseFullBoxPreorder
-                if opts.SparseFullBoxOrderSpecified
-                    order = chkOrder(expr, "spBox", ...
-                        opts.SparseFullBoxOrder);
-                else
-                    order = chkOrder(expr, "spBox");
-                end
+                order = resolveOrder(expr, "spBox", ...
+                    opts.SparseFullBoxOrderSpecified, opts.SparseFullBoxOrder);
                 bandWidth = chkBand(opts.BandWidth);
 
                 % Canonical endpoints preserve the established public states
@@ -248,6 +244,7 @@ classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
                         specs, comparisonMode, opts.ValidationMode, bandWidth);
                 end
             else
+                % Default: direct (or Pólya-elevated) coefficient constraints.
                 obj.Constraints = coeffCons(expr, relation, ...
                     opts.UsePolya, opts.PolyaDegree, comparisonMode, ...
                     opts.ValidationMode);
@@ -258,6 +255,7 @@ classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
             end
         end
 
+        out = useDirect(obj, varargin)
         out = usePolya(obj, varargin)
         out = useFullBox(obj, varargin)
         out = usePutinar(obj, varargin)
@@ -267,7 +265,7 @@ classdef (InferiorClasses = {?constraint, ?lmi}) pdlmi
 end
 
 function mode = cmpMode(expr, relation)
-    %CLASSIFYCOMPARISON Select one global mode from original coefficients.
+    %CMPMODE Select "equality", "semidefinite" or "elementwise" from the coefficients.
     %   Scan every cell, rate row, and coefficient; one fallback classifies the
     %   complete original residual as entry-wise.
 
@@ -292,7 +290,10 @@ function mode = cmpMode(expr, relation)
                 if isa(mat, "sdpvar")
                     isHermitian = ishermitian(mat);
                 else
-                    isHermitian = norm(mat - mat', inf) <= 1e-10;
+                    % Relative to the data scale: large symmetric residuals
+                    % carry round-off asymmetry above 1e-10.
+                    isHermitian = norm(mat - mat', inf) <= ...
+                        1e-10 * max(1, norm(mat, inf));
                 end
                 if ~isHermitian
                     mode = "elementwise";
@@ -303,212 +304,11 @@ function mode = cmpMode(expr, relation)
     end
 end
 
-function opts = parseOpts(isEquality, nPar, varargin)
-    %PARSEOPTS Normalize selector flags and relaxation-specific orders.
-    %   Order-only forms enable their relaxation; conflicting families and
-    %   explicit false-plus-parameter inputs are rejected before assembly.
-
-    zeroOrder = zeros(1, nPar);
-    opts = struct("UsePolya", false, "PolyaDegree", zeroOrder, ...
-        "UseFullBoxPreorder", false, "FullBoxOrder", zeroOrder, ...
-        "FullBoxOrderSpecified", false, "UsePutinar", false, ...
-        "PutinarOrder", zeroOrder, "PutinarOrderSpecified", false, ...
-        "UseSparsePutinar", false, "SparsePutinarOrder", zeroOrder, ...
-        "SparsePutinarOrderSpecified", false, "CliqueSize", 0, ...
-        "UseSparseFullBoxPreorder", false, "SparseFullBoxOrder", zeroOrder, ...
-        "SparseFullBoxOrderSpecified", false, "BandWidth", 0, ...
-        "ValidationMode", "fast");
-    seen = struct("UsePolya", false, "PolyaDegree", false, ...
-        "UseFullBoxPreorder", false, "FullBoxOrder", false, ...
-        "UsePutinar", false, "PutinarOrder", false, ...
-        "UseSparsePutinar", false, "SparsePutinarOrder", false, ...
-        "CliqueSize", false, ...
-        "UseSparseFullBoxPreorder", false, ...
-        "SparseFullBoxOrder", false, "BandWidth", false, ...
-        "ValidationMode", false);
-    k = 1;
-    while k <= numel(varargin)
-        rawName = varargin{k};
-        if ~((ischar(rawName) && isrow(rawName) && ~isempty(rawName)) || ...
-                (isstring(rawName) && isscalar(rawName) && ~ismissing(rawName)))
-            error("pdlmi:InvalidOptions", ...
-                "pdlmi option names must be strings or character vectors.");
-        end
-        name = string(rawName);
-        if ~any(name == ["UsePolya", "PolyaDegree", ...
-                "UseFullBoxPreorder", "FullBoxOrder", ...
-                "UsePutinar", "PutinarOrder", ...
-                "UseSparsePutinar", "SparsePutinarOrder", "CliqueSize", ...
-                "UseSparseFullBoxPreorder", "SparseFullBoxOrder", ...
-                "BandWidth", "ValidationMode"])
-            error("pdlmi:UnknownOption", "Unsupported pdlmi option: %s.", name);
-        end
-        if isEquality && name ~= "ValidationMode"
-            error("pdlmi:UnsupportedEqualityCertificate", ...
-                "Coefficient equality supports direct assembly only.");
-        end
-        if seen.(char(name))
-            error("pdlmi:DuplicateOption", ...
-                "pdlmi option %s may be supplied only once.", name);
-        end
-        seen.(char(name)) = true;
-
-        % Relaxation selector flags may appear without an explicit value.
-        if any(name == ["UsePolya", "UseFullBoxPreorder", ...
-                "UsePutinar", "UseSparsePutinar", ...
-                "UseSparseFullBoxPreorder"]) && ...
-                (k == numel(varargin) || ...
-                ((ischar(varargin{k + 1}) && isrow(varargin{k + 1}) && ...
-                ~isempty(varargin{k + 1})) || ...
-                (isstring(varargin{k + 1}) && isscalar(varargin{k + 1}) && ...
-                ~ismissing(varargin{k + 1}))))
-            opts.(char(name)) = true;
-            k = k + 1;
-            continue
-        end
-        if k == numel(varargin)
-            if name == "ValidationMode"
-                error("pdlmi:InvalidValidationMode", ...
-                    "ValidationMode requires the scalar text 'fast' or 'strict'.");
-            end
-            error("pdlmi:InvalidOptions", ...
-                "pdlmi option %s requires a value.", name);
-        end
-        if name ~= "ValidationMode" && ...
-                ((ischar(varargin{k + 1}) && isrow(varargin{k + 1}) && ...
-                ~isempty(varargin{k + 1})) || ...
-                (isstring(varargin{k + 1}) && isscalar(varargin{k + 1}) && ...
-                ~ismissing(varargin{k + 1})))
-            nextName = string(varargin{k + 1});
-            if any(nextName == ["UsePolya", "PolyaDegree", ...
-                    "UseFullBoxPreorder", "FullBoxOrder", ...
-                    "UsePutinar", "PutinarOrder", ...
-                    "UseSparsePutinar", "SparsePutinarOrder", ...
-                    "CliqueSize", ...
-                    "UseSparseFullBoxPreorder", "SparseFullBoxOrder", ...
-                    "BandWidth", "ValidationMode"])
-                error("pdlmi:InvalidOptions", ...
-                    "pdlmi option %s requires a value.", name);
-            end
-            if ~any(name == ["PutinarOrder", "SparsePutinarOrder", ...
-                    "CliqueSize", "SparseFullBoxOrder", "BandWidth"])
-                error("pdlmi:UnknownOption", ...
-                    "Unsupported pdlmi option: %s.", nextName);
-            end
-        end
-        val = varargin{k + 1};
-        switch name
-            case "UsePolya"
-                if ~islogical(val) || ~isscalar(val)
-                    error("pdlmi:InvalidUsePolya", ...
-                        "UsePolya must be a logical scalar.");
-                end
-                opts.UsePolya = val;
-            case "PolyaDegree"
-                opts.PolyaDegree = helper.normDeg(val, nPar, ...
-                    "pdlmi:InvalidPolyaDegree", "PolyaDegree");
-            case "UseFullBoxPreorder"
-                if ~islogical(val) || ~isscalar(val)
-                    error("pdlmi:InvalidUseFullBoxPreorder", ...
-                        "UseFullBoxPreorder must be a logical scalar.");
-                end
-                opts.UseFullBoxPreorder = val;
-            case "FullBoxOrder"
-                opts.FullBoxOrder = helper.normDeg(val, nPar, ...
-                    "pdlmi:InvalidFullBoxOrder", "FullBoxOrder");
-                opts.FullBoxOrderSpecified = true;
-            case "UsePutinar"
-                if ~islogical(val) || ~isscalar(val)
-                    error("pdlmi:InvalidUsePutinar", ...
-                        "UsePutinar must be a logical scalar.");
-                end
-                opts.UsePutinar = val;
-            case "PutinarOrder"
-                opts.PutinarOrder = helper.normDeg(val, nPar, ...
-                    "pdlmi:InvalidPutinarOrder", "PutinarOrder");
-                opts.PutinarOrderSpecified = true;
-            case "UseSparsePutinar"
-                if ~islogical(val) || ~isscalar(val)
-                    error("pdlmi:InvalidUseSparsePutinar", ...
-                        "UseSparsePutinar must be a logical scalar.");
-                end
-                opts.UseSparsePutinar = val;
-            case "SparsePutinarOrder"
-                opts.SparsePutinarOrder = helper.normDeg(val, nPar, ...
-                    "pdlmi:InvalidSparsePutinarOrder", ...
-                    "SparsePutinarOrder");
-                opts.SparsePutinarOrderSpecified = true;
-            case "CliqueSize"
-                opts.CliqueSize = chkClique(val);
-            case "UseSparseFullBoxPreorder"
-                if ~islogical(val) || ~isscalar(val)
-                    error("pdlmi:InvalidUseSparseFullBoxPreorder", ...
-                        "UseSparseFullBoxPreorder must be a logical scalar.");
-                end
-                opts.UseSparseFullBoxPreorder = val;
-            case "SparseFullBoxOrder"
-                opts.SparseFullBoxOrder = helper.normDeg(val, nPar, ...
-                    "pdlmi:InvalidSparseFullBoxOrder", ...
-                    "SparseFullBoxOrder");
-                opts.SparseFullBoxOrderSpecified = true;
-            case "BandWidth"
-                opts.BandWidth = chkBand(val);
-            case "ValidationMode"
-                opts.ValidationMode = helper.normMode(val, "pdlmi");
-        end
-        k = k + 2;
-    end
-
-    if seen.PolyaDegree && ~seen.UsePolya
-        warning("pdlmi:ImplicitUsePolya", ...
-            "PolyaDegree was supplied without UsePolya; Polya relaxation is enabled.");
-        opts.UsePolya = true;
-    elseif seen.UsePolya && ~seen.PolyaDegree
-        opts.PolyaDegree = repmat(double(opts.UsePolya), 1, nPar);
-    end
-    if seen.UsePolya && ~opts.UsePolya && any(opts.PolyaDegree > 0)
-        error("pdlmi:ConflictingPolyaOptions", ...
-            "UsePolya=false conflicts with a positive PolyaDegree.");
-    end
-    if seen.FullBoxOrder && ~seen.UseFullBoxPreorder
-        opts.UseFullBoxPreorder = true;
-    end
-    if seen.UsePutinar && ~opts.UsePutinar && seen.PutinarOrder
-        error("pdlmi:ConflictingPutinarOptions", ...
-            "UsePutinar=false conflicts with an explicit PutinarOrder.");
-    end
-    if seen.PutinarOrder && ~seen.UsePutinar
-        opts.UsePutinar = true;
-    end
-    if seen.UseSparsePutinar && ~opts.UseSparsePutinar && ...
-            (seen.SparsePutinarOrder || seen.CliqueSize)
-        error("pdlmi:ConflictingSparsePutinarOptions", ...
-            "UseSparsePutinar=false conflicts with SparsePutinar parameters.");
-    end
-    if (seen.SparsePutinarOrder || seen.CliqueSize) && ...
-            ~seen.UseSparsePutinar
-        opts.UseSparsePutinar = true;
-    end
-    if opts.UseSparsePutinar && ~seen.CliqueSize
-        opts.CliqueSize = 2;
-    end
-    if seen.UseSparseFullBoxPreorder && ...
-            ~opts.UseSparseFullBoxPreorder && ...
-            (seen.SparseFullBoxOrder || seen.BandWidth)
-        error("pdlmi:ConflictingSparseFullBoxOptions", ...
-            "UseSparseFullBoxPreorder=false conflicts with sparse full-box parameters.");
-    end
-    if (seen.SparseFullBoxOrder || seen.BandWidth) && ...
-            ~seen.UseSparseFullBoxPreorder
-        opts.UseSparseFullBoxPreorder = true;
-    end
-    if opts.UseSparseFullBoxPreorder && ~seen.BandWidth
-        opts.BandWidth = 2;
-    end
-    if sum([opts.UsePolya, opts.UseFullBoxPreorder, opts.UsePutinar, ...
-            opts.UseSparsePutinar, ...
-            opts.UseSparseFullBoxPreorder]) > 1
-        error("pdlmi:ConflictingRelaxations", ...
-            "Pólya, Putinar, SparsePutinar, sparse full box, and full box preordering cannot be enabled together.");
+function order = resolveOrder(expr, family, specified, order)
+    %RESOLVEORDER Validate an explicit order, or pick the family default.
+    if specified
+        order = chkOrder(expr, family, order);
+    else
+        order = chkOrder(expr, family);
     end
 end

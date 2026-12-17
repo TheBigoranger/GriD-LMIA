@@ -4,6 +4,11 @@ function n = numArgumentsFromSubscript(~, ~, ~)
     %   Syntax:
     %     n = numArgumentsFromSubscript(obj, S, ctx)
     %
+    %   Arguments:
+    %     ~ - Unused; accepted for MATLAB dispatch.
+    %     ~ - Unused; accepted for MATLAB dispatch.
+    %     ~ - Unused; accepted for MATLAB dispatch.
+    %
     %   Output:
     %     n - Always 1, so dot access returns one object-level result.
     %

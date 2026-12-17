@@ -5,6 +5,9 @@ function n = ncoeff(obj)
     %     n = ncoeff(obj)
     %     n = obj.ncoeff()
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %
     %   Output:
     %     n - Number of local Bernstein coefficients per physical cell.
     %

@@ -4,6 +4,10 @@ function cat(~, varargin)
     %   Syntax:
     %     cat(dim, A, B)
     %
+    %   Arguments:
+    %     ~ - Unused; accepted for MATLAB dispatch.
+    %     varargin - Gridded objects and compatible numeric blocks, combined in the given order.
+    %
     %   Output:
     %     This method has no successful output for direct pdbase operands.
     %

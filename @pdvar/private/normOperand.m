@@ -56,7 +56,10 @@ function data = normOperand(grid, val, reqSize, rb, errId)
             error("pdvar:FunctionOnlyAlgebra", ...
                 "Function-backed pdmat objects need explicit Bernstein coefficient evidence for pdvar algebra.");
         end
-        if ~isempty(reqSize) && ~isequal(val.MatrixSize, reqSize)
+        % A 1-by-1 pdmat expands like a numeric scalar (applied below).
+        expand = ~isempty(reqSize) && isequal(val.MatrixSize, [1 1]) && ...
+            ~isequal(reqSize, [1 1]);
+        if ~isempty(reqSize) && ~isequal(val.MatrixSize, reqSize) && ~expand
             error(errId, "pdvar operand matrix sizes are incompatible for this operation.");
         end
         if ~isempty(val.RateBounds) && ...
@@ -72,7 +75,12 @@ function data = normOperand(grid, val, reqSize, rb, errId)
         else
             vals = helper.refineVals(info, val);
         end
-        data = pack(val.MatrixSize, val.Degree, vals, false, ...
+        sz = val.MatrixSize;
+        if expand
+            vals = expandScalar(vals, reqSize);
+            sz = reqSize;
+        end
+        data = pack(sz, val.Degree, vals, false, ...
             val.Continuity, numRateRows);
         return
     end
@@ -128,6 +136,9 @@ function mat = chkMat(val, reqSize, errId)
     helper.chk(val, errId, ...
         "numeric operand", ...
         "numeric", "floating", "real", "finite", "matrix", "nonempty");
+    if isa(val, "single")
+        val = double(val);   % mixed single/double operands never downcast
+    end
     if isempty(reqSize)
         mat = val;
     elseif isscalar(val)
@@ -136,5 +147,15 @@ function mat = chkMat(val, reqSize, errId)
         mat = val;
     else
         error(errId, "Numeric operand size is incompatible for this operation.");
+    end
+end
+
+function vals = expandScalar(vals, sz)
+    %EXPANDSCALAR Repeat every 1-by-1 coefficient of a nested tree to size sz.
+    % Kept in sync with @pdmat/private/normOperand.m.
+    if iscell(vals)
+        vals = cellfun(@(v) expandScalar(v, sz), vals, UniformOutput=false);
+    else
+        vals = repmat(vals, sz);
     end
 end

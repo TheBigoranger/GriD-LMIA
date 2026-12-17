@@ -287,7 +287,11 @@ function test_algebra_reject_size_grid_bound_function(testCase)
     C = pdmat({[0 2]}, {1, 2}, Degree=1);
     F = pdmat({[0 1]}, @(rho) rho);
 
-    testCase.verifyError(@() A + B, "pdmat:InvalidAddition");
+    % 1-by-1 B expands like a scalar; genuinely incompatible sizes still fail.
+    S = A + B;
+    testCase.verifyEqual(S.evaluate(.5), [3 3], AbsTol=1e-14);   % 1.5 + 1.5 by hand
+    testCase.verifyError(@() A + pdmat({[0 1]}, {eye(2), eye(2)}, Degree=1), ...
+        "pdmat:InvalidAddition");
     testCase.verifyError(@() A * A, "pdmat:InvalidMultiplication");
     testCase.verifyError(@() B + C, "pdmat:MixedGrid");
     testCase.verifyError(@() F + 1, "pdmat:FunctionOnlyAlgebra");

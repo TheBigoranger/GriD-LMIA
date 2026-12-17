@@ -4,6 +4,9 @@ function n = ndims(~)
     %   Syntax:
     %     n = ndims(obj)
     %
+    %   Arguments:
+    %     ~ - Unused; accepted for MATLAB dispatch.
+    %
     %   Output:
     %     n - Always 2 because pdbase stores matrix payloads.
     %

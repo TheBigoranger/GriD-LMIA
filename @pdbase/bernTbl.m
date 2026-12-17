@@ -55,6 +55,7 @@ function tbl = bernTbl(obj, errId, valFcn, exprFcn, rateVerts, varargin)
         return
     end
 
+    % One-line form: one expression per cell (and rate vertex) and matrix row.
     if hasRate
         tbl = rateTbl(obj, cells, lbls, basis, valFcn, rateVerts, errId);
     else
@@ -63,8 +64,9 @@ function tbl = bernTbl(obj, errId, valFcn, exprFcn, rateVerts, varargin)
 end
 
 function tbl = ordTbl(obj, cells, lbls, basis, valFcn)
-    %ORDINARYTBL Emit every matrix row without hiding complete coefficients.
+    %ORDTBL Emit every matrix row without hiding complete coefficients.
     nMatRow = obj.MatrixSize(1);
+    % One term per (cell, label); each term spans one table row per matrix row.
     nTerm = size(cells, 1) * size(lbls, 1);
     nRow = nTerm * nMatRow;
     termIdx = zeros(nRow, 1);
@@ -75,6 +77,7 @@ function tbl = ordTbl(obj, cells, lbls, basis, valFcn)
     isNode = false(nRow, 1);
     valsCol = cell(nRow, 1);
 
+    % Row order: cells in label order, then Bernstein labels, then matrix rows.
     row = 0;
     term = 0;
     for c = 1:size(cells, 1)
@@ -96,6 +99,7 @@ function tbl = ordTbl(obj, cells, lbls, basis, valFcn)
         end
     end
 
+    % Matrix rows repeat a term's metadata; centre it on the middle row so the display shows it once.
     if nMatRow > 1
         termIdx = ctrMeta(num2cell(termIdx), nMatRow, "number");
         cellSubs = ctrMeta(cellSubs, nMatRow, "subscript");
@@ -116,6 +120,7 @@ function tbl = rateTbl(obj, cells, lbls, basis, valFcn, rateVerts, errId)
     %RATETBL Emit matrix rows inside each cell/rate/coefficient group.
     nVert = size(rateVerts, 1);
     nMatRow = obj.MatrixSize(1);
+    % Rate tables add a rate-vertex level between cells and labels.
     nTerm = size(cells, 1) * nVert * size(lbls, 1);
     nRow = nTerm * nMatRow;
     termIdx = zeros(nRow, 1);
@@ -128,6 +133,7 @@ function tbl = rateTbl(obj, cells, lbls, basis, valFcn, rateVerts, errId)
     isNode = false(nRow, 1);
     valsCol = cell(nRow, 1);
 
+    % Row order: cells, then rate vertices, then labels, then matrix rows.
     row = 0;
     term = 0;
     for c = 1:size(cells, 1)
@@ -157,6 +163,7 @@ function tbl = rateTbl(obj, cells, lbls, basis, valFcn, rateVerts, errId)
         end
     end
 
+    % Same metadata centring as the ordinary table, including the rate columns.
     if nMatRow > 1
         termIdx = ctrMeta(num2cell(termIdx), nMatRow, "number");
         cellSubs = ctrMeta(cellSubs, nMatRow, "subscript");
@@ -176,7 +183,7 @@ function tbl = rateTbl(obj, cells, lbls, basis, valFcn, rateVerts, errId)
 end
 
 function tbl = oneLine(obj, cells, basis, exprFcn, rateVerts, hasRate, errId)
-    %PRINTONELINE Build one expression row per cell and active rate vertex.
+    %ONELINE Build one expression row per cell and active rate vertex.
     nMatRow = obj.MatrixSize(1);
     if hasRate
         nVert = size(rateVerts, 1);
@@ -206,6 +213,7 @@ function tbl = oneLine(obj, cells, basis, exprFcn, rateVerts, hasRate, errId)
             end
         end
 
+        % Centre the cell and rate metadata across the matrix rows of each expression.
         if nMatRow > 1
             cellSubs = ctrMeta(cellSubs, nMatRow, "subscript");
             rateIdx = ctrMeta(num2cell(rateIdx), nMatRow, "number");
@@ -218,6 +226,7 @@ function tbl = oneLine(obj, cells, basis, exprFcn, rateVerts, hasRate, errId)
         return
     end
 
+    % Ordinary one-line form: one expression per cell and matrix row.
     nRow = size(cells, 1) * nMatRow;
     cellSubs = cell(nRow, 1);
     exprs = strings(nRow, 1);
@@ -269,7 +278,7 @@ function [coeffSub, nodeFlag] = coeffInfo(obj, cellSub, loc)
 end
 
 function col = ctrMeta(values, nMatRow, kind)
-    %CENTEREDMETADATA Show group metadata once beside expanded matrix rows.
+    %CTRMETA Show group metadata once beside expanded matrix rows.
     nRow = numel(values);
     text = strings(nRow, 1);
     center = floor(nMatRow / 2) + 1;

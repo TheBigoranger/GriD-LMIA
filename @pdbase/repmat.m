@@ -5,6 +5,10 @@ function out = repmat(obj, varargin)
     %     B = repmat(A, m, n)
     %     B = repmat(A, [m n])
     %
+    %   Arguments:
+    %     obj - Gridded object (pdmat or pdvar) operated on.
+    %     varargin - Row and column repetition counts, as for MATLAB repmat.
+    %
     %   Output:
     %     B - Same dynamic class with each coefficient repeated in the
     %         requested two-dimensional pattern.

@@ -24,6 +24,9 @@ function out = mtimes(lhs, rhs)
         error("pdvar:InvalidMultiplication", ...
             "Numeric coefficient operands must use double or single values.");
     end
+    % Single-precision numeric factors enter as double (never downcast).
+    if isa(lhs, "single"), lhs = double(lhs); end
+    if isa(rhs, "single"), rhs = double(rhs); end
 
     % Zero and cancellation shortcuts cannot supply missing coefficient evidence.
     if (isa(lhs, "pdmat") && lhs.SourceSummary == "function") || ...
@@ -63,6 +66,7 @@ function route = routeProd(lhs, rhs)
         route = "zero";
         return
     end
+    % Zero pdvar on the right with a compatible left operand.
     if (isa(lhs, "pdvar") || isa(lhs, "pdmat") || ...
             (isnumeric(lhs) && ismatrix(lhs) && isreal(lhs) && ...
             ~isempty(lhs) && all(isfinite(lhs(:))))) && ...
@@ -70,15 +74,18 @@ function route = routeProd(lhs, rhs)
         route = "zero";
         return
     end
+    % Numeric zero on either side.
     if (isa(lhs, "pdvar") && helper.isZero(rhs, "num")) || ...
             (helper.isZero(lhs, "num") && isa(rhs, "pdvar"))
         route = "zero";
         return
     end
+    % Two pdvar operands take the general product path.
     if isa(lhs, "pdvar") && isa(rhs, "pdvar")
         route = "pdvar-pdvar";
         return
     end
+    % Real finite scalar times a pdvar is plain scaling.
     if (isa(lhs, "pdvar") && isnumeric(rhs) && isscalar(rhs) && ...
             isreal(rhs) && isfinite(rhs)) || ...
             (isnumeric(lhs) && isscalar(lhs) && isreal(lhs) && ...
@@ -86,6 +93,7 @@ function route = routeProd(lhs, rhs)
         route = "scalar";
         return
     end
+    % Everything else: align grids and multiply local Bernstein rows.
     route = "general";
 end
 
@@ -112,6 +120,7 @@ function out = zeroProd(lhs, rhs)
         out = zeroObj(grid, prodSz(lhs.MatrixSize, rhsSize));
         return
     end
+    % Case 2: rhs is a zero pdvar; mirror of case 1 with the rhs grid.
     if (isa(lhs, "pdvar") || isa(lhs, "pdmat") || ...
             (isnumeric(lhs) && ismatrix(lhs) && isreal(lhs) && ...
             ~isempty(lhs) && all(isfinite(lhs(:))))) && ...
@@ -133,6 +142,7 @@ function out = zeroProd(lhs, rhs)
         out = zeroObj(grid, prodSz(lhsSize, rhs.MatrixSize));
         return
     end
+    % Case 3: numeric zero rhs gives a zero result of the product size.
     if isa(lhs, "pdvar") && helper.isZero(rhs, "num")
         out = zeroObj(lhs.GridInfo.Vectors, prodSz(lhs.MatrixSize, size(rhs)));
         return
@@ -162,7 +172,7 @@ function out = scalarProd(lhs, rhs)
 end
 
 function out = genProd(lhs, rhs)
-    %GENERALPROD Align operands and multiply local Bernstein rows.
+    %GENPROD Align operands and multiply local Bernstein rows.
     if isa(lhs, "pdvar")
         anchor = lhs;
     elseif isa(rhs, "pdvar")

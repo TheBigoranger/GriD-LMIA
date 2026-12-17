@@ -198,7 +198,7 @@ function test_assigned_cancellation_can_recover_continuity(testCase)
 
     testCase.verifyFalse(P.IsContinuous);
     testCase.verifyTrue(A.IsContinuous);
-    testCase.verifyTrue(helper.chkCont(A.LocalValues, [2], 1));
+    testCase.verifyTrue(helper.chkCont(A.LocalValues, [2], 1, [], 0));
 end
 
 function test_value_full_tensor_scale_aware_continuity(testCase)
@@ -212,8 +212,8 @@ function test_value_full_tensor_scale_aware_continuity(testCase)
     outside = vals;
     outside{2}{2}{1} = outside{2}{2}{1} + 2e-3;
 
-    expectedWithin = helper.chkCont(within, [2 2], degree);
-    expectedOutside = helper.chkCont(outside, [2 2], degree);
+    expectedWithin = helper.chkCont(within, [2 2], degree, [], 0);
+    expectedOutside = helper.chkCont(outside, [2 2], degree, [], 0);
     A = value(internalNumericPdvar(grid, degree, within));
     B = value(internalNumericPdvar(grid, degree, outside));
 

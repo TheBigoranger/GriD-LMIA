@@ -25,12 +25,11 @@ function init = mkCtorState(grid, sz, deg, vals, hasDec, rb, summary, ...
     if nargin < 10 || isempty(numRateRows)
         numRateRows = 0;
     end
-    if nargin < 8 || isempty(continuity)
-        nCell = cellfun(@numel, grid) - 1;
-        [~, continuity] = helper.chkCont(vals, nCell, deg, grid);
-    elseif any(continuity < 0)
-        continuity = recoverC0(vals, grid, deg, continuity);
+    if nargin < 8
+        continuity = [];
     end
+    % One shared rule (kept identical for pdmat): infer when missing, recover C0.
+    continuity = helper.resolveCont(vals, grid, deg, continuity);
     if nargin < 9
         validationMode = "fast";
     end
@@ -70,13 +69,4 @@ function tf = hasDecision(vals)
             return
         end
     end
-end
-
-function continuity = recoverC0(vals, grid, degree, continuity)
-    %RECOVERC0 Recover only lost C0 evidence after a propagated -1 bound.
-    nCell = cellfun(@numel, grid) - 1;
-    [~, recovered] = helper.chkCont(vals, nCell, degree, grid, ...
-        zeros(1, numel(grid)));
-    lost = continuity < 0;
-    continuity(lost) = recovered(lost);
 end
