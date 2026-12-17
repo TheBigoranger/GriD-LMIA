@@ -1,0 +1,81 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+import { elevateAxisSteps } from "../lib/tensor-elevation.ts";
+
+interface Props {
+  /** Source coefficients in last-axis-fastest order, one entry per label (i1, i2). */
+  coefficients?: number[];
+  sourceDegree?: [number, number];
+  targetDegree?: [number, number];
+}
+
+const { coefficients = [1, 3, 5, -1], sourceDegree = [1, 1], targetDegree = [2, 1] } = Astro.props;
+const steps = elevateAxisSteps(coefficients, sourceDegree, targetDegree);
+
+const stages = [
+  { title: `Degree (${sourceDegree.join(", ")})`, degree: sourceDegree, values: coefficients, axis: -1 },
+  ...steps.map((step) => ({
+    title: `Degree (${step.degree.join(", ")})`,
+    degree: step.degree,
+    values: step.values,
+    axis: step.axis,
+  })),
+];
+const format = (value: number) => `${Number(value.toPrecision(6))}`;
+// Rows run from i2 = max at the top down to i2 = 0, and columns run from i1 = 0 rightward.
+const lattice = (values: number[], degree: number[], axis: number) =>
+  Array.from({ length: degree[1] + 1 }, (_, row) => {
+    const i2 = degree[1] - row;
+    return Array.from({ length: degree[0] + 1 }, (__, i1) => {
+      const along = axis === 0 ? i1 : i2;
+      const averaged = axis >= 0 && along > 0 && along < degree[axis];
+      return { i1, i2, value: values[i1 * (degree[1] + 1) + i2], averaged };
+    });
+  });
+---
+
+<DiagramFrame
+  class="tensor-elevation"
+  label="Two-parameter degree elevation, one axis at a time"
+  caption="Thick target nodes copy a source coefficient and dashed target nodes average two source neighbors, so the polynomial is unchanged while the lattice gains coefficients."
+>
+  <div class="stages">
+    {stages.map((stage, index) => (
+      <>
+        {index > 0 && <span class="arrow" aria-hidden="true"><span>axis {stage.axis + 1}</span></span>}
+        <section>
+          <h4>{stage.title}</h4>
+          <div
+            class="lattice"
+            style={`--columns:${stage.degree[0] + 1}`}
+            role="img"
+            aria-label={`${stage.title}. ${lattice(stage.values, stage.degree, stage.axis).flat().map((node) => `Label (${node.i1}, ${node.i2}) is ${format(node.value)}${node.averaged ? ", an average" : ""}`).join(". ")}.`}
+          >
+            {lattice(stage.values, stage.degree, stage.axis).flat().map((node) => (
+              <span class:list={["node", { source: stage.axis < 0, mixed: node.averaged }]}>{format(node.value)}</span>
+            ))}
+          </div>
+          <p class="axes" aria-hidden="true">columns i₁ = 0 to {stage.degree[0]}, rows i₂ = {stage.degree[1]} down to 0</p>
+        </section>
+      </>
+    ))}
+  </div>
+</DiagramFrame>
+
+<style>
+  .stages { display: grid; grid-template-columns: repeat(5, minmax(0, auto)); gap: 0.8rem; align-items: center; justify-content: start; }
+  .stages section { min-width: 0; }
+  h4 { margin: 0 0 0.35rem; color: var(--sl-color-gray-2); font-size: 0.8rem; }
+  .lattice { display: grid; grid-template-columns: repeat(var(--columns), 3.4rem); gap: 0.35rem; }
+  .node { display: grid; place-items: center; block-size: 2.1rem; border: 1px solid var(--diagram-border); border-radius: 0.3rem; background: var(--sl-color-bg); color: var(--sl-color-text); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+  .node.source { border-width: 1px; }
+  .node:not(.source) { border-width: 3px; border-style: solid; border-color: var(--diagram-result); background: color-mix(in srgb, var(--diagram-result) 10%, var(--sl-color-bg)); font-weight: 700; }
+  .node.mixed { border-width: 2px; border-style: dashed; border-color: var(--diagram-contribution); background: color-mix(in srgb, var(--diagram-contribution) 10%, var(--sl-color-bg)); }
+  .axes { margin: 0.3rem 0 0; color: var(--sl-color-gray-2); font-size: 0.7rem; }
+  .arrow { display: grid; justify-items: center; color: var(--sl-color-text-accent); font-size: 0.75rem; }
+  .arrow::after { content: "→"; font-size: 1.4rem; line-height: 1; }
+  @media (max-width: 760px) {
+    .stages { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+    .arrow::after { content: "↓"; }
+  }
+</style>

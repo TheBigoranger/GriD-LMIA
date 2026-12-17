@@ -1,0 +1,127 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+import { rateRowTable, vertexWeights } from "../lib/rate-rows.ts";
+
+interface Props {
+  /** Interior rate drawn as a star, written as a convex combination of the vertex rows. */
+  interior?: [number, number];
+}
+
+const { interior = [0, 0.5] } = Astro.props;
+// P = rho1 + 2 rho2 + rho1 rho2 on [0,1]^2, degree (1,1), labels (i1,i2) with i2 fastest.
+const input = { coefficients: [0, 2, 1, 4], degree: [1, 1], widths: [1, 1] };
+const boxBounds = [[-1, 1], [-2, 3]] as const;
+const fixedBounds = [[-1, 1], [2, 2]] as const;
+const full = rateRowTable({ ...input, bounds: boxBounds });
+const fixed = rateRowTable({ ...input, bounds: fixedBounds });
+const weights = vertexWeights(boxBounds, interior);
+const fraction = (value: number) => {
+  for (const denominator of [1, 2, 3, 4, 6, 8, 12, 24]) {
+    const numerator = value * denominator;
+    if (Math.abs(numerator - Math.round(numerator)) < 1e-9) {
+      return denominator === 1 ? `${Math.round(numerator)}` : `${Math.round(numerator)}/${denominator}`;
+    }
+  }
+  return `${Number(value.toPrecision(3))}`;
+};
+
+const width = 240;
+const height = 230;
+const margin = { left: 44, right: 22, top: 26, bottom: 34 };
+const plotWidth = width - margin.left - margin.right;
+const plotHeight = height - margin.top - margin.bottom;
+const x = (nu1: number) => margin.left + ((nu1 + 1.8) / 3.6) * plotWidth;
+const y = (nu2: number) => margin.top + ((4.2 - nu2) / 7.6) * plotHeight;
+// Vertex numbers sit diagonally outside their corner so they never cross the box edge or an axis.
+const outward = [[-9, 17], [-9, -8], [9, 17], [9, -8]];
+const anchors = ["end", "end", "start", "start"];
+const format = (value: number) => `${Number(value.toPrecision(4))}`;
+const labels = (rows: number[][]) => rows.map((vertex) => `(${vertex.join(", ")})`);
+---
+
+<DiagramFrame
+  class="rate-row-figure"
+  label="Rate box vertices and the stored rate rows of a two-parameter derivative"
+  caption="Each stored row evaluates ν₁ ∂P/∂ρ₁ + ν₂ ∂P/∂ρ₂ at one vertex. Every rate in the box is a convex combination of the vertex rows, and a fixed direction collapses the box to a segment with fewer stored rows."
+>
+  <div class="rate-panels">
+    <section>
+      <h4>Box [−1, 1] × [−2, 3]: N_v = 4 rows</h4>
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Rate box with four numbered vertices and one interior rate marked by a star">
+        <path class="axis" d={`M${margin.left - 16} ${height - margin.bottom + 6} H${width - margin.right} M${margin.left - 16} ${height - margin.bottom + 6} V${margin.top - 8}`} />
+        <rect class="rate-box" x={x(-1)} y={y(3)} width={x(1) - x(-1)} height={y(-2) - y(3)} />
+        {full.vertices.map((vertex, index) => (
+          <g>
+            <circle class="vertex" cx={x(vertex[0])} cy={y(vertex[1])} r="5" />
+            <text class="vertex-label" x={x(vertex[0]) + outward[index][0]} y={y(vertex[1]) + outward[index][1]} text-anchor={anchors[index]}>{index + 1}</text>
+          </g>
+        ))}
+        <path class="star" d={`M${x(interior[0]) - 6} ${y(interior[1])} h12 M${x(interior[0])} ${y(interior[1]) - 6} v12 M${x(interior[0]) - 4} ${y(interior[1]) - 4} l8 8 M${x(interior[0]) + 4} ${y(interior[1]) - 4} l-8 8`} />
+        <text class="tick" x={width - margin.right} y={height - 8} text-anchor="end">ν₁</text>
+        <text class="tick" x={margin.left - 16} y={margin.top - 12}>ν₂</text>
+      </svg>
+      <p class="legend"><span>Numbers: stored row index</span><span>Star: ν = ({interior.join(", ")}), weights {weights.map(fraction).join(", ")}</span></p>
+    </section>
+    <section>
+      <h4>Fixed ν₂ = 2: N_v = 2 rows</h4>
+      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Rate box collapsed to a segment with two numbered vertices">
+        <path class="axis" d={`M${margin.left - 16} ${height - margin.bottom + 6} H${width - margin.right} M${margin.left - 16} ${height - margin.bottom + 6} V${margin.top - 8}`} />
+        <path class="segment" d={`M${x(-1)} ${y(2)} H${x(1)}`} />
+        {fixed.vertices.map((vertex, index) => (
+          <g>
+            <circle class="vertex" cx={x(vertex[0])} cy={y(vertex[1])} r="5" />
+            <text class="vertex-label" x={x(vertex[0]) + (index === 0 ? -9 : 9)} y={y(vertex[1]) - 8} text-anchor={index === 0 ? "end" : "start"}>{index + 1}</text>
+          </g>
+        ))}
+        <text class="tick" x={x(0)} y={y(2) + 22} text-anchor="middle">ν₂ = 2</text>
+        <text class="tick" x={width - margin.right} y={height - 8} text-anchor="end">ν₁</text>
+        <text class="tick" x={margin.left - 16} y={margin.top - 12}>ν₂</text>
+      </svg>
+    </section>
+  </div>
+  <div class="rate-tables">
+    <table>
+      <caption>Stored rows for the box, columns in label order (i₁, i₂)</caption>
+      <thead><tr><th scope="col">Row</th><th scope="col">(ν₁, ν₂)</th>{full.labels.map((label) => <th scope="col">({label.join(",")})</th>)}</tr></thead>
+      <tbody>
+        {full.rows.map((row, index) => (
+          <tr><th scope="row">{index + 1}</th><td>{labels(full.vertices)[index]}</td>{row.map((value) => <td>{format(value)}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+    <table>
+      <caption>Stored rows with ν₂ fixed at 2</caption>
+      <thead><tr><th scope="col">Row</th><th scope="col">(ν₁, ν₂)</th>{fixed.labels.map((label) => <th scope="col">({label.join(",")})</th>)}</tr></thead>
+      <tbody>
+        {fixed.rows.map((row, index) => (
+          <tr><th scope="row">{index + 1}</th><td>{labels(fixed.vertices)[index]}</td>{row.map((value) => <td>{format(value)}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</DiagramFrame>
+
+<style>
+  .rate-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  section { min-width: 0; }
+  h4 { margin: 0 0 0.4rem; color: var(--sl-color-gray-2); font-size: 0.8rem; }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: var(--sl-color-gray-2); font: 13px system-ui, sans-serif; }
+  .vertex-label { fill: var(--sl-color-text); font-weight: 700; }
+  .axis { fill: none; stroke: var(--sl-color-gray-4); stroke-width: 1.5; }
+  .rate-box { fill: color-mix(in srgb, var(--diagram-result) 8%, transparent); stroke: var(--diagram-result); stroke-width: 3; }
+  .segment { fill: none; stroke: var(--diagram-result); stroke-width: 3; }
+  .vertex { fill: var(--sl-color-bg); stroke: var(--sl-color-text); stroke-width: 2; }
+  .star { fill: none; stroke: var(--diagram-contribution); stroke-width: 2.5; stroke-linecap: round; }
+  .legend { display: grid; gap: 0.15rem; margin: 0.35rem 0 0; color: var(--sl-color-gray-2); font-size: 0.78rem; }
+  .rate-tables { display: grid; gap: 0.8rem; margin-block-start: 0.9rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  caption { color: var(--sl-color-gray-2); text-align: start; padding-block-end: 0.25rem; }
+  th, td { border-block-end: 1px solid var(--diagram-border); padding: 0.25rem 0.3rem; text-align: center; overflow-wrap: anywhere; }
+  thead th { color: var(--sl-color-gray-2); font-weight: 600; }
+  @media (max-width: 760px) {
+    .rate-panels { grid-template-columns: minmax(0, 1fr); }
+    table { font-size: 0.72rem; }
+    th, td { padding-inline: 0.15rem; }
+  }
+</style>

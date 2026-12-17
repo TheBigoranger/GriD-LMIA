@@ -1,0 +1,52 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+
+interface Props { shape: [number, number]; side: number; term: string; caption: string; }
+
+const { shape, side, term, caption } = Astro.props;
+const [rows, columns] = shape;
+const heights = [Math.min(side, rows), Math.min(side, columns)];
+const starts: Array<[number, number]> = [];
+for (let r = 0; r <= rows - heights[0]; r += 1) {
+  for (let c = 0; c <= columns - heights[1]; c += 1) starts.push([r, c]);
+}
+const inside = (s: [number, number], r: number, c: number) =>
+  r >= s[0] && r < s[0] + heights[0] && c >= s[1] && c < s[1] + heights[1];
+const lattice = Array.from({ length: rows * columns }, (_, i) => [Math.floor(i / columns), i % columns]);
+const label = `${starts.length} windows of ${heights[0]} by ${heights[1]} labels over a ${rows} by ${columns} lattice for ${term}`;
+---
+
+<DiagramFrame caption={caption} label={label} class="tensor-window-diagram">
+  <ol class="windows">
+    {starts.map((s, i) => (
+      <li>
+        <strong>Window {i + 1}</strong>
+        <div class="lattice" style={`--columns:${columns}`} role="img"
+             aria-label={`Window ${i + 1} starts at label ${s[0]},${s[1]}`}>
+          {lattice.map(([r, c]) => <span class:list={{ on: inside(s, r, c) }}>{r}{c}</span>)}
+        </div>
+        <small>one PSD block</small>
+      </li>
+    ))}
+    <li class="sum">
+      <strong>Windows per label</strong>
+      <div class="lattice lattice--sum" style={`--columns:${columns}`} role="img"
+           aria-label="Number of windows that cover each label">
+        {lattice.map(([r, c]) => <span>{starts.filter((s) => inside(s, r, c)).length}</span>)}
+      </div>
+      <small>identities add these contributions</small>
+    </li>
+  </ol>
+</DiagramFrame>
+
+<style>
+  .windows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--diagram-gap); margin: 0; padding: 0; list-style: none; }
+  li { display: grid; gap: 0.4rem; justify-items: center; min-width: 0; }
+  strong { color: var(--sl-color-text-accent); font-size: 0.8rem; }
+  small { color: var(--sl-color-gray-2); font-size: 0.75rem; text-align: center; }
+  .lattice { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 2px; width: min(100%, calc(var(--columns) * 2.6rem)); }
+  .lattice span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--diagram-border); background: var(--sl-color-bg); color: var(--sl-color-gray-2); font-size: 0.7rem; }
+  .lattice span.on { border-color: var(--diagram-input); background: color-mix(in srgb, var(--diagram-input) 28%, var(--sl-color-bg)); color: var(--sl-color-text); font-weight: 750; }
+  .lattice--sum span { border-color: var(--diagram-result); color: var(--sl-color-text); font-weight: 750; }
+  .sum strong { color: var(--diagram-result); }
+</style>

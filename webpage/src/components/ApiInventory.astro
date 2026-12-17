@@ -7,12 +7,12 @@ interface Props {
 
 const { owner } = Astro.props;
 const records = documentationRecords.filter((record) => record.owner === owner);
-const title = owner === "root" ? "Installer" : owner === "helper" ? "helper.*" : owner;
+const title = owner === "root" ? "Setup And Verification" : owner === "helper" ? "helper.*" : owner;
 ---
 
 <section class="api-inventory" aria-labelledby={`public-api-${owner}`}>
-  <h2 id={`public-api-${owner}`}>{title} public API inventory</h2>
-  <p>This source-indexed inventory records the implemented call surface, returned value, validation boundary, and executable example evidence for each public symbol.</p>
+  <h2 id={`public-api-${owner}`}>{title} Public API Inventory</h2>
+  <p>This source-indexed inventory lists the call forms, inputs, returned value, validation boundary, and source and test evidence of each public symbol. Each entry links to its detailed reference page.</p>
   <div class="api-inventory__records">
     {records.map((record) => {
       const anchor = record.web_route_or_anchor.split("#")[1];
@@ -23,18 +23,32 @@ const title = owner === "root" ? "Installer" : owner === "helper" ? "helper.*" :
           <div class="api-inventory__body">
             <p>{record.supported_scope}</p>
             <dl>
-              <dt>Call forms and options</dt><dd><code>{record.call_forms_options.join(" · ")}</code></dd>
               <dt>Inputs</dt><dd>{record.inputs}</dd>
               <dt>Returns</dt><dd>{record.return_type_shape}</dd>
               <dt>Validation and errors</dt><dd>{record.validation_errors}</dd>
               <dt>Source evidence</dt><dd>{record.source_evidence.map((item) => <code>{item}</code>)}</dd>
               <dt>Test evidence</dt><dd>{record.test_evidence.map((item) => <code>{item}</code>)}</dd>
             </dl>
-            <h3 id={exampleAnchor}>Executable example evidence</h3>
-            <pre><code>{record.call_forms_options[0]}</code></pre>
+            <p class="api-inventory__label" id={exampleAnchor}><strong>Call Forms</strong></p>
+            <pre><code>{record.call_forms_options.join("\n")}</code></pre>
+            <p class="api-inventory__detail"><a href={`/GriD-LMIA${record.web_detail}`}>Open the detailed page for <code>{record.symbol}</code></a></p>
           </div>
         </details>
       );
     })}
   </div>
 </section>
+
+<script>
+  // A fragment that names a closed record opens it, because browsers open only the ancestors of a target.
+  const reveal = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    else target.closest("details")?.setAttribute("open", "");
+    target.scrollIntoView();
+  };
+  reveal();
+  addEventListener("hashchange", reveal);
+</script>

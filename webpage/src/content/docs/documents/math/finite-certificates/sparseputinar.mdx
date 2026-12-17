@@ -16,8 +16,6 @@ import { Aside } from "@astrojs/starlight/components";
 
 <CertificateSpectrum selected="sparseputinar" />
 
-# SparsePutinar Tensor Windows
-
 SparsePutinar starts from the same local positive target $S^{(\vect c)}(\vect\alpha)$ as dense Putinar. It keeps the Putinar generator family and exact coefficient identities, but it replaces each dense Bernstein Gram basis by overlapping tensor windows. We first define the SOS and Gram objects, then give the dense Putinar form, the window decomposition, and the resulting dimension tradeoff.
 
 ## Scalar And Matrix SOS
@@ -138,7 +136,7 @@ generator in place of the multidimensional $g_q$ definition.
 
 ## Overlapping Coefficient Accumulation
 
-Windows overlap, so one target Bernstein coefficient may receive contributions from several blocks. For the displayed multidimensional empty and singleton family, let $\mathcal A_{q,\vect u}(Q_{q,\vect u})[\vect k]$ denote the normalized Bernstein coefficient at target label $\vect k$ contributed by one weighted window, and write this quantity as $a_{q,\vect u}[\vect k]$. First accumulate all windows for one active specification:
+Windows overlap, so one target Bernstein coefficient may receive contributions from several blocks. Let $\vect H$ be the matching degree of the certificate. It equals $2\vect r$ for $\ell\ge2$, and in one parameter it equals $(2r_1)$ for an even target and $(2r_1+1)$ for an odd target. The assembler first elevates the target exactly from $\vect M$ to $\vect H$ and calls the result $\tilde C^{(\vect c)}$. For the displayed multidimensional empty and singleton family, let $\mathcal A_{q,\vect u}(Q_{q,\vect u})[\vect k]$ denote the normalized Bernstein coefficient at target label $\vect k$ contributed by one weighted window, and write this quantity as $a_{q,\vect u}[\vect k]$. First accumulate all windows for one active specification:
 
 $$
 a_q[\vect k]=\sum_{\vect u}a_{q,\vect u}[\vect k].
@@ -147,19 +145,19 @@ $$
 The exact accumulated equality is then
 
 $$
-C^{(\vect c)}[\vect k]
+\tilde C^{(\vect c)}[\vect k]
 =\sum_{q\in\mathcal Q_{\mathrm P}}a_q[\vect k].
 $$
 
-This equality holds for every $\vect k\in\prod_{s=1}^{\ell}\{0,\ldots,M_s\}$.
+This equality holds for every $\vect k\in\prod_{s=1}^{\ell}\{0,\ldots,H_s\}$.
 
 This accumulated equality combines every window contribution. Therefore, each certificate copy keeps exactly
 
 $$
-\prod_{s=1}^{\ell}(M_s+1)
+\prod_{s=1}^{\ell}(H_s+1)
 $$
 
-target coefficient identities.
+target coefficient identities. For $\vect M=(3,3)$ the minimum order is $\vect r=(2,2)$, so $\vect H=(4,4)$ and every copy has $25$ identities in place of $16$. The two counts agree only when $\vect M=2\vect r$.
 
 In one parameter, the assembler performs the identical accumulation over the two active Markov–Lukács parity blocks and all of their windows.
 
@@ -186,19 +184,19 @@ the block count. Total SDP size and solve time depend on the complete block and
 equality structure. The coefficient-identity count stays fixed because the
 assembled polynomial must still match the full target tensor.
 
-For example, a scalar two-parameter target with $\vect M=(4,4)$ at order $\vect r=(2,2)$ has three Putinar specifications. At $b=1$, the specifications contribute $9+6+6=21$ scalar PSD windows and 25 identities. At $b=2$, they contribute $4+2+2=8$ PSD windows of dimension four and the same 25 identities. At $b=3$, every basis saturates and the request normalizes to dense Putinar, whose Gram dimensions are $9$, $6$, and $6$.
+For example, a scalar two-parameter target with $\vect M=(3,3)$ at the minimum order $\vect r=(2,2)$ has three Putinar specifications and the matching degree $\vect H=(4,4)$. At $b=1$, the specifications contribute $9+6+6=21$ scalar PSD windows and 25 identities. At $b=2$, they contribute $4+2+2=8$ PSD windows of dimension four and the same 25 identities. At $b=3$, every basis saturates and the request normalizes to dense Putinar, whose Gram dimensions are $9$, $6$, and $6$.
 
-For the anisotropic target degree $\vect M=(2,6)$ at order $\vect r=(1,3)$ and $b=2$, the window block dimensions are
+For the anisotropic target degree $\vect M=(2,4)$ at order $\vect r=(1,2)$ and $b=2$, the empty term has two windows of dimension $4$, the $g_1$ term has two of dimension $2$, and the $g_2$ term has one of dimension $4$, so the window block dimensions are
 
 $$
-4,4,4,2,2,2,4,4.
+4,4,2,2,4.
 $$
 
-The two axes may have different degrees and different numbers of window starts.
+The five blocks and the $15$ identities store $20$ constraints. The two axes may have different degrees and different numbers of window starts. [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#where-sparseputinar-and-sparsefullbox-differ) compares the two sparse families for $\vect M=(3,3)$.
 
 ## Endpoint Interpretation
 
-In one parameter, `CliqueSize=1` normalizes to Direct after order validation. In two or more parameters, size one remains SparsePutinar because the singleton Putinar generator family still differs from a direct coefficient test. If $b>1$ and $b\ge\max_{s=1}^{\ell}(r_s+1)$, every active window covers its full Gram basis and the state normalizes to dense Putinar.
+In one parameter, `CliqueSize=1` returns the Direct state at the assembled degree $\vect M$ after order validation and discards the order. In two or more parameters, size one remains SparsePutinar because the singleton Putinar generator family still differs from a direct coefficient test. Window size one reaches only the labels of $2\vect\eta$, $2\vect\eta+\vect e_1$, and $2\vect\eta+\vect e_2$, so the labels with both coordinates odd can only be matched by zero. The state is therefore outside the Direct nesting and can be infeasible for a residual that Direct certifies. If $b>1$ and $b\ge\max_{s=1}^{\ell}(r_s+1)$, every active window covers its full Gram basis and the state normalizes to dense Putinar.
 
 ## Further Reading
 
@@ -231,4 +229,4 @@ block count, which makes solve time problem dependent.
 [Next: SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/) ·
 [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) ·
 [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) ·
-[Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/)
+[Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [Sparse Endpoints Example](/GriD-LMIA/examples/certificate-selection/#sparse-certificates-and-canonical-endpoints)

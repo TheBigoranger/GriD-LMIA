@@ -6,6 +6,8 @@ description: Return a command-line Bernstein coefficient table for pdmat.
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
   <span>/</span>
   <span>bernTable</span>
@@ -64,14 +66,14 @@ $$
 B_{i_1}^{m_1}(\alpha)=\binom{m_1}{i_1}(1-\alpha)^{m_1-i_1}\alpha^{i_1}.
 $$
 
-The diagnostic uses the same public `alpha` name. Its rows are
-`(1-alpha)^2`, `2(1-alpha)alpha`, and `alpha^2` in forward-coordinate order.
+The diagnostic prints the coordinate as `α`. Its rows are
+`(1-α)^2`, `2(1-α)α`, and `α^2` in forward-coordinate order.
 For multiple parameters, the basis text is the tensor product of the
 corresponding one-parameter factors.
 
 ## Examples
 
-### Compact expression for one cell
+### Compact Expression For One Cell
 
 Use `"oneLine"` when the goal is to see the Bernstein expression in place of
 the full metadata table.
@@ -83,17 +85,17 @@ disp(T)
 ```
 
 ```text
-    CellSubscript              Expression
-    _____________    _______________________________
+    CellSubscript          Expression
+    _____________    _______________________
 
-        {[1]}        "(1-alpha)*[0 1] + alpha*[1 1]"
-        {[2]}        "(1-alpha)*[1 1] + alpha*[1 2]"
+        {[1]}        "(1-α)*[0 1] + α*[1 1]"
+        {[2]}        "(1-α)*[1 1] + α*[1 2]"
 ```
 
 The compact expression is useful for quick coefficient checks in the MATLAB
 Command Window and reads directly in the public forward coordinate.
 
-### Full degree-two metadata
+### Full Degree-Two Metadata
 
 ```matlab
 A = pdmat({[0 1]}, {1, 2, 3}, Degree=2);
@@ -102,18 +104,18 @@ disp(T)
 ```
 
 ```text
-    TermIndex    CellSubscript    CoeffSubscript    LocalIndex          Basis          IsPhysicalNode    Value
-    _________    _____________    ______________    __________    _________________    ______________    _____
+    TermIndex    CellSubscript    CoeffSubscript    LocalIndex      Basis      IsPhysicalNode    Value
+    _________    _____________    ______________    __________    _________    ______________    _____
 
-        1            {[1]}            {[1]}           {[0]}       "(1-alpha)^2"            true          {[1]}
-        2            {[1]}            {[2]}           {[1]}       "2(1-alpha)alpha"        false         {[2]}
-        3            {[1]}            {[3]}           {[2]}       "alpha^2"                true          {[3]}
+        1            {[1]}            {[1]}           {[0]}       "(1-α)^2"        true          {[1]}
+        2            {[1]}            {[2]}           {[1]}       "2(1-α)α"        false         {[2]}
+        3            {[1]}            {[3]}           {[2]}       "α^2"            true          {[3]}
 ```
 
 For degree two, the middle row is the middle
 Bernstein coefficient for the single physical cell.
 
-### Tensor-grid label order
+### Tensor-Grid Label Order
 
 ```matlab
 A = pdmat({[0 1], [10 20]}, {1, 3; 5, 7}, Degree=[1 1]);
@@ -137,7 +139,7 @@ ans =
 The tensor-grid order matches `A.lbls()` and is the same order used by
 coefficient algebra and `pdlmi` assembly.
 
-### Explicit rate rows
+### Explicit Rate Rows
 
 ```matlab
 A = pdmat([0 1], {{1, 3; 10, 14}}, ...
@@ -189,4 +191,4 @@ Empty, fractional, nonfinite, complex, out-of-bounds, or wrong-width selectors a
 
 [`pdmat constructor`](/GriD-LMIA/documents/reference/pdmat/constructor/) ·
 [`rhodiff`](/GriD-LMIA/documents/reference/pdmat/rhodiff/) ·
-[`plot`](/GriD-LMIA/documents/reference/pdmat/plot/)
+[`plot`](/GriD-LMIA/documents/reference/pdmat/plot/) · [Local Coordinates And The Tensor Representation](/GriD-LMIA/documents/math/bernstein-polynomial/#local-coordinates-and-the-tensor-representation)

@@ -5,7 +5,15 @@ description: Class-specific cell traversal, coefficient evidence, labels, and co
 
 import CellStorageDiagram from "../../../../../components/CellStorageDiagram.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a><span>/</span><span>storage</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
+  <span>/</span>
+  <span>Storage</span>
+</nav>
 
 The implementation is inherited from `pdbase`, but these methods are complete
 public `pdmat` behavior. They expose known numeric coefficient evidence and
@@ -70,7 +78,7 @@ column. It is the programmatic version of the 3 × 3 label lattice in the
 right-hand panel. Row $j$ labels the same coefficient column returned at
 position $j$ by `coeffs`.
 
-## <span id="pdmat-ncell"></span>`ncell`, <span id="pdmat-ncoeff"></span>`ncoeff`, and <span id="pdmat-npar"></span>`npar`
+## <span id="pdmat-ncell"></span>`ncell`, <span id="pdmat-ncoeff"></span>`ncoeff`, And <span id="pdmat-npar"></span>`npar`
 
 ```matlab
 physicalCellCount = ncell(A)
@@ -117,4 +125,4 @@ firstCell =
 [`pdmat algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/) ·
 [`Mathematical notation`](/GriD-LMIA/documents/math/notation/) ·
 [`pdbase evaluation and elevation`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/) ·
-[`pdvar storage and evaluation`](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/)
+[`pdvar storage and evaluation`](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/) · [Local Coordinates And The Tensor Representation](/GriD-LMIA/documents/math/bernstein-polynomial/#local-coordinates-and-the-tensor-representation) · [Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/)

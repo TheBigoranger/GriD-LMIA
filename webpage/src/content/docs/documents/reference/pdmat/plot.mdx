@@ -13,6 +13,8 @@ export const plotSeries = [
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
   <span>/</span>
   <span>plot</span>
@@ -61,7 +63,7 @@ plot(D, RateVertex=2, SamplesPerCell=20, LineWidth=2);
 
 ## Examples
 
-### One-dimensional matrix entries
+### One-Dimensional Matrix Entries
 
 ```matlab
 A = pdmat({[-1 1]}, @(rho) [rho, rho.^2]);
@@ -83,7 +85,7 @@ sampleCount =
 The linear and quadratic entries show that one graphics handle is returned for
 each matrix payload entry.
 
-### Two-dimensional surface
+### Two-Dimensional Surface
 
 ```matlab
 A = pdmat({[-1 1], [0 2]}, ...
@@ -107,7 +109,7 @@ faceAlpha =
 The scalar surface includes both a quadratic term and a mixed term. `plot`
 uses the selected grid axes as the two displayed dimensions.
 
-### Two-dimensional matrix-valued surface
+### Two-Dimensional Matrix-Valued Surface
 
 ```matlab
 A = pdmat({[-1 1], [0 2]}, @(rho1, rho2) [ ...
@@ -162,4 +164,4 @@ keeps both surfaces visible.
 
 [`evaluate`](/GriD-LMIA/documents/reference/pdmat/evaluate/) ·
 [`rhodiff`](/GriD-LMIA/documents/reference/pdmat/rhodiff/) ·
-[`bernTable`](/GriD-LMIA/documents/reference/pdmat/berntable/)
+[`bernTable`](/GriD-LMIA/documents/reference/pdmat/berntable/) · [Lyapunov Plot Example](/GriD-LMIA/examples/solver-smoke/#parameter-dependent-lyapunov-variable) · [De Casteljau Evaluation And Subdivision](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#de-casteljau-evaluation-and-subdivision)

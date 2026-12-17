@@ -5,12 +5,18 @@ description: Source-indexed installer contract with setup, report, validation, a
 
 import ApiInventory from "../../../../components/ApiInventory.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><span>Getting Started</span><span>/</span><span>install_pd_lmi</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <span>install_pd_lmi</span>
+</nav>
 
-`install_pd_lmi` validates the current MATLAB and YALMIP environment, adds the package root through an idempotent path update, probes the supported solver candidates, and returns a structured report. The [installation guide](/GriD-LMIA/install/) gives the complete setup workflow and failure recovery.
+`install_pd_lmi` validates the current MATLAB and YALMIP environment, adds the package root through an idempotent path update, probes the supported solver candidates, and returns a structured report. The [installation guide](/GriD-LMIA/install/) gives the complete setup workflow and failure recovery. The same guide documents the verification entry points `tests.run_all` and `tests.run_coverage`, which this inventory also lists.
 
 <ApiInventory owner="root" />
 
 ## See Also
 
-[Install and Download](/GriD-LMIA/install/) · [Examples](/GriD-LMIA/examples/) · [Reference lookup](/GriD-LMIA/documents/reference-index/)
+[Install and Download](/GriD-LMIA/install/) · [Examples](/GriD-LMIA/examples/) · [Reference lookup](/GriD-LMIA/documents/reference-index/) · [Setup And Verification Example](/GriD-LMIA/examples/#setup-and-verification) · [Test Entry Points](/GriD-LMIA/install/#test-entry-points)

@@ -4,11 +4,12 @@ description: Coefficient-wise positivity and exact Bernstein elevation by a sele
 ---
 
 import CertificateSpectrum from "../../../../../components/CertificateSpectrum.astro";
+import PolyaLadder from "../../../../../components/PolyaLadder.astro";
 
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <span>Finite Certificates</span>
+  <a href="/GriD-LMIA/documents/#finite-certificates">Finite Certificates</a>
   <span>/</span>
   <span>Direct And Pólya</span>
 </nav>
@@ -22,7 +23,7 @@ $$
 S^{(\vect c)}(\vect\alpha)
 &=-\mathcal F^{(\vect c)}(\vect\alpha),\\
 S^{(\vect c)}(\vect\alpha)
-&=\sum_{\vect i}C^{(\vect c)}[\vect i]
+&=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,M_s\}}C^{(\vect c)}[\vect i]
 B_{\vect i}^{\vect M}(\vect\alpha),\\
 C^{(\vect c)}&=-\mathcal C^{(\vect c)}.
 \end{aligned}
@@ -59,17 +60,40 @@ This path uses coefficient tests. The caller writes every margin and solver call
 
 ## Pólya Elevation
 
-For increment $d\in\mathbb N_0$, multiply the representation by the identity
+### The Classical Theorem
+
+Pólya's theorem concerns a homogeneous polynomial $F(\lambda_0,\ldots,\lambda_q)$ of degree $D$ that is strictly positive on the simplex $\{\lambda\ge0:\lambda_0+\cdots+\lambda_q=1\}$. For every such $F$ there is an integer $N_0$ such that, for every $N\ge N_0$, all coefficients of $(\lambda_0+\cdots+\lambda_q)^{N}F(\lambda)$ are positive. Powers and Reznick give an explicit $N_0$. It grows as the minimum of $F$ on the simplex shrinks relative to the coefficient magnitudes, so a polynomial that nearly touches zero needs a large $N_0$.
+
+One box coordinate is a one-dimensional simplex. Write $\lambda_0=1-\alpha$ and $\lambda_1=\alpha$, so $\lambda_0+\lambda_1=1$. A Bernstein expansion $p(\alpha)=\sum_{k=0}^{n}b_kB_k^{n}(\alpha)$ agrees on the simplex with the binary form $\sum_{k=0}^{n}b_k\binom{n}{k}\lambda_0^{n-k}\lambda_1^{k}$. Hence a scalar polynomial that is strictly positive on $[0,1]$ has all elevated coefficients positive at some finite increment. For several parameters or matrix residuals the package multiplies by the same factor on every box coordinate and a fixed increment gives a sufficient condition only.
+
+### Elevated Coefficients
+
+For a direction-wise increment $\vect d=(d_1,\ldots,d_\ell)\in\mathbb N_0^{\ell}$, multiply the representation by the identity
 
 $$
 \prod_{s=1}^{\ell}
 [\alpha_s+(1-\alpha_s)]^{d_s}=1.
 $$
 
-This produces exact degree elevation from $\vect M$ to
-$\vect M+\vect d$. Pólya then applies
-the same coefficient test to the elevated matrices
-$\tilde C^{(\vect c)}[\vect i]$.
+Regrouping the products of basis functions gives exact degree elevation from $\vect M$ to $\vect M+\vect d$. The elevated coefficients are
+
+$$
+\tilde C^{(\vect c)}[\vect k]
+=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,M_s\}}
+E_{\vect M+\vect d\leftarrow\vect M}[\vect k,\vect i]\,
+C^{(\vect c)}[\vect i],
+$$
+
+for $\vect k\in\prod_{s=1}^{\ell}\{0,\ldots,M_s+d_s\}$, where the weight is the sparse elevation operator of [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation),
+
+$$
+E_{\vect M+\vect d\leftarrow\vect M}[\vect k,\vect i]
+=\prod_{s=1}^{\ell}
+\frac{\binom{M_s}{i_s}\binom{d_s}{k_s-i_s}}
+{\binom{M_s+d_s}{k_s}},
+$$
+
+and $\binom{d_s}{k_s-i_s}=0$ unless $0\le k_s-i_s\le d_s$. For each $\vect k$ the weights are nonnegative and sum to one over $\vect i$. Every elevated coefficient is therefore a convex combination of the original coefficients. Direct implies Pólya for every increment, and a test that passes at increment $\vect d$ also passes at every componentwise larger increment. The price is the coefficient count $\prod_{s=1}^{\ell}(M_s+d_s+1)$ per cell and rate row. Pólya then applies the Direct coefficient test to $\tilde C^{(\vect c)}[\vect k]$.
 
 ```matlab
 selected = L.usePolya(d);
@@ -77,8 +101,38 @@ constraints = selected.toYalmip();
 ```
 
 The residual polynomial is unchanged. Reapplying a selector rebuilds from the
-stored original residual $\mathcal F$. Each certificate choice replaces the previous state.
+stored original residual $\mathcal F$. Each certificate choice replaces the previous state. Call `useDirect` to return a relaxed wrapper to the default.
 
+### Worked Example: Level Two Fails, Level Three Succeeds
+
+Take $p(\alpha)=\alpha^2-\alpha+0.31=(\alpha-\frac12)^2+0.06$, which is strictly positive. Its degree-two Bernstein coefficients are $(0.31,-0.19,0.31)$, and repeated elevation with $\hat C[k]=\frac{k}{n+1}C[k-1]+\left(1-\frac{k}{n+1}\right)C[k]$ gives the rows below. The levels $d=0,1,2$ fail, and $d=3$ succeeds with $6$ coefficient constraints and zero auxiliary variables. A failure at $d=2$ says only that this sufficient certificate is inconclusive, because the same polynomial is certified one level higher. The polynomial $p$ is unchanged in every row.
+
+<PolyaLadder c={0.31} increments={[0, 1, 2, 3]} />
+
+Two pieces of arithmetic explain the table. The power coefficients of $p$ are $(0.31,-1,1)$, and the power-to-Bernstein conversion gives the middle coefficient $0.31-\frac12=-0.19$. The level $d=3$ has minimum $0.01$ at its two middle labels, so the Direct test passes with a margin of $0.01$.
+
+### Worked Example: Anisotropic Increment
+
+An increment may differ by direction, and the cheapest effective one depends on where the negative coefficient sits. Take two parameters with $\vect M=(2,1)$ and $p(\alpha_1,\alpha_2)=\alpha_1^2-\alpha_1+0.35+0.5\alpha_2$. The coefficient rows by $i_2$ are
+
+$$
+i_2=0:\ (0.35,\,-0.15,\,0.35),
+\qquad
+i_2=1:\ (0.85,\,0.35,\,0.85).
+$$
+
+Elevating direction two leaves every face coefficient unchanged, since $\hat C[i_1,0]=C[i_1,0]$, so the negative entry on the face $i_2=0$ survives every increment $(0,d_2)$. Elevating direction one acts on that row exactly as in the one-parameter example.
+
+| $\vect d$ | Degree $\vect M+\vect d$ | Constraints | Minimum | Result |
+| :-: | :-: | :-: | :-: | :-: |
+| $(0,0)$ | $(2,1)$ | 6 | $-0.15$ | fails |
+| $(0,1)$ | $(2,2)$ | 9 | $-0.15$ | fails |
+| $(0,2)$ | $(2,3)$ | 12 | $-0.15$ | fails |
+| $(1,0)$ | $(3,1)$ | 8 | $\frac{1}{60}$ | succeeds |
+| $(1,1)$ | $(3,2)$ | 12 | $\frac{1}{60}$ | succeeds |
+| $(2,0)$ | $(4,1)$ | 10 | $\frac{1}{60}$ | succeeds |
+
+The increment $(1,0)$ yields the rows $(\frac{7}{20},\frac{1}{60},\frac{1}{60},\frac{7}{20})$ and $(\frac{17}{20},\frac{31}{60},\frac{31}{60},\frac{17}{20})$. It uses $8$ constraints, while the uniform shorthand $\vect d=(1,1)$ uses $12$. Spending the increment in the direction that holds the negative coefficient certifies the residual with fewer constraints.
 ## Ordered Preallocation And Assembly
 
 Direct and Pólya first determine the target tensor degree and the exact number of coefficient constraints. The implementation preallocates that many cells, then fills them in physical-cell, rate-row, and local-label order. Pólya builds one numeric elevation plan for each compatible degree pair and applies it before the sign constraints are stored. This removes repeated structural discovery while retaining the established order seen by `toYalmip`.
@@ -100,7 +154,7 @@ should be recorded separately.
 ## Failure Interpretation
 
 Failure at one coefficient degree or Pólya increment is inconclusive for the
-continuous inequality. Likewise, `diagnostics.problem ~= 0` makes the objective
+continuous inequality. The ladder above shows that the increment needed for a fixed polynomial can exceed two, so repeat the test at a larger $\vect d$ before changing the grid. Likewise, `diagnostics.problem ~= 0` makes the objective
 unavailable and remains inconclusive about infeasibility.
 
 ## Limitations
@@ -112,12 +166,13 @@ increment. Equality assembly is direct-only.
 ## Further Reading
 
 - Farouki, [The Bernstein polynomial basis: A centennial retrospective](https://doi.org/10.1016/j.cagd.2012.03.001), for exact degree elevation.
-- Powers and Reznick, [A new bound for Pólya's theorem](https://doi.org/10.1007/s002080000183), for the underlying positivity theorem.
+- Powers and Reznick, [A new bound for Pólya's theorem](https://doi.org/10.1016/S0022-4049(00)00155-9), for the underlying positivity theorem.
 
 ## See Also
 
 [Previous: Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) ·
 [Next: Markov–Lukács And Putinar](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/) ·
 [Notation](/GriD-LMIA/documents/math/notation/#residual-and-positive-target) ·
+[`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) ·
 [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) ·
-[`pdlmi` constructor](/GriD-LMIA/documents/reference/pdlmi/constructor/)
+[`pdlmi` constructor](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [`pdmat` comparisons](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar` comparisons](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`elevate`](/GriD-LMIA/documents/reference/pdmat/elevate/) · [Anisotropic Pólya Example](/GriD-LMIA/examples/certificate-selection/#anisotropic-polya-elevation)

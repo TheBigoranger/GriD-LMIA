@@ -4,24 +4,25 @@ description: Install GriD-LMIA, open the synchronized manual, and verify the MAT
 ---
 
 import { versionInfo } from "../../data/version.js";
+import InstallerStagesDiagram from "../../components/InstallerStagesDiagram.astro";
 
 The online and printable manuals describe documentation version
-**{versionInfo.current}**. Package v1.5.2 is the latest tagged GitHub Release.
+**{versionInfo.current}**. Package v1.6.0 is the latest tagged GitHub Release.
 
 ## Downloads
 
 | Item | Link |
 | :--- | :--- |
 | {versionInfo.current} manual | [Open the synchronized printable manual](/GriD-LMIA/manual.pdf) |
-| Latest GitHub Release (v1.5.2) | [Open the GitHub Release](https://github.com/TheBigoranger/GriD-LMIA/releases/tag/v1.5.2) |
-| {versionInfo.current} source snapshot | [Download the v1.5.2 ZIP](https://github.com/TheBigoranger/GriD-LMIA/archive/refs/tags/v1.5.2.zip) |
-| MIT License | [Read the full license](https://github.com/TheBigoranger/GriD-LMIA/blob/v1.5.2/LICENSE) |
+| Latest GitHub Release (v1.6.0) | [Open the GitHub Release](https://github.com/TheBigoranger/GriD-LMIA/releases/tag/v1.6.0) |
+| {versionInfo.current} source snapshot | [Download the v1.6.0 ZIP](https://github.com/TheBigoranger/GriD-LMIA/archive/refs/tags/v1.6.0.zip) |
+| MIT License | [Read the full license](https://github.com/TheBigoranger/GriD-LMIA/blob/v1.6.0/LICENSE) |
 | GitHub repository | [TheBigoranger/GriD-LMIA](https://github.com/TheBigoranger/GriD-LMIA) |
 | Version history | [Open version history](/GriD-LMIA/version-history/) |
 
 The synchronized {versionInfo.current} site publishes the PDF manual at its
 stable manual route. The manual link is the current site artifact, while the
-Release link targets the immutable v1.5.2 package snapshot.
+Release link targets the immutable v1.6.0 package snapshot.
 
 The original package and documentation use the MIT License, copyright (c) 2026
 Yicheng Xu. See [license scope and third-party terms](/GriD-LMIA/about/#license).
@@ -36,12 +37,14 @@ Yicheng Xu. See [license scope and third-party terms](/GriD-LMIA/about/#license)
   SeDuMi, SDPT3, then LMILAB, accepting the first candidate that solves a
   small bounded SDP successfully.
 
+The tested configuration is MATLAB R2026a with YALMIP version 20250626.
+
 ## Release-Pinned Clone And Code Ocean Preparation
 
 Clone the immutable release from a terminal, then open MATLAB in that checkout:
 
 ```sh
-git clone --depth 1 --single-branch --branch v1.5.2 https://github.com/TheBigoranger/GriD-LMIA.git
+git clone --depth 1 --single-branch --branch v1.6.0 https://github.com/TheBigoranger/GriD-LMIA.git
 cd GriD-LMIA
 ```
 
@@ -50,7 +53,7 @@ Capsule. The clone supplies the package and examples. The Capsule environment
 must separately provide MATLAB, YALMIP, and an available SDP solver. Four of the
 five public scripts default to SDPT3. `discrete_time_robust_stability.m` defaults
 to SeDuMi. Script solver defaults remain separate from installer solver discovery.
-Code Ocean execution and Markdown rendering remain unverified.
+Code Ocean execution remains unverified for this release.
 
 ## One-Call Setup
 
@@ -59,25 +62,79 @@ report = install_pd_lmi();
 ```
 
 Run the command from the package root. It adds only that repository root at
-the end of the MATLAB path. It adds the repository root directly and keeps
+the end of the MATLAB path and keeps
 `doc`, `webpage`, test, metadata, and generated directories as ordinary
 subdirectories. Exact-path idempotence means a second call keeps one root
 entry. The installer checks for class shadowing before saving the
 MATLAB path, so a failure restores the previous path instead of leaving a
 partial installation.
 
-`report` contains `PackageRoot`, `YALMIPRoot`, the working `Solver`, the
-`AddedPaths`, and whether the path was `Persisted`. Calling `install_pd_lmi()`
-with an omitted output performs the same idempotent installation.
+Calling `install_pd_lmi` with an omitted output performs the same idempotent
+installation. The call form has an empty argument list and locates the package
+root from its own file, so the current folder is irrelevant. YALMIP and a working
+solver must already be installed and exposed on the MATLAB path, because the
+installer only validates them.
 
-## Failure Behavior
+```matlab
+install_pd_lmi
+report = install_pd_lmi()
+```
+
+The installer runs the five stages of the figure below in order. Before each
+stage it prints one line of the form
+`[GriD-LMIA] Step 3/5: Adding GriD-LMIA to the MATLAB path...`. The `example/`
+folder stays off the path, so the example scripts run through their full path.
+
+<InstallerStagesDiagram />
+
+On success, `report` is a scalar structure with five fields.
+
+| Field | Class and shape | Content |
+| :--- | :--- | :--- |
+| `PackageRoot` | character row | Folder containing `install_pd_lmi.m`. |
+| `YALMIPRoot` | character row | Parent of the folder that holds the `sdpvar` constructor. |
+| `Solver` | character row | Lowercase YALMIP tag of the first solver that passes the probe: `mosek`, `copt`, `sedumi`, `sdpt3`, or `lmilab`. |
+| `AddedPaths` | cell array | A cell holding `PackageRoot` when this call added the root, and an empty cell when the root was already on the path. |
+| `Persisted` | logical scalar | `true` on every successful return, because a failed persistence step raises an error. |
+
+The listing shows the console lines exactly as the format strings of
+`install_pd_lmi.m` print them. The listing reproduces format strings instead of a
+captured session, because the installer rewrites the user's `pathdef.m`. A second call prints the same stage
+lines and then returns an empty `AddedPaths`.
+
+```text
+[GriD-LMIA] Step 1/5: Validating YALMIP...
+[GriD-LMIA] Step 2/5: Finding a working SDP solver...
+[GriD-LMIA] Step 3/5: Adding GriD-LMIA to the MATLAB path...
+[GriD-LMIA] Step 4/5: Verifying GriD-LMIA class resolution...
+[GriD-LMIA] Step 5/5: Persisting the MATLAB path...
+[GriD-LMIA] Installation completed successfully.
+```
+
+## Validation And Errors
 
 The installer stops with a stable error identifier for an unsupported
-configuration. Typical failures are `install_pd_lmi:MissingYALMIP`,
-`install_pd_lmi:IncompleteYALMIP`, `install_pd_lmi:NoWorkingSDPSolver`,
-`install_pd_lmi:PathConflict`, and `install_pd_lmi:PathSaveFailed`. Resolve
-the reported dependency, solver, or path conflict and run the one command
-again. The installer owns the package-path setup and persistence step.
+configuration. Resolve the reported dependency, solver, or path conflict and run
+the one command again. The installer owns the package-path setup and
+persistence step.
+
+| Identifier | Stage | Raised when |
+| :--- | :---: | :--- |
+| `install_pd_lmi:MissingYALMIP` | 1 | `yalmip` is not on the path. |
+| `install_pd_lmi:IncompleteYALMIP` | 1 | One of the other four entry points is missing, or no YALMIP root folder can be derived. |
+| `install_pd_lmi:NoWorkingSDPSolver` | 2 | `getavailablesolvers` throws, or none of the five candidates solves the probe. |
+| `install_pd_lmi:PathConflict` | 4 | For one of the four classes, the first `which -all` hit is not the class file under the repository root. |
+| `install_pd_lmi:PathSaveFailed` | 5 | Both `savepath` attempts fail, or `userpath` is empty. |
+
+Stage 2 minimizes `trace(X)` subject to `X >= eye(2)` for each registered
+solver and accepts the first one whose YALMIP problem code is `0`. A registered
+solver with a missing license or executable fails the probe, and the installer
+continues with the next candidate. Stage 5 first calls `savepath`. When that call
+fails or returns nonzero, the installer calls `savepath` on a `pathdef.m` in the
+first nonempty folder of `userpath`. Each failed run prints
+`[GriD-LMIA] Installation failed during step k/5: <stage>.` and
+`[GriD-LMIA] Error [identifier]: message`, restores the path, and rethrows the
+original error. An error raised by MATLAB itself keeps its own identifier.
 
 If the environment permits session paths but saving `pathdef.m` fails, use this
 fallback **only** for `install_pd_lmi:PathSaveFailed`. Run it from the clone root.
@@ -102,30 +159,144 @@ re-adds only the repository root for this session and must be repeated in each
 new session. A successful installation report and persistent setup require
 the installer to complete successfully. This fallback provides session access only.
 
-## Verify
+<span id="verify"></span>
+
+## Verify The Installation
+
+Two entry points run the repository's MATLAB unit tests from the repository
+root. `tests.run_all` runs the seven suites and the API traceability gate.
+`tests.run_coverage` adds production-code coverage with a fixed percentage
+baseline. Both need the repository root on the MATLAB path and a solver that
+YALMIP can use.
 
 ```matlab
 results = tests.run_all();
 ```
 
 The release gate is `tests.run_coverage()` with zero failed and zero incomplete
-results while meeting the production coverage baselines. The accepted v1.5.1
-full-suite and coverage runs each passed 886/886 runtime tests, including the
-171-entry API gate. Production coverage is 3751/3874 statements (96.82%) and
-1929/2042 decisions (94.47%). The README example and all five public scripts
-passed their documented acceptance checks, including the expected absence of
-a common quadratic certificate for the second mass-spring-damper box.
+results while meeting the production coverage baselines. The accepted v1.6.0
+full-suite and coverage runs each passed 963/963 runtime tests, including the
+216-entry API gate. Production coverage is 3959/4094 statements (96.70%) and
+2048/2176 decisions (94.12%). All five public example scripts ran to completion
+under their documented acceptance checks.
 
-See the [historical v1.5.1 release evidence](/GriD-LMIA/version-history/#v1-5-1).
-Version v1.5.2 updates licensing and documentation and preserves MATLAB API
-behavior. Its runtime and coverage evidence remains the historical v1.5.1
-results quoted above. Historical counts belong to their own version entries.
+See the [v1.6.0 release evidence](/GriD-LMIA/version-history/#v1-6-0) and the
+[v1.5 release evidence](/GriD-LMIA/version-history/#v1-5-2).
+Historical counts belong to their own version entries.
 Accepted solver smoke cases require `problem == 0`.
+
+### Test Entry Points
+
+#### `tests.run_all`
+
+```matlab
+tests.run_all
+results = tests.run_all()
+```
+
+The call form has an empty argument list. The function runs the suites
+`installation`, `helper`, `pdbase`, `pdmat`, `pdvar`, `pdlmi`, and
+`infrastructure` in this order. It prints `Test suite START k/7: name` before a
+suite and one `Test suite DONE` line after it with the passed, failed, and
+incomplete counts and the duration. The output `results` is the row of
+`matlab.unittest.TestResult` objects in suite order. A failed test makes the
+assertion helper raise an error. The final gate compares the 216 entries of
+`api_map.json` with the reflected public API. It raises `tests:ApiMismatch`,
+`tests:DuplicateApi`, `tests:MissingContract`, `tests:MissingTest`,
+`tests:WrongOwner`, or `tests:UnverifiedApi` when the map and the passing tests
+disagree.
+
+We ran the function in batch MATLAB R2026a with YALMIP 20250626. The listing keeps
+the progress and gate lines and counts the results. The durations vary with the
+machine and the solver.
+
+```matlab
+txt = evalc('results = tests.run_all();');
+lines = splitlines(string(txt));
+disp(strjoin(lines(startsWith(lines, ["Test suite", "API traceability"])), newline))
+resultCounts = [numel(results), nnz([results.Passed]), ...
+    nnz([results.Failed]), nnz([results.Incomplete])]
+```
+
+```text
+Test suite START 1/7: installation
+Test suite DONE  1/7: installation, passed=14, failed=0, incomplete=0, duration=6.455s
+Test suite START 2/7: helper
+Test suite DONE  2/7: helper, passed=70, failed=0, incomplete=0, duration=2.163s
+Test suite START 3/7: pdbase
+Test suite DONE  3/7: pdbase, passed=158, failed=0, incomplete=0, duration=5.699s
+Test suite START 4/7: pdmat
+Test suite DONE  4/7: pdmat, passed=299, failed=0, incomplete=0, duration=58.140s
+Test suite START 5/7: pdvar
+Test suite DONE  5/7: pdvar, passed=282, failed=0, incomplete=0, duration=32.573s
+Test suite START 6/7: pdlmi
+Test suite DONE  6/7: pdlmi, passed=128, failed=0, incomplete=0, duration=68.478s
+Test suite START 7/7: infrastructure
+API traceability gate: 1 public entries verified.
+Test suite DONE  7/7: infrastructure, passed=12, failed=0, incomplete=0, duration=0.359s
+API traceability gate: 216 public entries verified.
+resultCounts = 1×4 double
+   963   963     0     0
+```
+
+The first gate line comes from a test of the gate itself inside the
+`infrastructure` suite, and the second line is the final gate over the repository.
+The installer test inside the `installation` suite also prints its own stage lines
+to the console, and the filter above removes them.
+
+#### `tests.run_coverage`
+
+```matlab
+[results, coverage] = tests.run_coverage()
+```
+
+The call form has an empty argument list. The function runs all test folders of
+`+tests` with MATLAB's text-output runner under statement and decision coverage.
+The coverage scope is `@pdbase`, `@pdmat`, `@pdvar`, `@pdlmi`, `+helper`, and
+`install_pd_lmi.m`, and test sources are excluded. The structure `coverage` has
+the fields `Statement` and `Decision`, and each has `Covered`, `Total`,
+`Percentage`, and `Baseline`. The field `Baseline` holds the counts 3325/3442 for
+statements and 1671/1782 for decisions. The comparison uses the baseline
+percentages, so removing production code can lower the counts while the gate
+still passes. The function raises `tests:CoverageRegression` when a percentage falls
+below its baseline and `tests:InvalidCoverage` when the counts are nonfinite or
+inconsistent. It also runs the API gate of `tests.run_all`.
+
+```matlab
+[results, coverage] = tests.run_coverage();
+statementCounts = [coverage.Statement.Covered, coverage.Statement.Total]
+decisionCounts = [coverage.Decision.Covered, coverage.Decision.Total]
+baselineStatement = coverage.Statement.Baseline
+baselineDecision = coverage.Decision.Baseline
+```
+
+```text
+Statement coverage: 3959/4094 (96.70%)
+Decision coverage:  2048/2176 (94.12%)
+statementCounts =
+        3959        4094
+decisionCounts =
+        2048        2176
+baselineStatement =
+   struct:
+    Covered: 3325
+      Total: 3442
+baselineDecision =
+   struct:
+    Covered: 1671
+      Total: 1782
+```
+
+The text runner prints one progress block per test file before the two coverage
+lines. Both percentages exceed their baselines.
 
 ## First Lookup
 
-- [Reference lookup table](/GriD-LMIA/documents/reference-index/)
+- [API lookup](/GriD-LMIA/documents/reference-index/)
 - [Mathematical guide](/GriD-LMIA/documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/)
-- [pdmat constructor](/GriD-LMIA/documents/reference/pdmat/constructor/)
-- [pdvar constructor](/GriD-LMIA/documents/reference/pdvar/constructor/)
+- [`pdmat` constructor](/GriD-LMIA/documents/reference/pdmat/constructor/)
+- [`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/)
+- [`install_pd_lmi` reference](/GriD-LMIA/documents/getting-started/installation/)
+- [Workflow examples](/GriD-LMIA/examples/)
 - [Solver smoke examples](/GriD-LMIA/examples/solver-smoke/)
+- [Citing GriD-LMIA](/GriD-LMIA/citing/)

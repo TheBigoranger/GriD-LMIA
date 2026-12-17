@@ -10,7 +10,7 @@ import Term from "../../../../../components/Term.astro";
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <span>Modeling And Analysis</span>
+  <a href="/GriD-LMIA/documents/#modeling-and-analysis">Modeling And Analysis</a>
   <span>/</span>
   <span>DPD-LMI And LPV L2-Gain Model</span>
 </nav>
@@ -36,8 +36,8 @@ z(t)
 \end{aligned}
 $$
 
-where $x(t)$ is the plant state, $w(t)$ is the disturbance, and $z(t)$
-is the performance output. The scheduling vector and rate satisfy
+where $x(t)\in\mathbb R^{n_x}$ is the plant state, $w(t)\in\mathbb R^{n_w}$ is the
+disturbance, and $z(t)\in\mathbb R^{n_z}$ is the performance output. The scheduling vector and rate satisfy
 
 $$
 \vect\rho(t)\in\mathcal P,\qquad
@@ -52,8 +52,11 @@ $$
 \mathcal R=\prod_{s=1}^{\ell}[\underline{\dot\rho}_s,\overline{\dot\rho}_s].
 $$
 
-The goal is a zero-state induced-$L_2$ bound
-$\lVert z\rVert_2<\gamma\lVert w\rVert_2$.
+The zero-state induced-$L_2$ gain is the infimum of the $\gamma>0$ with
+$\lVert z\rVert_2\le\gamma\lVert w\rVert_2$ for every $w\in L_2$ and every
+scheduling trajectory with $(\vect\rho(t),\dot{\vect\rho}(t))\in\mathcal P\times\mathcal R$.
+The conditions below certify the strict bound
+$\lVert z\rVert_2<\gamma\lVert w\rVert_2$ for every nonzero $w$.
 
 ## Bounded-Real DPD-LMI
 
@@ -69,8 +72,8 @@ and
 $$
 \Biggl[\begin{matrix}
 \dot P+\operatorname{He}(PA) & PB & C^\top\\
-B^\top P & -\gamma I & D^\top\\
-C & D & -\gamma I
+B^\top P & -\gamma I_{n_w} & D^\top\\
+C & D & -\gamma I_{n_z}
 \end{matrix}\Biggr]\prec0
 $$
 
@@ -98,7 +101,7 @@ $$
 \mathcal F(\vect\rho,\dot{\vect\rho})
 &=F_0(\vect\rho)\\
 &\quad+\sum_{k=1}^{N}F_k(\vect\rho)y_k(\vect\rho)\\
-&\quad+\sum_{k=1}^{N}\sum_{s=1}^{\ell}R_{ks}(\vect\rho)\dot\rho_s\frac{\partial y_k}{\partial\rho_s}(\vect\rho).
+&\quad+\sum_{k=1}^{N}\sum_{s=1}^{\ell}T_{k,s}(\vect\rho)\dot\rho_s\frac{\partial y_k}{\partial\rho_s}(\vect\rho).
 \end{aligned}
 $$
 
@@ -122,9 +125,13 @@ $S^{(\vect c)}-\varepsilon I\succeq0$ margin required for strictness.
 ## Modeling Path In MATLAB
 
 ```matlab
+% Assumed defined earlier: grid, the sizes n, nw, nz, the margin epsilon,
+% rateBounds, the degree row mVector, the plant data A, B, C, D as pdmat
+% objects on grid, and the options from sdpsettings.
 yalmip('clear')
 
 P = pdvar(n, grid, "symmetric", Degree=mVector);
+gamma = pdvar(1, grid, Degree=0);
 Pdot = rhodiff(P, rateBounds);
 
 residual = [ ...
@@ -132,10 +139,10 @@ residual = [ ...
     B'*P,              -gamma*eye(nw), D'; ...
     C,                 D,              -gamma*eye(nz)];
 
+positive = P >= epsilon*eye(n);
 L = residual <= -epsilon*eye(n + nw + nz);
-selected = L;  % Direct by default
 
-diagnostics = optimize(selected.toYalmip(), gamma.LocalValues{1}{1}, options);
+diagnostics = optimize([positive; L], gamma.LocalValues{1}{1}, options);
 assert(diagnostics.problem == 0, diagnostics.info)
 Psol = value(P);
 ```
@@ -170,4 +177,4 @@ status remains inconclusive about feasibility of the continuous LPV problem.
 [Notation](/GriD-LMIA/documents/math/notation/#residual-and-positive-target) ·
 [`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/) ·
 [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) ·
-[`pdlmi` constructor](/GriD-LMIA/documents/reference/pdlmi/constructor/)
+[`pdlmi` constructor](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`pdmat` constructor](/GriD-LMIA/documents/reference/pdmat/constructor/) · [`pdvar` comparisons](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [`value`](/GriD-LMIA/documents/reference/pdvar/value/) · [Block PD-LMI Example](/GriD-LMIA/examples/solver-smoke/#block-pd-lmi-objective) · [Reproduction Catalog](/GriD-LMIA/examples/#source-grounded-reproduction-catalog)

@@ -6,7 +6,7 @@ import Term from "./Term.astro";
 const base = import.meta.env.BASE_URL;
 const local = (path: string) => `${base.replace(/\/?$/, "/")}${path.replace(/^\/+/, "")}`;
 
-const targetTex = String.raw`\mathcal F(\vect\rho,\dot{\vect\rho};\vect y)=F_0(\vect\rho)+\sum_{k=1}^{N}F_k(\vect\rho)y_k(\vect\rho)+\sum_{k=1}^{N}\sum_{s=1}^{\ell}\dot\rho_s F_{k,s}(\vect\rho)\frac{\partial y_k}{\partial\rho_s}(\vect\rho)\preceq0,\quad\forall(\vect\rho,\dot{\vect\rho})\in\mathcal P\times\mathcal R.`;
+const targetTex = String.raw`\mathcal F(\vect\rho,\dot{\vect\rho};\vect y)=F_0(\vect\rho)+\sum_{k=1}^{N}F_k(\vect\rho)y_k(\vect\rho)+\sum_{k=1}^{N}\sum_{s=1}^{\ell}T_{k,s}(\vect\rho)\dot\rho_s\frac{\partial y_k}{\partial\rho_s}(\vect\rho)\preceq0,\quad\forall(\vect\rho,\dot{\vect\rho})\in\mathcal P\times\mathcal R.`;
 
 const primaryLinks = [
   { key: "reference", href: local("documents/#reference"), label: "Reference" },
@@ -43,6 +43,7 @@ const bibtex = String.raw`@article{xu2026gridlmia,
     <figure class="welcome-target" aria-labelledby="welcome-target-caption">
       <figcaption id="welcome-target-caption">General <Term id="dpd-lmi" /> target</figcaption>
       <KaTeXMath class="welcome-target__math formula-block formula-one-line" tex={targetTex} display />
+      <p class="welcome-target__legend">Here 𝒫 and ℛ are the boxes of admissible parameters and rates, y = (y₁, …, y<sub>N</sub>) collects the decision functions, F₀, F<sub>k</sub>, and T<sub>k,s</sub> are known data, and ℓ is the number of parameters.</p>
     </figure>
 
     <nav class="welcome-actions" aria-label="Primary documentation links">
@@ -122,12 +123,12 @@ const bibtex = String.raw`@article{xu2026gridlmia,
       <hr class="welcome-info__separator" />
 
       <article class="welcome-info__item">
-        <h3>Latest in v1.5.2</h3>
+        <h3>Latest in v1.6.0</h3>
         <ul>
-          <li>MIT License for original package and documentation</li>
-          <li>Copyright (c) 2026 Yicheng Xu</li>
-          <li>Unchanged MATLAB API and behavior</li>
-          <li>197 public API records</li>
+          <li>Direct reset through the pdlmi useDirect selector</li>
+          <li>Scalar division and scaling of pdmat and pdvar objects</li>
+          <li>Explicit errors for unsupported operators</li>
+          <li>244 public API records</li>
         </ul>
         <a href={local("version-history/")}>Full version history <span aria-hidden="true">→</span></a>
       </article>
@@ -159,6 +160,7 @@ const bibtex = String.raw`@article{xu2026gridlmia,
   .welcome-subtitle { max-width:70rem; margin:clamp(.65rem,1.2vw,.9rem) 0 0; color:var(--welcome-ink); font-size:clamp(1.12rem,1.75vw,1.55rem); font-weight:750; line-height:1.25; }
   .welcome-summary { max-width:50rem; margin:clamp(.6rem,1vw,.8rem) 0 0; color:var(--welcome-muted); font-size:clamp(.96rem,1.2vw,1.1rem); line-height:1.5; }
   .welcome-target { max-width:100%; margin:clamp(.7rem,1.2vw,.95rem) 0 0; overflow-x:auto; overscroll-behavior-inline:contain; }
+  .welcome-target__legend { margin:.35rem 0 0; color:var(--welcome-muted); font-size:.82rem; line-height:1.4; text-align:center; }
   .welcome-target figcaption { margin:0; color:var(--welcome-muted); font-size:.78rem; font-weight:800; letter-spacing:.06em; text-align:center; text-transform:uppercase; }
   :global(.welcome-target__math.formula-display) { width:100%; min-width:0; max-width:100%; padding-block:.1rem; }
   .welcome-actions { display:flex; flex-wrap:wrap; gap:.75rem 1.15rem; margin-block-start:clamp(.9rem,1.5vw,1.2rem); }

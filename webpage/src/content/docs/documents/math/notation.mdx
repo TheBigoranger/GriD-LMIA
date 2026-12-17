@@ -6,7 +6,7 @@ description: Canonical symbols for parameter boxes, tensor grids, local Bernstei
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <span>Learn</span>
+  <a href="/GriD-LMIA/documents/#learn">Learn</a>
   <span>/</span>
   <span>Notation</span>
 </nav>
@@ -32,7 +32,7 @@ $$
 - $\ell$ is the number of parameter axes.
 - $\vect\nu\in\mathcal V_{\mathcal R}$ denotes one distinct lower/upper rate
   vertex. The set has size
-  $\prod_{s=1}^{\ell}(1+\mathbb 1_{\underline{\dot\rho}_s<\overline{\dot\rho}_s})$, which
+  $\prod_{s=1}^{\ell}(1+\mathbb{1}_{\underline{\dot\rho}_s<\overline{\dot\rho}_s})$, which
   equals $2^\ell$ when every axis varies. Reduction to these vertices is exact
   when the residual is affine in $\vect\nu$.
 
@@ -60,8 +60,9 @@ h_s^{\vect c}
 \end{aligned}
 $$
 
-The tensor grid partitions $\mathcal P$ exactly. Gridding becomes a modeling
-approximation only when it restricts the admissible decision-function space.
+The tensor grid partitions $\mathcal P$ exactly. Gridding is a modeling
+approximation because it restricts the decision function to continuous
+cell-wise polynomials of the chosen degree.
 
 ## <span id="local-coordinates"></span>Local Coordinates And Labels
 
@@ -90,6 +91,9 @@ $i_s\in\{0,\ldots,m_s\}$ on axis $s$.
 | $\vect r$ | Direction-wise absolute Gram order, specified independently of $\vect M$. |
 | $b$ | Scalar SparsePutinar tensor-window side stored by `CliqueSize`. |
 | $w$ | Scalar SparseFullBox tensor-window side stored by `BandWidth`. |
+| $w_s$, $w_{J,s}$ | Axis-$s$ side of a tensor window, $\min\{b,d_s+1\}$ for SparsePutinar and $\min\{w,a_{J,s}+1\}$ for term $J$ of SparseFullBox. |
+| $\vect H$ | Direction-wise matching degree of one certificate. It equals $\vect M+\vect d$ for Pólya, $2\vect r$ for Gram certificates with $\ell\ge2$, and $(2r_1)$ or $(2r_1+1)$ in one parameter. |
+| $\tilde C^{(\vect c)}$ | Target coefficients after exact elevation to $\vect H$. |
 
 The public MATLAB properties store these degree and order vectors as
 $1\times\ell$ rows. Scalar inputs are uniform shorthand. These quantities are
@@ -120,7 +124,7 @@ $$
 \mathcal F^{(\vect c)}(\vect\alpha)=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,M_s\}}B_{\vect i}^{\vect M}(\vect\alpha)\mathcal C^{(\vect c)}[\vect i].
 $$
 
-and a negative-semidefinite residual is sign-normalized as
+A negative-semidefinite residual is sign-normalized as
 
 $$
 \begin{aligned}
@@ -158,4 +162,8 @@ degree while preserving these symbol roles.
 
 [Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/) ·
 [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/) ·
-[Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/)
+[Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) ·
+[`pdmat` constructor](/GriD-LMIA/documents/reference/pdmat/constructor/) ·
+[`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/) ·
+[`pdlmi` overview](/GriD-LMIA/documents/reference/pdlmi/) ·
+[`pdbase` storage inspection](/GriD-LMIA/documents/reference/pdbase/storage-inspection/)

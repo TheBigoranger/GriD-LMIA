@@ -8,6 +8,8 @@ import CertificateNavigation from "../../../../../components/CertificateNavigati
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdlmi/">pdlmi</a>
   <span>/</span>
   <span>useFullBox</span>
@@ -67,7 +69,7 @@ same pattern has up to $2^\ell$ subset products. The
 [SOS certificate chapter](/GriD-LMIA/documents/math/sos-certificates/)
 develops the Gram and Markov–Lukács background step by step.
 
-### Finite-SDP shape: two parameters, degree three
+### Finite-SDP Shape: Two Parameters, Degree Three
 
 For one cell and one active rate row, let the sign-normalized residual have
 Bernstein coefficients $C^{(\vect c)}[(i,k)]$ at tensor degree $(3,3)$. The default order
@@ -79,7 +81,7 @@ $$
 \begin{aligned}
 &Q_{\varnothing}\succeq0,\quad Q_{\{1\}}\succeq0,\\
 &Q_{\{2\}}\succeq0,\quad Q_{\{1,2\}}\succeq0,\\
-&\tilde C^{(\vect c)}[(p,q)]=\mathcal A_{p,q}\bigl(Q_{\varnothing},Q_{\{1\}},Q_{\{2\}},Q_{\{1,2\}}\bigr),\\
+&\tilde C^{(\vect c)}[(p,q)]=\mathcal A_{p,q}\left(Q_{\varnothing},Q_{\{1\}},Q_{\{2\}},Q_{\{1,2\}}\right),\\
 &p,q=0,\ldots,4.
 \end{aligned}
 $$
@@ -95,16 +97,26 @@ while
 
 $$
 \begin{aligned}
-&\tfrac14C^{(\vect c)}[(0,0)]
- +\tfrac34C^{(\vect c)}[(1,0)]\\
-&=\tfrac12[Q_{\varnothing}]_{(0,0),(1,0)}\\
-&\quad+\tfrac12[Q_{\varnothing}]_{(1,0),(0,0)}\\
-&\quad+\tfrac14[Q_{\{1\}}]_{(0,0),(0,0)}.
+&\frac14C^{(\vect c)}[(0,0)]
+ +\frac34C^{(\vect c)}[(1,0)]\\
+&=\frac12[Q_{\varnothing}]_{(0,0),(1,0)}\\
+&\quad+\frac12[Q_{\varnothing}]_{(1,0),(0,0)}\\
+&\quad+\frac14[Q_{\{1\}}]_{(0,0),(0,0)}.
 \end{aligned}
 $$
 
 The detailed identity, basis degrees, and Gram dimensions are in the
 [worked two-parameter example](/GriD-LMIA/documents/math/sos-certificates/#worked-full-box-example-two-parameters-degree-three).
+
+For $\ell\ge2$ the stored identity is
+
+$$
+S^{(\vect c)}=\sum_{J\subseteq\{1,\ldots,\ell\}}\left(\prod_{s\in J}g_s\right)Z_{\vect r-\vect\chi_J}^\top Q_JZ_{\vect r-\vect\chi_J},
+\qquad
+Q_J\succeq0,
+$$
+
+with $\prod_{s=1}^{\ell}(2r_s+1)$ coefficient identities at degree $2\vect r$. Terms with a negative component of $\vect r-\vect\chi_J$ are absent. For scalar data with $\vect M=(3,1)$ and $\vect r=(2,1)$, the four blocks have dimensions $6$, $4$, $3$, and $2$ for $J=\varnothing,\{1\},\{2\},\{1,2\}$, and the $15$ identities bring the list to $19$ constraints per cell and rate row. [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/) shows that Direct is the block-diagonal case of this identity.
 
 ## Arguments And Options
 
@@ -147,6 +159,29 @@ boxFromPolya.FullBoxOrder
 length(Fbox)
 ```
 
+```text
+ans = logical
+   0
+
+ans = 0
+ans = 3
+ans = logical
+   1
+
+ans = 1
+ans = 5
+ans = 2
+ans = 7
+ans = logical
+   0
+
+ans = logical
+   1
+
+ans = 1
+ans = 5
+```
+
 For the degree-two scalar residual, order one stores two PSD blocks followed by
 three exact coefficient identities. Order two stores two PSD blocks followed
 by five identities. The selection made from `polya` replaces Pólya assembly
@@ -163,9 +198,18 @@ degrees $(1,2)$, $(0,2)$, $(1,1)$, and $(0,1)$, with PSD dimensions
 $6$, $3$, $4$, and $2$. Their sum is matched to the $3\times5$ tensor of 15
 target coefficients.
 
+| Term | Gram degree | PSD dimension |
+| :--- | :--- | :--- |
+| $J=\varnothing$ | $(1,2)$ | $2\cdot3=6$ |
+| $J=\{1\}$ | $(0,2)$ | $1\cdot3=3$ |
+| $J=\{2\}$ | $(1,1)$ | $2\cdot2=4$ |
+| $J=\{1,2\}$ | $(0,1)$ | $1\cdot2=2$ |
+
 ## Validation And Errors
 
 - A malformed `order` raises `pdlmi:InvalidFullBoxOrder`.
+- More than one positional input raises `pdlmi:InvalidApplyOptions`.
+- A repeated, misplaced, or malformed `ValidationMode` pair raises `pdlmi:InvalidValidationMode`.
 - A valid integer below the applicable minimum raises `pdlmi:FullBoxOrderTooLow`.
 - Semidefinite and entry-wise inequalities retain their original global mode.
 - Equality is direct-only. This method raises `pdlmi:UnsupportedEqualityCertificate` before validating `order`.
@@ -185,10 +229,11 @@ selected order and square-free generator products.
 ## See Also
 
 [`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) ·
+[`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) ·
 [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) ·
 [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) ·
 [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) ·
 [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) ·
 [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) ·
-[`Bernstein Polynomial`](/GriD-LMIA/documents/math/bernstein-polynomial/) ·
-[`SOS Certificates`](/GriD-LMIA/documents/math/sos-certificates/)
+[Bernstein Basis, Continuity, And Storage](/GriD-LMIA/documents/math/bernstein-polynomial/) ·
+[Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) · [Replacement States Example](/GriD-LMIA/examples/certificate-selection/#default-higher-order-and-replacement-states)

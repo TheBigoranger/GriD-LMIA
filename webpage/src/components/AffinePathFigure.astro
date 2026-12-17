@@ -1,0 +1,92 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+
+type Role = "known" | "decision" | "stage" | "certificate" | "result";
+interface PathNode {
+  role: Role;
+  title: string;
+  code?: string;
+  note?: string;
+  href?: string;
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const ref = `${base}documents/reference`;
+
+const sources: PathNode[] = [
+  { role: "known", title: "Known data", code: "A or M", href: `${ref}/pdmat/` },
+  { role: "decision", title: "Affine decision", code: "P", href: `${ref}/pdvar/` },
+];
+const path: PathNode[] = [
+  { role: "stage", title: "Product", code: "A*P  P*A  M*P  P*M", href: `${ref}/pdvar/algebra/#pdvar-mtimes` },
+  { role: "decision", title: "Affine expression", code: "pdvar", href: `${ref}/pdvar/algebra/` },
+  { role: "certificate", title: "Comparison", code: "<=  >=  ==", href: `${ref}/pdvar/comparisons/` },
+  { role: "result", title: "pdlmi", note: "Direct by default", href: `${ref}/pdlmi/` },
+];
+---
+
+<DiagramFrame
+  caption="Supported affine path from known-data multiplication to a pdlmi comparison. Decision dependence occurs on one product side, so the result remains affine and can form a residual. A product with decisions on both sides is rejected before comparison."
+  label="Affine path from a known-data product with a pdvar decision to a pdlmi comparison"
+  class="not-content affine-path-figure"
+>
+  <div class="ap">
+    <ol class="ap-flow">
+      <li class="ap-col">
+        <ul class="ap-stack" aria-label="Product operands">
+          {sources.map((node) => {
+            const Tag = node.href ? "a" : "div";
+            return (
+              <li>
+                <Tag class={`ap-node ap-node--${node.role}`} href={node.href}>
+                  <strong>{node.title}</strong>
+                  {node.code && <code>{node.code}</code>}
+                </Tag>
+              </li>
+            );
+          })}
+        </ul>
+      </li>
+      {path.map((node) => {
+        const Tag = node.href ? "a" : "div";
+        return (
+          <li class="ap-col ap-in">
+            <Tag class={`ap-node ap-node--${node.role}`} href={node.href}>
+              <strong>{node.title}</strong>
+              {node.code && <code>{node.code}</code>}
+              {node.note && <small>{node.note}</small>}
+            </Tag>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="ap-reject"><strong>Rejected before comparison:</strong> decisions on both sides, such as <code>P*Q</code> or <code>P*eta</code>.</p>
+  </div>
+</DiagramFrame>
+
+<style>
+  .ap { --ap-gap: 1.6rem; display: grid; gap: 0.9rem; min-width: 0; }
+  .ap-flow, .ap-stack { margin: 0; padding: 0; list-style: none; }
+  .ap-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.7rem var(--ap-gap); align-items: center; }
+  .ap-col { position: relative; display: grid; min-width: 0; margin: 0; padding: 0; }
+  .ap-stack { display: grid; gap: 0.5rem; }
+  .ap-stack > li { display: grid; margin: 0; padding: 0; }
+  .ap-node { display: grid; gap: 0.2rem; align-content: center; min-width: 0; margin: 0; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 0.6rem 0.5rem; background: var(--sl-color-bg); color: var(--sl-color-text); text-align: center; text-decoration: none; }
+  a.ap-node:hover, a.ap-node:focus-visible { border-color: var(--sl-color-accent); }
+  a.ap-node:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+  .ap-node strong { font-size: 0.84rem; line-height: 1.25; }
+  .ap-node code { background: transparent; padding: 0; font-size: 0.72rem; overflow-wrap: anywhere; }
+  .ap-node small { color: var(--sl-color-gray-2); font-size: 0.74rem; line-height: 1.3; }
+  .ap-node--known { border: 1px solid var(--diagram-input); }
+  .ap-node--decision { border: 3px double var(--diagram-second); }
+  .ap-node--certificate { border: 2px dotted var(--diagram-certificate); }
+  .ap-node--result { border: 2px solid var(--diagram-result); background: color-mix(in srgb, var(--diagram-result) 8%, var(--sl-color-bg)); }
+  .ap-in::before { content: "\2192"; position: absolute; inset-block-start: 50%; inset-inline-start: calc(-1 * var(--ap-gap)); inline-size: var(--ap-gap); translate: 0 -50%; color: var(--sl-color-text-accent); font-size: 1.15rem; font-weight: 800; line-height: 1; text-align: center; }
+  .ap-reject { margin: 0; border: 1px solid var(--diagram-warning); border-radius: 8px; padding: 0.45rem 0.7rem; color: var(--sl-color-text); font-size: 0.82rem; line-height: 1.4; }
+  .ap-reject code { background: transparent; padding: 0; font-size: 0.78rem; }
+
+  @media (max-width: 760px) {
+    .ap-flow { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; align-items: stretch; }
+    .ap-in::before { content: "\2193"; inset-block-start: auto; inset-block-end: 100%; inset-inline-start: 0; inline-size: 100%; block-size: 1.3rem; translate: 0 0; line-height: 1.3rem; }
+  }
+</style>

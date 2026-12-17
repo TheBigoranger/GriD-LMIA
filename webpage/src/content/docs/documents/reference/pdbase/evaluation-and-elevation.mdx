@@ -3,7 +3,15 @@ title: pdbase Evaluation And Elevation
 description: Shared coefficient evaluation and Bernstein degree-elevation protocols inherited by pdmat and pdvar.
 ---
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdbase/">pdbase</a><span>/</span><span>evaluation and elevation</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdbase/">pdbase</a>
+  <span>/</span>
+  <span>Evaluation And Elevation</span>
+</nav>
 
 These public methods are implemented once by `pdbase` and inherited by
 `pdmat` and `pdvar`. The common implementation preserves the dynamic class and
@@ -21,7 +29,19 @@ valueAtPoint = obj.evaluate(point)
 
 `point` is a finite real vector with one coordinate per parameter, inside the
 closed physical bounds. The method locates one physical cell, converts to
-local coordinates, and evaluates the tensor Bernstein row.
+local coordinates, and evaluates the tensor Bernstein row. With the cell index
+$c_s=\max\{j:\rho_s^{(j)}\le\rho_s\}$ when $\rho_s<\rho_s^{(k_s)}$ and
+$c_s=k_s-1$ when $\rho_s=\rho_s^{(k_s)}$,
+
+$$
+A(\vect\rho)=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}B_{\vect i}^{\vect m}(\vect\alpha)\,A^{(\vect c)}[\vect i],
+\qquad
+\alpha_s=\frac{\rho_s-\rho_s^{(c_s)}}{h_s^{\vect c}}.
+$$
+
+The weights $B_{\vect i}^{\vect m}(\vect\alpha)$ are numeric, so a symbolic payload evaluates to an
+affine expression in the same decisions. The method sums the basis directly and reserves
+the de Casteljau recursion for restriction to subcells.
 
 At an interior grid node the cell on the right owns the evaluation. At the
 last grid node, the final cell owns it. Numeric coefficients return a numeric
@@ -45,11 +65,26 @@ rightInterior =
 
 The example uses discontinuous backend evidence deliberately: the exact
 interior point uses the second cell, demonstrating right-cell ownership.
+A degree-zero object makes the seam explicit.
 
-Invalid point shape or values use `<dynamic-class>:InvalidPoint`. An
+```matlab
+jump = pdbase({[0 1 2]}, [1 1], 0, {{1}, {5}});
+valuesAcrossSeam = [jump.evaluate(0.5), jump.evaluate(1), jump.evaluate(2)]
+```
+
+```text
+valuesAcrossSeam = 1×3 double
+     1     5     5
+```
+
+The face `rho = 1` belongs to the second cell, and the upper bound `rho = 2` belongs to the last cell.
+
+Invalid point shape or values, and a call that omits the point, use `<dynamic-class>:InvalidPoint`. An
 out-of-bounds point uses `<dynamic-class>:PointOutOfBounds`. Thus a `pdmat`
 call reports a `pdmat:` identifier and a `pdvar` call reports a `pdvar:`
 identifier.
+
+Direct `pdbase` leaves that carry rate-affine `Constant` and `Rate` struct payloads raise `pdbase:UnsupportedRateAffine` in both `evaluate` and `elevate`.
 
 ## <span id="pdbase-elevate"></span>`elevate`
 
@@ -65,7 +100,15 @@ out = obj.elevate(degreeIncrement)
 elevated coefficients. It preserves the exact dynamic class, parameter grid,
 payload shape, source metadata, `pdmat.FunctionHandle`, YALMIP variables,
 continuity metadata, rate bounds, and rate-row order. The source value remains
-unchanged.
+unchanged. For one axis, one elevation step from degree $m$ to $m+1$ replaces the coefficients by
+
+$$
+\hat C[k]=\frac{k}{m+1}C[k-1]+\left(1-\frac{k}{m+1}\right)C[k],\qquad k=0,\ldots,m+1,
+$$
+
+where a term with an index outside $0,\ldots,m$ has weight zero. Every new coefficient is a
+convex combination of old ones, so the coefficient hull stays inside the old hull and a sign test
+that passes before elevation also passes after it.
 
 ```matlab
 A = pdmat({[0 1]}, {1, 3}, Degree=1);
@@ -140,4 +183,4 @@ A single fixed rate vertex still returns a `1 × 1` cell containing the evaluate
 [`pdmat rhodiff`](/GriD-LMIA/documents/reference/pdmat/rhodiff/) ·
 [`pdvar storage and evaluation`](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/) ·
 [`Pólya certificate`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) ·
-[`Bernstein polynomial`](/GriD-LMIA/documents/math/bernstein-polynomial/)
+[`Bernstein polynomial`](/GriD-LMIA/documents/math/bernstein-polynomial/) · [De Casteljau Evaluation And Subdivision](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#de-casteljau-evaluation-and-subdivision)

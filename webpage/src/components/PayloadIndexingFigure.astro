@@ -1,0 +1,103 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+
+// One physical cell, degree one: two local labels, each holding a 2-by-3 coefficient matrix.
+const source = [
+  { label: "label 0", rows: [["1", "2", "3"], ["4", "5", "6"]] },
+  { label: "label 1", rows: [["10", "20", "30"], ["40", "50", "60"]] },
+];
+const read = [
+  { label: "label 0", rows: [["3"], ["6"]] },
+  { label: "label 1", rows: [["30"], ["60"]] },
+];
+const written = [
+  { label: "label 0", rows: [["1", "5", "3"], ["4", "5", "6"]] },
+  { label: "label 1", rows: [["10", "5", "30"], ["40", "5", "60"]] },
+];
+// selected: zero-based payload column that the operation reads or writes.
+const operations = [
+  {
+    code: "A(:,end)",
+    name: "Read the last column",
+    before: { blocks: source, selected: 2 },
+    after: { blocks: read, selected: 0, highlight: false },
+    note: "Reading returns a 2 by 1 object with the same grid and degree.",
+  },
+  {
+    code: "A(:,2)=5",
+    name: "Assign a numeric constant",
+    before: { blocks: source, selected: 1 },
+    after: { blocks: written, selected: 1, highlight: true },
+    note: "A numeric constant has the same coefficient at every label, so the assigned column becomes 5 in both blocks.",
+  },
+];
+---
+
+<DiagramFrame
+  caption="Block indexing and assignment act on every coefficient matrix of a cell. The object has one physical cell, degree one, and a 2 by 3 payload with two local labels. The outlined column is read by A(:,end) and written by A(:,2)=5. Reading returns a 2 by 1 object with the same grid and degree. A numeric constant has the same coefficient at every label, so the assigned column becomes 5 in both blocks."
+  label="Block indexing and assignment on a pdmat with two local labels"
+  class="not-content payload-indexing-figure"
+>
+  <div class="pi">
+    {operations.map((op) => (
+      <section class="pi-row" aria-label={`${op.name}: ${op.code}`}>
+        <div class="pi-group" role="group" aria-label="Before">
+          {op.before.blocks.map((block) => (
+            <div class="pi-block">
+              <strong class="pi-label">{block.label}</strong>
+              <div class="pi-matrix pi-matrix--before" style={`--cols:${block.rows[0].length}`}>
+                {block.rows.flatMap((row) => row.map((entry, column) => (
+                  <span class:list={["pi-cell", column === op.before.selected && "is-selected"]}>
+                    {entry}{column === op.before.selected && <span class="pi-sr"> (selected)</span>}
+                  </span>
+                )))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="pi-op">
+          <code>{op.code}</code>
+          <span class="pi-arrow" aria-hidden="true">&rarr;</span>
+        </div>
+        <div class="pi-group" role="group" aria-label="After">
+          {op.after.blocks.map((block) => (
+            <div class="pi-block">
+              <strong class="pi-label">{block.label}</strong>
+              <div class="pi-matrix pi-matrix--after" style={`--cols:${block.rows[0].length}`}>
+                {block.rows.flatMap((row) => row.map((entry, column) => (
+                  <span class:list={["pi-cell", op.after.highlight && column === op.after.selected && "is-selected"]}>
+                    {entry}{op.after.highlight && column === op.after.selected && <span class="pi-sr"> (assigned)</span>}
+                  </span>
+                )))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <p class="pi-note">{op.note}</p>
+      </section>
+    ))}
+  </div>
+</DiagramFrame>
+
+<style>
+  .pi { display: grid; gap: 1.1rem; min-width: 0; }
+  .pi-row { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(4.5rem, auto) minmax(0, 1fr); gap: 0.6rem 0.9rem; align-items: center; min-width: 0; margin: 0; }
+  .pi-group { display: flex; flex-wrap: wrap; gap: 0.6rem 0.8rem; justify-content: center; min-width: 0; margin: 0; }
+  .pi-block { display: grid; gap: 0.3rem; justify-items: center; margin: 0; }
+  .pi-label { color: var(--sl-color-gray-2); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .pi-matrix { display: grid; grid-template-columns: repeat(var(--cols), minmax(1.9rem, 1fr)); gap: 0.25rem; margin: 0; border-inline: 2px solid var(--diagram-input); padding: 0.3rem; }
+  .pi-matrix--after { border-color: var(--diagram-result); }
+  .pi-cell { display: grid; min-block-size: 1.9rem; margin: 0; place-items: center; background: var(--sl-color-bg); color: var(--sl-color-text); font-family: "STIX Two Math", Cambria, serif; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pi-cell.is-selected { outline: 2px solid var(--diagram-second); outline-offset: -2px; font-weight: 850; }
+  .pi-op { display: grid; gap: 0.2rem; justify-items: center; margin: 0; text-align: center; }
+  .pi-op code { background: transparent; padding: 0; font-size: 0.8rem; font-weight: 700; }
+  .pi-arrow { color: var(--sl-color-text-accent); font-size: 1.4rem; font-weight: 800; line-height: 1; }
+  .pi-note { grid-column: 1 / -1; margin: 0; color: var(--sl-color-gray-2); font-size: 0.82rem; line-height: 1.45; text-align: center; }
+  .pi-sr { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .pi-row + .pi-row { border-block-start: 1px solid var(--diagram-border); padding-block-start: 1.1rem; }
+
+  @media (max-width: 620px) {
+    .pi-row { grid-template-columns: minmax(0, 1fr); }
+    .pi-arrow { transform: rotate(90deg); }
+  }
+</style>

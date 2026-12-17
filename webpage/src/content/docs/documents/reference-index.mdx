@@ -1,21 +1,23 @@
 ---
-title: Reference Lookup
+title: API Lookup
 description: Generated lookup for implemented GriD-LMIA reference pages and symbols.
 ---
 
-<p>This generated lookup groups every <span class="reference-index__compound">reference-page</span> family by its package role. A <span class="reference-index__compound">one-symbol</span> family links directly to that symbol. <span class="reference-index__compound">Multi-symbol</span> families keep their direct symbol and anchor links in one compact disclosure. The source data lives in <code>src/data/reference-index.js</code>. Regenerate this page with <code>{"npm --prefix webpage run generate:index"}</code>.</p>
+<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/#reference">Reference</a><span>/</span><span>API Lookup</span></nav>
+
+<p>This generated lookup groups every <span class="reference-index__compound">reference-page</span> family by its package role. A <span class="reference-index__compound">one-symbol</span> family links directly to that symbol. <span class="reference-index__compound">Multi-symbol</span> families keep their direct symbol and anchor links in one compact disclosure. Start from the <a href="/GriD-LMIA/documents/reader-aids/">task and diagnostic lookup</a> when the question begins with a modeling task. The source data lives in <code>src/data/reference-index.js</code>. Regenerate this page with <code>{"npm --prefix webpage run generate:index"}</code>.</p>
 
 <div class="reference-index">
 <details class="reference-index__group" id="pdmat">
 <summary class="reference-index__group-summary">
 <span class="reference-index__group-copy"><strong>pdmat</strong><span><span class="reference-index__compound">Function-backed</span> known data and <span class="reference-index__compound">coefficient-backed</span> Bernstein operations.</span></span>
-<span>55 indexed entries</span>
+<span>69 indexed entries</span>
 </summary>
 <div class="reference-index__families">
 <div class="reference-index__family-row">
 <div class="reference-index__family-heading">
-<a class="reference-index__page" href="/GriD-LMIA/documents/reference/pdmat/">Pdmat</a>
-<span>55 symbols</span>
+<a class="reference-index__page" href="/GriD-LMIA/documents/reference/pdmat/">pdmat overview</a>
+<span>69 symbols</span>
 </div>
 <div class="reference-index__family-content">
 <details class="reference-index__symbols">
@@ -23,223 +25,279 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 <ul>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-pdmat"><code>pdmat</code></a><span>constructor</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Creates known matrix data on a tensor grid from a function handle, a global coefficient array, or nested local coefficients.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-functionhandle"><code>FunctionHandle</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Exact function handle of a <span class="reference-index__compound">function-backed</span> object, or empty for <span class="reference-index__compound">coefficient-only</span> data.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-berntable"><code>bernTable</code></a><span>method</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Lists every Bernstein coefficient with its cell, label, basis expression, and value.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-disp"><code>disp</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Prints a compact <span class="reference-index__compound">one-line</span> summary of the object.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-display"><code>display</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Prints the named metadata listing that MATLAB shows when a statement lacks a semicolon.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-plot"><code>plot</code></a><span>method</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Draws every matrix entry over one or two parameters.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-evaluate"><code>evaluate</code></a><span>method</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Returns the known matrix value at one point, using the exact handle when one is stored.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-plus"><code>plus</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Adds known data. Grids and degrees are aligned exactly before the coefficients add.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-minus"><code>minus</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Subtracts known data. Grids and degrees are aligned exactly before the coefficients subtract.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-mtimes"><code>mtimes</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Multiplies in the Bernstein coefficient space. X is a compatible affine sdpvar.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-eq"><code>eq</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Tests equality of known data and returns a logical verdict.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-ge"><code>ge</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Compares known data and returns a pdlmi wrapper for the inequality A - B &gt;= 0.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-le"><code>le</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Compares known data and returns a pdlmi wrapper for the inequality A - B &lt;= 0.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-isequal"><code>isequal</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Compares grids, degrees, metadata, and coefficients at a purely relative tolerance.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-blkdiag"><code>blkdiag</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Builds a <span class="reference-index__compound">block-diagonal</span> object with zero blocks off the diagonal.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-cat"><code>cat</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Joins known operands along matrix dimension 1 or 2.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-subsref"><code>subsref</code></a><span>protocol</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Reads a block of every coefficient matrix with two subscripts.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-subsasgn"><code>subsasgn</code></a><span>protocol</span></div>
-<p data-prose-context="limitations">Exact handle evaluation and finite coefficient evidence remain distinct. <span class="reference-index__compound">Coefficient-backed</span> construction infers continuity or verifies explicit lower bounds, while <span class="reference-index__compound">function-only</span> sources report unknown continuity and reject explicit requests. Coefficient algebra requires <span class="reference-index__compound">coefficient-backed</span> sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.</p>
+<p data-prose-context="limitations">Assigns a block of every coefficient matrix with two subscripts.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-cells"><code>cells</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Lists the physical cells of the grid in traversal order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-coeffs"><code>coeffs</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the coefficient leaf of one physical cell.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-ctranspose"><code>ctranspose</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Conjugate transpose. Coefficient payloads are real, so it equals transpose.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-cumsum"><code>cumsum</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Accumulates the entries of every coefficient matrix along one matrix dimension.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-diag"><code>diag</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Extracts a diagonal from a matrix payload or builds a diagonal payload from a vector payload.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-elevate"><code>elevate</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations"><span class="reference-index__compound">Re-expresses</span> every coefficient in a <span class="reference-index__compound">higher-degree</span> Bernstein basis and keeps the represented function.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-end"><code>end</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Supplies the last payload subscript for end inside a <span class="reference-index__compound">two-subscript</span> index.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-flip"><code>flip</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reverses the entries of every coefficient matrix along a matrix dimension. The grid stays unchanged.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-fliplr"><code>fliplr</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reverses the column order of every coefficient matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-flipud"><code>flipud</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reverses the row order of every coefficient matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-height"><code>height</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the row count of the matrix payload.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-horzcat"><code>horzcat</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Joins operands left to right through the <span class="reference-index__compound">class-owned</span> block assembly.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-lbls"><code>lbls</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Lists the local Bernstein labels in coefficient order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-length"><code>length</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the larger payload dimension.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-mean"><code>mean</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Averages every coefficient matrix along matrix dimensions.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-ncell"><code>ncell</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Counts the physical cells of the grid.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-ncoeff"><code>ncoeff</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Counts the local Bernstein coefficients stored in every cell.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-ndims"><code>ndims</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns 2, because every payload is a matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-npar"><code>npar</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Counts the scheduling parameters.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-numargumentsfromsubscript"><code>numArgumentsFromSubscript</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reports one output for every subscripted reference so dot access and indexing return one value.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-numel"><code>numel</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the payload element count. With subscript arguments it returns 1, because the object acts as one scalar container.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-repmat"><code>repmat</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Tiles every coefficient matrix. The physical grid stays unchanged.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-reshape"><code>reshape</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reshapes every coefficient matrix to <span class="reference-index__compound">m-by-n</span> in MATLAB column order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-rhodiff"><code>rhodiff</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Differentiates the stored coefficients cell by cell and returns one <span class="reference-index__compound">rate-weighted</span> coefficient row for each vertex of the rate box.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-rot90"><code>rot90</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Rotates every coefficient matrix by k counterclockwise quarter turns.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-size"><code>size</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reports the size of the matrix payload that every coefficient carries.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-squeeze"><code>squeeze</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Matrix payloads are <span class="reference-index__compound">two-dimensional</span>, so squeeze returns an equal object.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-sum"><code>sum</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Sums every coefficient matrix along matrix dimensions.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-trace"><code>trace</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Sums the main diagonal of every square coefficient matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-transpose"><code>transpose</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Transposes every coefficient matrix and keeps grid, degree, and rate rows.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-tril"><code>tril</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Zeroes the entries of every coefficient matrix above diagonal k.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-triu"><code>triu</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Zeroes the entries of every coefficient matrix below diagonal k.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-uminus"><code>uminus</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Unary minus negates every coefficient matrix and every stored rate row.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-uplus"><code>uplus</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Unary plus returns an equal object.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-vec"><code>vec</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Stacks the columns of every coefficient matrix into one column.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-vertcat"><code>vertcat</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Joins operands top to bottom through the <span class="reference-index__compound">class-owned</span> block assembly.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdmat/#api-width"><code>width</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the column count of the matrix payload.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-times"><code>times</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations"><span class="reference-index__compound">Element-wise</span> product with a finite real numeric scalar. It equals A*s.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-rdivide"><code>rdivide</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations">Divides by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-ldivide"><code>ldivide</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations">Left division by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-mldivide"><code>mldivide</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations">Left division by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-mrdivide"><code>mrdivide</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations">Divides by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-gt"><code>gt</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects the strict or inequality operator &gt;. Build comparisons with &lt;=, &gt;=, or ==.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-lt"><code>lt</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects the strict or inequality operator &lt;. Build comparisons with &lt;=, &gt;=, or ==.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-ne"><code>ne</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects the strict or inequality operator ~=. Build comparisons with &lt;=, &gt;=, or ==.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-power"><code>power</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects <span class="reference-index__compound">element-wise</span> powers because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-mpower"><code>mpower</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects matrix powers because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-kron"><code>kron</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects Kronecker products because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-circshift"><code>circshift</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects circular shifts because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-permute"><code>permute</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects dimension permutation because matrix payloads are <span class="reference-index__compound">two-dimensional</span>. Use transpose.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdmat/#api-ipermute"><code>ipermute</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects inverse dimension permutation because matrix payloads are <span class="reference-index__compound">two-dimensional</span>. Use transpose.</p>
 </li>
 </ul>
 </details>
@@ -250,13 +308,13 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 <details class="reference-index__group" id="pdvar">
 <summary class="reference-index__group-summary">
 <span class="reference-index__group-copy"><strong>pdvar</strong><span><span class="reference-index__compound">Direction-wise</span> spline continuity, affine decisions, and <span class="reference-index__compound">rate-vertex</span> differentiation.</span></span>
-<span>52 indexed entries</span>
+<span>67 indexed entries</span>
 </summary>
 <div class="reference-index__families">
 <div class="reference-index__family-row">
 <div class="reference-index__family-heading">
-<a class="reference-index__page" href="/GriD-LMIA/documents/reference/pdvar/">Pdvar</a>
-<span>52 symbols</span>
+<a class="reference-index__page" href="/GriD-LMIA/documents/reference/pdvar/">pdvar overview</a>
+<span>67 symbols</span>
 </div>
 <div class="reference-index__family-content">
 <details class="reference-index__symbols">
@@ -264,211 +322,271 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 <ul>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-pdvar"><code>pdvar</code></a><span>constructor</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Creates an <span class="reference-index__compound">n-by-p</span> decision matrix whose entries are piecewise Bernstein polynomials with fresh YALMIP coefficients.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-berntable"><code>bernTable</code></a><span>method</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Lists every symbolic Bernstein coefficient with its cell, label, and basis expression.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-blkdiag"><code>blkdiag</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Builds a <span class="reference-index__compound">block-diagonal</span> decision expression with zero blocks off the diagonal.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-cat"><code>cat</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Joins operands along matrix dimension 1 or 2.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-eq"><code>eq</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Builds a pdlmi wrapper for the equality P - Q == 0, one entry per coefficient not proved zero.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-ge"><code>ge</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Builds a pdlmi wrapper for the inequality P - Q &gt;= 0.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-le"><code>le</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Builds a pdlmi wrapper for the inequality P - Q &lt;= 0.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-isequal"><code>isequal</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Compares grids, degrees, metadata, and coefficient expressions. It also compares SourceSummary, ContainsDecision, NumRateRows, and RateBounds.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-minus"><code>minus</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Subtracts affine decision expressions and known data after exact grid and degree alignment.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-mtimes"><code>mtimes</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Multiplies a decision expression by known data. Products of two decision expressions are nonlinear and rejected.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-plus"><code>plus</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Adds affine decision expressions and known data after exact grid and degree alignment.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-subsasgn"><code>subsasgn</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Assigns a block of every coefficient expression with two subscripts.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-subsref"><code>subsref</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Reads a block of every coefficient expression with two subscripts.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-value"><code>value</code></a><span>method</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Degree-zero</span> or <span class="reference-index__compound">direction-wise</span> continuous <span class="reference-index__compound">arbitrary-degree</span> <span class="reference-index__compound">cell-wise</span> decisions and affine expressions. Continuity selects C0 shared faces or <span class="reference-index__compound">higher-order</span> spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one <span class="reference-index__compound">decision-bearing</span> factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or <span class="reference-index__compound">cell-array</span> <span class="reference-index__compound">multi-cell</span> selector rows in stable requested order with duplicate rows removed. Coeffs selects one cell. <span class="reference-index__compound">Function-only</span> unary plus and squeeze preserve exact evaluation. Coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero. One known <span class="reference-index__compound">active-rate</span> factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. <span class="reference-index__compound">Known-only</span> pdvar factors can participate in supported affine products. <span class="reference-index__compound">Higher-order</span> spline extraction rescales overflowing <span class="reference-index__compound">full-axis</span> spans.</p>
+<p data-prose-context="limitations">Converts solved decision coefficients to known pdmat data.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-cells"><code>cells</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Lists the physical cells of the grid in traversal order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-coeffs"><code>coeffs</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the coefficient leaf of one physical cell.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-ctranspose"><code>ctranspose</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Conjugate transpose. Coefficient payloads are real, so it equals transpose.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-cumsum"><code>cumsum</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Accumulates the entries of every coefficient matrix along one matrix dimension.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-diag"><code>diag</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Extracts a diagonal from a matrix payload or builds a diagonal payload from a vector payload.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-elevate"><code>elevate</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations"><span class="reference-index__compound">Re-expresses</span> every coefficient in a <span class="reference-index__compound">higher-degree</span> Bernstein basis and keeps the represented function.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-end"><code>end</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Supplies the last payload subscript for end inside a <span class="reference-index__compound">two-subscript</span> index.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-evaluate"><code>evaluate</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Evaluates the stored polynomial at one point of the parameter box.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-flip"><code>flip</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reverses the entries of every coefficient matrix along a matrix dimension. The grid stays unchanged.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-fliplr"><code>fliplr</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reverses the column order of every coefficient matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-flipud"><code>flipud</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reverses the row order of every coefficient matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-height"><code>height</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the row count of the matrix payload.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-horzcat"><code>horzcat</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Joins operands left to right through the <span class="reference-index__compound">class-owned</span> block assembly.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-lbls"><code>lbls</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Lists the local Bernstein labels in coefficient order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-length"><code>length</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the larger payload dimension.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-mean"><code>mean</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Averages every coefficient matrix along matrix dimensions.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-ncell"><code>ncell</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Counts the physical cells of the grid.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-ncoeff"><code>ncoeff</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Counts the local Bernstein coefficients stored in every cell.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-ndims"><code>ndims</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns 2, because every payload is a matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-npar"><code>npar</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Counts the scheduling parameters.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-numargumentsfromsubscript"><code>numArgumentsFromSubscript</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reports one output for every subscripted reference so dot access and indexing return one value.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-numel"><code>numel</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the payload element count. With subscript arguments it returns 1, because the object acts as one scalar container.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-repmat"><code>repmat</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Tiles every coefficient matrix. The physical grid stays unchanged.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-reshape"><code>reshape</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reshapes every coefficient matrix to <span class="reference-index__compound">m-by-n</span> in MATLAB column order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-rhodiff"><code>rhodiff</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Differentiates the stored coefficients cell by cell and returns one <span class="reference-index__compound">rate-weighted</span> coefficient row for each vertex of the rate box.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-rot90"><code>rot90</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Rotates every coefficient matrix by k counterclockwise quarter turns.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-size"><code>size</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Reports the size of the matrix payload that every coefficient carries.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-squeeze"><code>squeeze</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Matrix payloads are <span class="reference-index__compound">two-dimensional</span>, so squeeze returns an equal object.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-sum"><code>sum</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Sums every coefficient matrix along matrix dimensions.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-trace"><code>trace</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Sums the main diagonal of every square coefficient matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-transpose"><code>transpose</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Transposes every coefficient matrix and keeps grid, degree, and rate rows.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-tril"><code>tril</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Zeroes the entries of every coefficient matrix above diagonal k.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-triu"><code>triu</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Zeroes the entries of every coefficient matrix below diagonal k.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-uminus"><code>uminus</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Unary minus negates every coefficient matrix and every stored rate row.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-uplus"><code>uplus</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Unary plus returns an equal object.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-vec"><code>vec</code></a><span>inherited method, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Stacks the columns of every coefficient matrix into one column.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-vertcat"><code>vertcat</code></a><span>inherited overload, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Joins operands top to bottom through the <span class="reference-index__compound">class-owned</span> block assembly.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdvar/#api-width"><code>width</code></a><span>inherited protocol, inherited from pdbase</span></div>
-<p data-prose-context="limitations">All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.</p>
+<p data-prose-context="limitations">Returns the column count of the matrix payload.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-times"><code>times</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations"><span class="reference-index__compound">Element-wise</span> product with a finite real numeric scalar. It equals A*s.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-rdivide"><code>rdivide</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations">Divides by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-ldivide"><code>ldivide</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations">Left division by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-mldivide"><code>mldivide</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations">Left division by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-mrdivide"><code>mrdivide</code></a><span>inherited overload, inherited from pdbase</span></div>
+<p data-prose-context="limitations">Divides by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-gt"><code>gt</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects the strict or inequality operator &gt;. Build comparisons with &lt;=, &gt;=, or ==.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-lt"><code>lt</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects the strict or inequality operator &lt;. Build comparisons with &lt;=, &gt;=, or ==.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-ne"><code>ne</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects the strict or inequality operator ~=. Build comparisons with &lt;=, &gt;=, or ==.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-power"><code>power</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects <span class="reference-index__compound">element-wise</span> powers because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-mpower"><code>mpower</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects matrix powers because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-kron"><code>kron</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects Kronecker products because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-circshift"><code>circshift</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects circular shifts because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-permute"><code>permute</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects dimension permutation because matrix payloads are <span class="reference-index__compound">two-dimensional</span>. Use transpose.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-ipermute"><code>ipermute</code></a><span>inherited overload (rejected), inherited from pdbase</span></div>
+<p data-prose-context="limitations">Rejects inverse dimension permutation because matrix payloads are <span class="reference-index__compound">two-dimensional</span>. Use transpose.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdvar/#api-plot"><code>plot</code></a><span>method (rejected)</span></div>
+<p data-prose-context="limitations">Rejects plotting of a decision expression. Plot value(P) after a solve instead.</p>
 </li>
 </ul>
 </details>
@@ -479,13 +597,13 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 <details class="reference-index__group" id="pdlmi">
 <summary class="reference-index__group-summary">
 <span class="reference-index__group-copy"><strong>pdlmi</strong><span>Direct constraints and five <span class="reference-index__compound">opt-in</span> finite certificate families.</span></span>
-<span>24 indexed entries</span>
+<span>25 indexed entries</span>
 </summary>
 <div class="reference-index__families">
 <div class="reference-index__family-row">
 <div class="reference-index__family-heading">
-<a class="reference-index__page" href="/GriD-LMIA/documents/reference/pdlmi/">Pdlmi</a>
-<span>24 symbols</span>
+<a class="reference-index__page" href="/GriD-LMIA/documents/reference/pdlmi/">pdlmi overview</a>
+<span>25 symbols</span>
 </div>
 <div class="reference-index__family-content">
 <details class="reference-index__symbols">
@@ -493,99 +611,103 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 <ul>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-pdlmi"><code>pdlmi</code></a><span>constructor</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Turns a residual comparison into finite YALMIP constraints and records the selected certificate family.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-constraints"><code>Constraints</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Stored YALMIP constraints and logical verdicts in cell, <span class="reference-index__compound">rate-row</span>, and label order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-residual"><code>Residual</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Original pdvar or pdmat residual used by every rebuild.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-relation"><code>Relation</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Comparison relation "&lt;=", "&gt;=", or "==".</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-usepolya-property"><code>UsePolya</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">True only after a Pólya selection.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-polyadegree"><code>PolyaDegree</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Pólya degree increment, one entry per parameter.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-usefullboxpreorder"><code>UseFullBoxPreorder</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">True for dense FullBox, including a sparse request that reached its dense endpoint.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-fullboxorder"><code>FullBoxOrder</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Absolute FullBox Gram order, one entry per parameter.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-useputinar-property"><code>UsePutinar</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">True for dense Putinar, including a sparse request that reached its dense endpoint.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-putinarorder"><code>PutinarOrder</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Absolute Putinar Gram order, one entry per parameter.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-usesparseputinar"><code>UseSparsePutinar</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">True only for an intermediate clique size.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-sparseputinarorder"><code>SparsePutinarOrder</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Absolute Gram order of the SparsePutinar state.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-cliquesize"><code>CliqueSize</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Window side length of the SparsePutinar state.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-usesparsefullboxpreorder"><code>UseSparseFullBoxPreorder</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">True only for an intermediate window width.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-sparsefullboxorder"><code>SparseFullBoxOrder</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Absolute Gram order of the SparseFullBox state.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-bandwidth"><code>BandWidth</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Direct is the default. <span class="reference-index__compound">Opt-in</span> selectors rebuild one implemented Pólya or box Gram family from the original residual.</p>
+<p data-prose-context="limitations">Window side length of the SparseFullBox state. The name is historical.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-usedirect"><code>useDirect</code></a><span>method</span></div>
+<p data-prose-context="limitations">Rebuilds the default Direct coefficient assembly from the stored residual and relation. It is idempotent and clears Polya, Putinar, SparsePutinar, SparseFullBox, and FullBox state.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-usepolya"><code>usePolya</code></a><span>method</span></div>
-<p data-prose-context="limitations">Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+<span class="reference-index__compound">C-transpose</span>/2 before eigenvalue testing to avoid an overflowing intermediate sum. The absolute tolerance remains <span class="reference-index__compound">1e-10</span>.</p>
+<p data-prose-context="limitations">Rebuilds the wrapper so every coefficient constraint acts on the residual after exact degree elevation by a nonnegative increment.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-useputinar"><code>usePutinar</code></a><span>method</span></div>
-<p data-prose-context="limitations">Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+<span class="reference-index__compound">C-transpose</span>/2 before eigenvalue testing to avoid an overflowing intermediate sum. The absolute tolerance remains <span class="reference-index__compound">1e-10</span>.</p>
+<p data-prose-context="limitations">Rebuilds the wrapper with a <span class="reference-index__compound">fixed-order</span> Putinar box <span class="reference-index__compound">Bernstein-Gram</span> certificate.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-usespput"><code>useSpPut</code></a><span>method</span></div>
-<p data-prose-context="limitations">Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+<span class="reference-index__compound">C-transpose</span>/2 before eigenvalue testing to avoid an overflowing intermediate sum. The absolute tolerance remains <span class="reference-index__compound">1e-10</span>.</p>
+<p data-prose-context="limitations">Rebuilds the wrapper with Putinar terms whose Gram bases split into overlapping tensor windows of side b.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-usespbox"><code>useSpBox</code></a><span>method</span></div>
-<p data-prose-context="limitations">Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+<span class="reference-index__compound">C-transpose</span>/2 before eigenvalue testing to avoid an overflowing intermediate sum. The absolute tolerance remains <span class="reference-index__compound">1e-10</span>.</p>
+<p data-prose-context="limitations">Rebuilds the wrapper with FullBox terms whose Gram bases split into overlapping tensor windows of side w.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-usefullbox"><code>useFullBox</code></a><span>method</span></div>
-<p data-prose-context="limitations">Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+<span class="reference-index__compound">C-transpose</span>/2 before eigenvalue testing to avoid an overflowing intermediate sum. The absolute tolerance remains <span class="reference-index__compound">1e-10</span>.</p>
+<p data-prose-context="limitations">Rebuilds the wrapper with a <span class="reference-index__compound">fixed-order</span> <span class="reference-index__compound">full-box</span> preordering on each local parameter box.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-toyalmip"><code>toYalmip</code></a><span>method</span></div>
-<p data-prose-context="limitations">Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+<span class="reference-index__compound">C-transpose</span>/2 before eigenvalue testing to avoid an overflowing intermediate sum. The absolute tolerance remains <span class="reference-index__compound">1e-10</span>.</p>
+<p data-prose-context="limitations">Converts the stored entries of a wrapper into a YALMIP constraint list, or into one logical verdict when the data are known.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-horzcat"><code>horzcat</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Preserves operand order and YALMIP <span class="reference-index__compound">empty-list</span> identity. Certificate selectors must be applied before concatenation.</p>
+<p data-prose-context="limitations">Concatenates scalar pdlmi wrappers, YALMIP constraints, and lmi lists from left to right after exporting each wrapper with toYalmip.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdlmi/#api-vertcat"><code>vertcat</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Preserves operand order and YALMIP <span class="reference-index__compound">empty-list</span> identity. Certificate selectors must be applied before concatenation.</p>
+<p data-prose-context="limitations">Concatenates scalar pdlmi wrappers, YALMIP constraints, and lmi lists from top to bottom after exporting each wrapper with toYalmip.</p>
 </li>
 </ul>
 </details>
@@ -596,13 +718,13 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 <details class="reference-index__group" id="pdbase-backend">
 <summary class="reference-index__group-summary">
 <span class="reference-index__group-copy"><strong>pdbase</strong><span>Public <span class="reference-index__compound">cell-wise</span> storage, traversal, transformation, and matrix protocols.</span></span>
-<span>50 indexed entries</span>
+<span>64 indexed entries</span>
 </summary>
 <div class="reference-index__families">
 <div class="reference-index__family-row">
 <div class="reference-index__family-heading">
-<a class="reference-index__page" href="/GriD-LMIA/documents/reference/pdbase/">Pdbase</a>
-<span>50 symbols</span>
+<a class="reference-index__page" href="/GriD-LMIA/documents/reference/pdbase/">pdbase overview</a>
+<span>64 symbols</span>
 </div>
 <div class="reference-index__family-content">
 <details class="reference-index__symbols">
@@ -610,203 +732,259 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 <ul>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-pdbase"><code>pdbase</code></a><span>constructor</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Developer-facing</span> storage backend for <span class="reference-index__compound">coefficient-backed</span> numeric or affine YALMIP payloads. Numeric payloads require double or single. Integer grid vectors convert to double with a repeated <span class="reference-index__compound">increasing-order</span> check.</p>
+<p data-prose-context="limitations"><span class="reference-index__compound">Developer-facing</span> storage backend for <span class="reference-index__compound">coefficient-backed</span> numeric or affine YALMIP payloads. Numeric payloads require double or single. Integer and single grid vectors convert to double with a repeated <span class="reference-index__compound">increasing-order</span> check. The default ValidationMode is strict, so every supplied cell is audited, while explicit fast mode checks the repeated structure of the first supplied cell only. An explicitly empty LocalValues ([] or {}) counts as omitted and gives the zero object.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-gridinfo"><code>GridInfo</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations">Grid structure with Vectors, Points, Bounds, and NumNodes fields.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-matrixsize"><code>MatrixSize</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations">Size [rows columns] of the matrix carried by every coefficient.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-degree"><code>Degree</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations"><span class="reference-index__compound">Direction-wise</span> Bernstein degree.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-localvalues"><code>LocalValues</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations">Nested cell of coefficient leaves in lbls order, with one row per rate vertex when rate rows are active.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-continuity"><code>Continuity</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations">Stored lower bounds on <span class="reference-index__compound">direction-wise</span> continuity. pdbase never infers them.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-iscontinuous"><code>IsContinuous</code></a><span>read-only dependent property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations">Dependent flag that is true when every continuity bound is nonnegative.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-containsdecision"><code>ContainsDecision</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations">True when a coefficient payload holds a YALMIP decision.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-numraterows"><code>NumRateRows</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations">Number of <span class="reference-index__compound">rate-vertex</span> rows stored per coefficient leaf.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-ratebounds"><code>RateBounds</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations">Rate box for the time derivative of the parameters, stored apart from LocalValues.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-sourcesummary"><code>SourceSummary</code></a><span>read-only property</span></div>
-<p data-prose-context="limitations">Public inspection of immutable object metadata.</p>
+<p data-prose-context="limitations">Text that records how the object was created.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-cells"><code>cells</code></a><span>method</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Coefficient-backed</span> storage traversal, including explicit rate rows.</p>
+<p data-prose-context="limitations">Lists the physical cells of the grid in traversal order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-lbls"><code>lbls</code></a><span>method</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Coefficient-backed</span> storage traversal, including explicit rate rows.</p>
+<p data-prose-context="limitations">Lists the local Bernstein labels in coefficient order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-coeffs"><code>coeffs</code></a><span>method</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Coefficient-backed</span> storage traversal, including explicit rate rows.</p>
+<p data-prose-context="limitations">Returns the coefficient leaf of one physical cell.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-evaluate"><code>evaluate</code></a><span>method</span></div>
-<p data-prose-context="limitations">Exact Bernstein evaluation, lossless degree elevation, and <span class="reference-index__compound">cell-wise</span> differentiation with affine rate enumeration. Continuity propagates by contributing partial direction and rate row, omitting zero contributions. Risky derivative intermediates use joint coefficient/rate/width scaling. <span class="reference-index__compound">High-degree</span> ratio plans fall back to <span class="reference-index__compound">log-binomial</span> differences. <span class="reference-index__compound">Floating-point</span> range and conditioning still apply.</p>
+<p data-prose-context="limitations">Evaluates the stored polynomial at one point of the parameter box.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-elevate"><code>elevate</code></a><span>method</span></div>
-<p data-prose-context="limitations">Exact Bernstein evaluation, lossless degree elevation, and <span class="reference-index__compound">cell-wise</span> differentiation with affine rate enumeration. Continuity propagates by contributing partial direction and rate row, omitting zero contributions. Risky derivative intermediates use joint coefficient/rate/width scaling. <span class="reference-index__compound">High-degree</span> ratio plans fall back to <span class="reference-index__compound">log-binomial</span> differences. <span class="reference-index__compound">Floating-point</span> range and conditioning still apply.</p>
+<p data-prose-context="limitations"><span class="reference-index__compound">Re-expresses</span> every coefficient in a <span class="reference-index__compound">higher-degree</span> Bernstein basis and keeps the represented function.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-rhodiff"><code>rhodiff</code></a><span>method</span></div>
-<p data-prose-context="limitations">Exact Bernstein evaluation, lossless degree elevation, and <span class="reference-index__compound">cell-wise</span> differentiation with affine rate enumeration. Continuity propagates by contributing partial direction and rate row, omitting zero contributions. Risky derivative intermediates use joint coefficient/rate/width scaling. <span class="reference-index__compound">High-degree</span> ratio plans fall back to <span class="reference-index__compound">log-binomial</span> differences. <span class="reference-index__compound">Floating-point</span> range and conditioning still apply.</p>
+<p data-prose-context="limitations">Differentiates the stored coefficients cell by cell and returns one <span class="reference-index__compound">rate-weighted</span> coefficient row for each vertex of the rate box.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-ncell"><code>ncell</code></a><span>method</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Counts the physical cells of the grid.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-ncoeff"><code>ncoeff</code></a><span>method</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Counts the local Bernstein coefficients stored in every cell.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-npar"><code>npar</code></a><span>method</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Counts the scheduling parameters.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-size"><code>size</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Reports the size of the matrix payload that every coefficient carries.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-height"><code>height</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Returns the row count of the matrix payload.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-width"><code>width</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Returns the column count of the matrix payload.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-length"><code>length</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Returns the larger payload dimension.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-ndims"><code>ndims</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Returns 2, because every payload is a matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-numel"><code>numel</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Returns the payload element count. With subscript arguments it returns 1, because the object acts as one scalar container.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-end"><code>end</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Supplies the last payload subscript for end inside a <span class="reference-index__compound">two-subscript</span> index.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-numargumentsfromsubscript"><code>numArgumentsFromSubscript</code></a><span>protocol</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Matrix-payload</span> shape, one scalar value object, and <span class="reference-index__compound">two-subscript</span> matrix indexing.</p>
+<p data-prose-context="limitations">Reports one output for every subscripted reference so dot access and indexing return one value.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-uplus"><code>uplus</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Unary plus returns an equal object.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-uminus"><code>uminus</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Unary minus negates every coefficient matrix and every stored rate row.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-transpose"><code>transpose</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Transposes every coefficient matrix and keeps grid, degree, and rate rows.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-ctranspose"><code>ctranspose</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Conjugate transpose. Coefficient payloads are real, so it equals transpose.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-vec"><code>vec</code></a><span>method</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Stacks the columns of every coefficient matrix into one column.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-reshape"><code>reshape</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Reshapes every coefficient matrix to <span class="reference-index__compound">m-by-n</span> in MATLAB column order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-squeeze"><code>squeeze</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Matrix payloads are <span class="reference-index__compound">two-dimensional</span>, so squeeze returns an equal object.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-diag"><code>diag</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Extracts a diagonal from a matrix payload or builds a diagonal payload from a vector payload.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-trace"><code>trace</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Sums the main diagonal of every square coefficient matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-tril"><code>tril</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Zeroes the entries of every coefficient matrix above diagonal k.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-triu"><code>triu</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Zeroes the entries of every coefficient matrix below diagonal k.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-sum"><code>sum</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Sums every coefficient matrix along matrix dimensions.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-mean"><code>mean</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Averages every coefficient matrix along matrix dimensions.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-cumsum"><code>cumsum</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Accumulates the entries of every coefficient matrix along one matrix dimension.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-flip"><code>flip</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Reverses the entries of every coefficient matrix along a matrix dimension. The grid stays unchanged.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-fliplr"><code>fliplr</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Reverses the column order of every coefficient matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-flipud"><code>flipud</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Reverses the row order of every coefficient matrix.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-rot90"><code>rot90</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Rotates every coefficient matrix by k counterclockwise quarter turns.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-repmat"><code>repmat</code></a><span>overload</span></div>
-<p data-prose-context="limitations">Operations applied independently to every coefficient payload while preserving label, cell, and <span class="reference-index__compound">rate-row</span> order.</p>
+<p data-prose-context="limitations">Tiles every coefficient matrix. The physical grid stays unchanged.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-cat"><code>cat</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Two-dimensional</span> matrix block assembly only.</p>
+<p data-prose-context="limitations">Joins gridded operands along matrix dimension dim through the <span class="reference-index__compound">class-owned</span> block assembly.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-horzcat"><code>horzcat</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Two-dimensional</span> matrix block assembly only.</p>
+<p data-prose-context="limitations">Joins operands left to right through the <span class="reference-index__compound">class-owned</span> block assembly.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/pdbase/#api-vertcat"><code>vertcat</code></a><span>overload</span></div>
-<p data-prose-context="limitations"><span class="reference-index__compound">Two-dimensional</span> matrix block assembly only.</p>
+<p data-prose-context="limitations">Joins operands top to bottom through the <span class="reference-index__compound">class-owned</span> block assembly.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-times"><code>times</code></a><span>overload</span></div>
+<p data-prose-context="limitations"><span class="reference-index__compound">Element-wise</span> product with a finite real numeric scalar. It equals A*s.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-rdivide"><code>rdivide</code></a><span>overload</span></div>
+<p data-prose-context="limitations">Divides by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-ldivide"><code>ldivide</code></a><span>overload</span></div>
+<p data-prose-context="limitations">Left division by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-mldivide"><code>mldivide</code></a><span>overload</span></div>
+<p data-prose-context="limitations">Left division by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-mrdivide"><code>mrdivide</code></a><span>overload</span></div>
+<p data-prose-context="limitations">Divides by a finite real nonzero numeric scalar. It equals A*(1/s).</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-gt"><code>gt</code></a><span>overload (rejected)</span></div>
+<p data-prose-context="limitations">Rejects the strict or inequality operator &gt;. Build comparisons with &lt;=, &gt;=, or ==.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-lt"><code>lt</code></a><span>overload (rejected)</span></div>
+<p data-prose-context="limitations">Rejects the strict or inequality operator &lt;. Build comparisons with &lt;=, &gt;=, or ==.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-ne"><code>ne</code></a><span>overload (rejected)</span></div>
+<p data-prose-context="limitations">Rejects the strict or inequality operator ~=. Build comparisons with &lt;=, &gt;=, or ==.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-power"><code>power</code></a><span>overload (rejected)</span></div>
+<p data-prose-context="limitations">Rejects <span class="reference-index__compound">element-wise</span> powers because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-mpower"><code>mpower</code></a><span>overload (rejected)</span></div>
+<p data-prose-context="limitations">Rejects matrix powers because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-kron"><code>kron</code></a><span>overload (rejected)</span></div>
+<p data-prose-context="limitations">Rejects Kronecker products because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-circshift"><code>circshift</code></a><span>overload (rejected)</span></div>
+<p data-prose-context="limitations">Rejects circular shifts because they have no <span class="reference-index__compound">cell-wise</span> Bernstein meaning.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-permute"><code>permute</code></a><span>overload (rejected)</span></div>
+<p data-prose-context="limitations">Rejects dimension permutation because matrix payloads are <span class="reference-index__compound">two-dimensional</span>. Use transpose.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/pdbase/#api-ipermute"><code>ipermute</code></a><span>overload (rejected)</span></div>
+<p data-prose-context="limitations">Rejects inverse dimension permutation because matrix payloads are <span class="reference-index__compound">two-dimensional</span>. Use transpose.</p>
 </li>
 </ul>
 </details>
@@ -816,14 +994,14 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 </details>
 <details class="reference-index__group" id="shared-helpers">
 <summary class="reference-index__group-summary">
-<span class="reference-index__group-copy"><strong>Shared helpers</strong><span>Public validation, grid, degree, <span class="reference-index__compound">rate-row</span>, and <span class="reference-index__compound">Bernstein-convolution</span> functions.</span></span>
-<span>15 indexed entries</span>
+<span class="reference-index__group-copy"><strong>Shared Helpers</strong><span>Public validation, grid, degree, continuity, <span class="reference-index__compound">rate-row</span>, and <span class="reference-index__compound">Bernstein-convolution</span> functions.</span></span>
+<span>16 indexed entries</span>
 </summary>
 <div class="reference-index__families">
 <div class="reference-index__family-row">
 <div class="reference-index__family-heading">
-<a class="reference-index__page" href="/GriD-LMIA/documents/reference/helpers/">Helpers</a>
-<span>15 symbols</span>
+<a class="reference-index__page" href="/GriD-LMIA/documents/reference/helpers/">helper.* API inventory</a>
+<span>16 symbols</span>
 </div>
 <div class="reference-index__family-content">
 <details class="reference-index__symbols">
@@ -831,63 +1009,67 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 <ul>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-bernconvratios"><code>helper.bernConvRatios</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Returns the <span class="reference-index__compound">row-aligned</span> ratios used by Bernstein products, elevation, and Gram maps, with a <span class="reference-index__compound">log-binomial</span> fallback when normalized masses underflow.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-bernconvweights"><code>helper.bernConvWeights</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Returns the weights of the Bernstein convolution for a label set and degree.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-cellget"><code>helper.cellGet</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Follows one subscript path through a nested cell and returns the leaf.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-chk"><code>helper.chk</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Validates a value against named predicate tags and returns it unchanged.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-chkcont"><code>helper.chkCont</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Proves the <span class="reference-index__compound">direction-wise</span> continuity of a coefficient tree at shared faces.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-combrows"><code>helper.combRows</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
-</li>
-<li>
-<div><a href="/GriD-LMIA/documents/reference/helpers/#api-fitvals"><code>helper.fitVals</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Builds the <span class="reference-index__compound">tensor-product</span> combinations of a cell array of vectors in combination order.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-iszero"><code>helper.isZero</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Tests whether a numeric, symbolic, or <span class="reference-index__compound">sum-structured</span> value is an exact zero in a named mode.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-mkgrid"><code>helper.mkGrid</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Normalizes grid vectors and builds the GridInfo structure.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-mknest"><code>helper.mkNest</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Builds the nested cell that stores one leaf per physical cell.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-normdeg"><code>helper.normDeg</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Normalizes a scalar or vector degree to a <span class="reference-index__compound">1-by-npar</span> row.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-normmode"><code>helper.normMode</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Normalizes a validation mode to "fast" or "strict".</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-rateverts"><code>helper.rateVerts</code></a><span>package function</span></div>
-<p data-prose-context="limitations">Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite <span class="reference-index__compound">scaled-face</span> proof. bernConvRatios uses <span class="reference-index__compound">log-binomial</span> fallback for underflowed normalized masses. isZero num mode accepts <span class="reference-index__compound">integer-class</span> numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.</p>
+<p data-prose-context="limitations">Enumerates the distinct vertices of a rate box in a deterministic order.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/helpers/#api-normcont"><code>helper.normCont</code></a><span>package function</span></div>
+<p data-prose-context="limitations">Normalizes a continuity request to a <span class="reference-index__compound">1-by-npar</span> row.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/reference/helpers/#api-resolvecont"><code>helper.resolveCont</code></a><span>package function</span></div>
+<p data-prose-context="limitations">Infers the proven continuity lower bound of rebuilt coefficient data.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-bernrestrict"><code>helper.bernRestrict</code></a><span>function</span></div>
-<p data-prose-context="limitations">Exact de Casteljau restriction and tensor <span class="reference-index__compound">common-grid</span> refinement, including preservation of distinct <span class="reference-index__compound">one-sided</span> seam coefficients. Rate rows and adaptive grid selection are outside these helper contracts.</p>
+<p data-prose-context="limitations">Builds the exact Bernstein restriction matrix for a subinterval.</p>
 </li>
 <li>
 <div><a href="/GriD-LMIA/documents/reference/helpers/#api-refinevals"><code>helper.refineVals</code></a><span>function</span></div>
-<p data-prose-context="limitations">Exact de Casteljau restriction and tensor <span class="reference-index__compound">common-grid</span> refinement, including preservation of distinct <span class="reference-index__compound">one-sided</span> seam coefficients. Rate rows and adaptive grid selection are outside these helper contracts.</p>
+<p data-prose-context="limitations">Refines a coefficient tree onto a common target grid.</p>
 </li>
 </ul>
 </details>
@@ -898,19 +1080,32 @@ description: Generated lookup for implemented GriD-LMIA reference pages and symb
 <details class="reference-index__group" id="setup">
 <summary class="reference-index__group-summary">
 <span class="reference-index__group-copy"><strong>Setup</strong><span>Repository installation and verification entry point.</span></span>
-<span>1 indexed entries</span>
+<span>3 indexed entries</span>
 </summary>
 <div class="reference-index__families">
 <div class="reference-index__family-row">
 <div class="reference-index__family-heading">
-<a class="reference-index__direct-symbol" href="/GriD-LMIA/documents/getting-started/installation/#api-install_pd_lmi"><code>install_pd_lmi</code></a>
-<span>1 symbol</span>
+<a class="reference-index__page" href="/GriD-LMIA/documents/getting-started/installation/">install_pd_lmi reference</a>
+<span>3 symbols</span>
 </div>
 <div class="reference-index__family-content">
-<div class="reference-index__direct-meta">
-<span>function</span>
-<p data-prose-context="limitations">Adds the repository root, validates package class resolution, probes supported solvers, and persists the path. A documented <span class="reference-index__compound">user-side</span> fallback catches only install_pd_lmi:PathSaveFailed after rollback and <span class="reference-index__compound">re-adds</span> the repository root for the current session. It does not provide a successful installer report or persistent setup.</p>
-</div>
+<details class="reference-index__symbols">
+<summary>Show direct symbol links</summary>
+<ul>
+<li>
+<div><a href="/GriD-LMIA/documents/getting-started/installation/#api-install_pd_lmi"><code>install_pd_lmi</code></a><span>function</span></div>
+<p data-prose-context="limitations">Adds the repository root to the end of the MATLAB path, validates YALMIP and a working SDP solver, checks class resolution, and persists the path.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/getting-started/installation/#api-tests-run_all"><code>tests.run_all</code></a><span>function</span></div>
+<p data-prose-context="limitations">Runs the seven <span class="reference-index__compound">unit-test</span> suites and the API traceability gate.</p>
+</li>
+<li>
+<div><a href="/GriD-LMIA/documents/getting-started/installation/#api-tests-run_coverage"><code>tests.run_coverage</code></a><span>function</span></div>
+<p data-prose-context="limitations">Runs the same tests under statement and decision coverage and fails when either percentage drops below its fixed baseline.</p>
+</li>
+</ul>
+</details>
 </div>
 </div>
 </div>

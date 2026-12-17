@@ -4,6 +4,7 @@ description: Learn and Reference entry point for GriD-LMIA mathematics, workflow
 ---
 
 import ReferenceCategoryHub from "../../../components/ReferenceCategoryHub.astro";
+import { referenceEntries } from "../../../data/reference-index.js";
 
 Choose a reading path that matches the current task. **Reference** provides
 direct API, option, example, and diagnostic lookup for implemented behavior.
@@ -32,42 +33,25 @@ shares complete face values between adjacent cells. Differentiation remains
 cell-wise, which gives a continuous piecewise-polynomial representation with
 cell-wise derivatives. A DPD-LMI contains explicit derivative and rate terms.
 
-## Documentation v1.5.2 Supported Scope
+## Documentation v1.6.0 Supported Scope
 
-Version 1.5.2 documents the complete implemented package workflow, including
-dimension-compatible products between a real affine two-dimensional `sdpvar`
-and coefficient-backed `pdmat` in either order. These mixed products return
-`pdvar` while reusing only the existing decisions, while metadata-only `RateBounds` remains
-distinct from active rate rows. Shared matrix protocols, unary
-transformations, and reductions remain centralized in `pdbase`, and the
-inherited operations remain complete public `pdmat` and `pdvar` interfaces
-with class-specific examples and validation. The supported surface also
-includes function-backed and coefficient-backed `pdmat` known data,
-degree-zero or continuous arbitrary-degree `pdvar` decisions,
-rate-vertex data with propagated continuity produced by `rhodiff`, Direct `pdlmi`
-constraints, opt-in Pólya degree increments, and fixed-order Putinar,
-SparsePutinar, SparseFullBox, and FullBox Bernstein–Gram certificates. The
-public surface also includes fifteen shared `+helper` functions.
+Version 1.6.0 documents the complete implemented package workflow. Each row names an area and the page that holds its contract.
 
-The supported surface also includes the terminal
-[`pdlmi.horzcat`](/GriD-LMIA/documents/reference/pdlmi/#api-horzcat) and
-[`pdlmi.vertcat`](/GriD-LMIA/documents/reference/pdlmi/#api-vertcat) overloads.
-They export each scalar `pdlmi` operand, preserve list order, and combine it
-with YALMIP `constraint` or `lmi` lists. Certificate selection occurs before
-the bracket expression because the result is terminal YALMIP solver input.
+| Area | Supported behavior | Reference |
+| :--- | :--- | :--- |
+| Known data | Function-backed and coefficient-backed `pdmat` data with optional rate metadata. | [`pdmat`](/GriD-LMIA/documents/reference/pdmat/) |
+| Decisions | Degree-zero or continuous arbitrary-degree `pdvar` decisions and affine expressions on tensor-product box grids. | [`pdvar`](/GriD-LMIA/documents/reference/pdvar/) |
+| Rate terms | Rate-vertex data with propagated continuity produced by `rhodiff`. Metadata-only `RateBounds` stays distinct from active rate rows. | [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) |
+| Products | Dimension-compatible products between a real affine two-dimensional `sdpvar` and coefficient-backed `pdmat` in either order. They return `pdvar` and reuse only the existing decisions. Decision dependence may sit on one side and active rate-row dependence on at most one side. | [`pdvar` algebra](/GriD-LMIA/documents/reference/pdvar/algebra/#pdvar-mtimes) |
+| Shared protocols | Matrix protocols, unary transformations, scalar scaling and division, and reductions live in `pdbase`. The inherited operations remain complete public `pdmat` and `pdvar` interfaces with class-specific examples and validation. Operators and matrix operations that lack a cell-wise meaning raise `UnsupportedOperator` or `UnsupportedOperation`. | [`pdbase`](/GriD-LMIA/documents/reference/pdbase/) |
+| Certificates | Direct `pdlmi` constraints with a `useDirect` reset, opt-in Pólya degree increments, and fixed-order Putinar, SparsePutinar, SparseFullBox, and FullBox Bernstein–Gram certificates. Equality assembly uses direct coefficient identities. | [`pdlmi`](/GriD-LMIA/documents/reference/pdlmi/) |
+| Terminal export | The `pdlmi.horzcat` and `pdlmi.vertcat` overloads export each scalar operand, preserve list order, and combine it with YALMIP `constraint` or `lmi` lists. Certificate selection precedes the bracket expression because the result is terminal solver input. | [`horzcat`](/GriD-LMIA/documents/reference/pdlmi/#api-horzcat), [`vertcat`](/GriD-LMIA/documents/reference/pdlmi/#api-vertcat) |
+| Shared helpers | Sixteen public `+helper` functions. | [Helper guide](/GriD-LMIA/documents/reference/shared-helpers/) |
 
-The supported domain uses tensor-product box grids and affine decision
-expressions. Products accept decision dependence on one side and active
-rate-row dependence on at most one side. Equality assembly
-uses direct coefficient identities. A failed finite certificate remains
-inconclusive for the original continuum inequality. Every requested positivity
-margin appears explicitly in the model. YALMIP owns objectives, solver choice,
-optimization, and diagnostics. General-domain and general-generator SOS
-hierarchies provide mathematical context beyond the implemented API.
-
+A failed finite certificate remains inconclusive for the original continuum inequality. Every requested positivity margin appears explicitly in the model. YALMIP owns objectives, solver choice, optimization, and diagnostics. General-domain and general-generator SOS hierarchies provide mathematical context beyond the implemented API.
 Start with [Install And Download](/GriD-LMIA/install/), verify the checkout with
 `tests.run_all()`, and use the generated lookup for accepted forms, returned
-shapes, validation rules, and supported scope across all 197 indexed records.
+shapes, validation rules, and supported scope across all {referenceEntries.length} indexed records.
 
 ## Mathematical Guide
 

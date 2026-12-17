@@ -4,10 +4,21 @@ description: Complete known-data indexing, assignment, shape, equality, display,
 ---
 
 import MatrixGlyphDiagram from "../../../../../components/MatrixGlyphDiagram.astro";
+import PayloadIndexingFigure from "../../../../../components/PayloadIndexingFigure.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdmat/matrix-operations/">matrix operations</a><span>/</span><span>indexing and inspection</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdmat/matrix-operations/">Matrix Operations</a>
+  <span>/</span>
+  <span>Indexing And Inspection</span>
+</nav>
 
-## <span id="pdmat-subsref"></span>`subsref` and <span id="pdmat-end"></span>`end`
+## <span id="pdmat-subsref"></span>`subsref` And <span id="pdmat-end"></span>`end`
 
 ```matlab
 block = A(rows,columns)
@@ -17,8 +28,8 @@ property = A.Degree
 
 Two-dimensional parentheses indexing selects the same matrix block from every
 known coefficient. `rows` and `columns` may be `:`, matching logical vectors,
-or finite in-range positive integers. `end` resolves against matrix-payload
-dimensions and preserve the cells. A function-only source lacks coefficient blocks and
+or finite in-range positive integers. `end` resolves against the matrix-payload
+dimensions, and indexing preserves the cells. A function-only source lacks coefficient blocks and
 raises `pdmat:FunctionOnlyAlgebra`.
 
 ## <span id="pdmat-subsasgn"></span>`subsasgn`
@@ -31,7 +42,54 @@ A(rows,columns) = compatiblePdmat
 Assignment replaces the same block coefficient-wise. Numeric values must fit
 the indexed shape. A `pdmat` value must have compatible physical bounds and
 coefficient evidence. Alignment preserves the destination grid contract.
-Unsupported dot/brace assignment uses `pdmat:UnsupportedAssignment`.
+A `pdmat` holds known data only, so assign into a `pdvar` instead of assigning a `pdvar` or `sdpvar` into a `pdmat`.
+
+Unsupported forms raise identifiers that name the failed step.
+
+| Form | Identifier |
+| :--- | :--- |
+| `A(3)` read, a selector outside `:`, in-range integers, or a logical vector of the indexed length | `pdmat:InvalidSubscript` |
+| `A(3) = 1`, a subscript count other than two, or an incompatible right-hand side | `pdmat:InvalidAssignment` |
+| `A(1,:) = []` deletion, `A(1,1).Degree = 2` chained assignment, or a `pdvar` or `sdpvar` right-hand side | `pdmat:UnsupportedAssignment` |
+| `A.Degree = 2` property assignment, which bypasses `subsasgn` | `MATLAB:class:SetProhibited` |
+| A function-only object | `pdmat:FunctionOnlyAlgebra` |
+
+```matlab
+A = pdmat({[0 1]}, {[1 2 3; 4 5 6], [10 20 30; 40 50 60]}, Degree=1);
+try
+    A(3);
+catch err
+    linearReadId = err.identifier
+end
+try
+    A(3) = 1;
+catch err
+    linearWriteId = err.identifier
+end
+try
+    A(1, :) = [];
+catch err
+    deleteId = err.identifier
+end
+try
+    A(1, 1).Degree = 2;
+catch err
+    chainedId = err.identifier
+end
+try
+    A.Degree = 2;
+catch err
+    propertyId = err.identifier
+end
+```
+
+```text
+linearReadId = 'pdmat:InvalidSubscript'
+linearWriteId = 'pdmat:InvalidAssignment'
+deleteId = 'pdmat:UnsupportedAssignment'
+chainedId = 'pdmat:UnsupportedAssignment'
+propertyId = 'MATLAB:class:SetProhibited'
+```
 
 ```matlab
 A = pdmat({[0 1]}, {[1 2; 3 4], [5 6; 7 8]}, Degree=1);
@@ -52,10 +110,14 @@ assignedAtOne =
 
 <MatrixGlyphDiagram before={[["a₁₁", "a₁₂"], ["a₂₁", "a₂₂"]]} after={[["a₁₂"]]} beforeLabel="each known matrix" afterLabel="A(1,2)" caption="Indexing and assignment visit the same payload block in every cell-wise coefficient." />
 
+A pdmat with one physical cell and degree one holds two local labels, and each label stores a $2\times3$ coefficient matrix. Block indexing and assignment act on every label.
+
+<PayloadIndexingFigure />
+
 Numeric assignment values must use finite real `double` or `single` data.
 Convert integer values explicitly before assigning them.
 
-## Payload shape
+## Payload Shape
 
 ### <span id="pdmat-size"></span>`size`
 
@@ -65,7 +127,7 @@ shape = size(A)
 extent = size(A,dim)
 ```
 
-### <span id="pdmat-numel"></span>`numel`, <span id="pdmat-ndims"></span>`ndims`, <span id="pdmat-length"></span>`length`, <span id="pdmat-height"></span>`height`, and <span id="pdmat-width"></span>`width`
+### <span id="pdmat-numel"></span>`numel`, <span id="pdmat-ndims"></span>`ndims`, <span id="pdmat-length"></span>`length`, <span id="pdmat-height"></span>`height`, And <span id="pdmat-width"></span>`width`
 
 ```matlab
 entryCount = numel(A)
@@ -87,7 +149,8 @@ tf = isequal(A,B)
 Returns a MATLAB logical. Matrix size, decision presence, explicit rate-row
 count, and rate bounds must match. Coefficient-backed operands are aligned on
 compatible grids and degrees, then compared with entrywise tolerance
-`1e-9*max([1; abs(A(:)); abs(B(:))])` for each coefficient matrix.
+`1e-9*max([abs(A(:)); abs(B(:))])` for each coefficient matrix. The tolerance is
+purely relative, so tiny-scale coefficient data compare by relative difference.
 Incompatible grids, rate bounds, or operand normalization return `false`.
 If either operand is function-only, degree, grid vectors, source summary, and
 function handle must also match. Both paths ignore `Continuity` lower bounds.
@@ -111,7 +174,7 @@ The numerical tolerance of `isequal` is for inspection. Arithmetic forms
 the coefficient difference, so near-equal known coefficients can have a
 nonzero subtraction residual.
 
-## <span id="pdmat-disp"></span>`disp` and <span id="pdmat-display"></span>`display`
+## <span id="pdmat-disp"></span>`disp` And <span id="pdmat-display"></span>`display`
 
 ```matlab
 disp(A)
@@ -128,7 +191,7 @@ MATLAB calls this inherited protocol internally. It returns one so indexed
 `pdmat` values remain scalar objects for chained dot access. The method has an internal indexing role and zero modeling
 options or separate output workflow.
 
-## Validation, limitations, and See Also
+## Validation, Limitations, And See Also
 
 Malformed matrix subscripts and incompatible assignments use `pdmat`-owned
 errors. Indexing addresses matrix payload entries and preserves physical cells,
@@ -136,4 +199,4 @@ coefficient labels, and the function state for later evaluation.
 
 [`storage`](/GriD-LMIA/documents/reference/pdmat/storage-and-elevation/) ·
 [`structural operations`](/GriD-LMIA/documents/reference/pdmat/structural-operations/) ·
-[`pdbase indexing protocol`](/GriD-LMIA/documents/reference/pdbase/indexing-protocol/)
+[`pdbase indexing protocol`](/GriD-LMIA/documents/reference/pdbase/indexing-protocol/) · [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/)

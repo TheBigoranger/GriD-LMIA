@@ -13,6 +13,8 @@ This workflow selects each implemented certificate family before any
 optimization solve. The states and counts follow the public assembly contract
 and remain independent of session-local YALMIP variable identifiers.
 
+<span id="anisotropic-polya-elevation"></span>
+
 ## Anisotropic Pólya Elevation
 
 ```matlab
@@ -137,6 +139,130 @@ Width three spans the order-two basis and rebuilds FullBox state with two dense
 PSD blocks followed by the same five identities. Every selector is
 value-semantic and rebuilds from the stored original residual.
 
+## Return To Direct
+
+```matlab
+yalmip('clear')
+P = pdvar(1, {[0 1]}, Degree=2);
+direct = P >= 0;
+relaxed = direct.useFullBox();
+restored = relaxed.useDirect();
+relaxedState = [relaxed.UseFullBoxPreorder, relaxed.FullBoxOrder, ...
+    numel(relaxed.Constraints)]
+restoredState = [restored.UseFullBoxPreorder, restored.FullBoxOrder, ...
+    numel(restored.Constraints)]
+```
+
+```text
+relaxedState = 1×3 double
+     1     1     5
+
+restoredState = 1×3 double
+     0     0     3
+```
+
+`useDirect` rebuilds from the stored residual, so the restored wrapper stores the
+same three coefficient conditions as `direct`. The relaxed wrapper keeps its own
+five entries.
+
+## Six Selectors On One Residual
+
+This example builds one known function with the [`pdmat` constructor](/GriD-LMIA/documents/reference/pdmat/constructor/) and one decision function with the [`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/) on a single
+cell, compares them with [`pdvar` comparisons](/GriD-LMIA/documents/reference/pdvar/comparisons/), applies each of the six certificate selectors, solves every
+model, and recovers the solved decision with [`value`](/GriD-LMIA/documents/reference/pdvar/value/). The listing reads the solver tag that
+[`install_pd_lmi`](/GriD-LMIA/documents/getting-started/installation/) records. In our session the installer selected MOSEK, and the
+listing used `report.Solver = 'mosek'` in place of the installer call.
+
+```matlab
+yalmip('clear')
+grid = {[0 1]};
+a = pdmat(grid, @(rho) 1 + rho, Degree=1);
+P = pdvar(1, grid, Degree=2);
+C = P - a >= 0.1;
+C1 = C.useDirect();
+C2 = C.usePolya();
+C3 = C.usePutinar();
+C4 = C.useSpPut();
+C5 = C.useSpBox();
+C6 = C.useFullBox();
+certificates = {C1, C2, C3, C4, C5, C6};
+constraintCounts = cellfun(@(c) numel(c.Constraints), certificates)
+
+opts = sdpsettings('solver', report.Solver, 'verbose', 0);
+problemCodes = zeros(1, numel(certificates));
+for k = 1:numel(certificates)
+    sol = optimize(toYalmip(certificates{k}), [], opts);
+    problemCodes(k) = sol.problem;
+end
+problemCodes
+solvedP = value(P);
+solvedClass = class(solvedP)
+```
+
+```text
+constraintCounts = 1×6 double
+     3     4     5     5     5     5
+
+problemCodes = 1×6 double
+     0     0     0     0     0     0
+
+solvedClass = 'pdmat'
+```
+
+Choosing $P=a+0.2$ gives the constant residual $0.1$, which every selector
+certifies, so each solve returns problem code `0`. A nonzero code needs
+`yalmiperror`, which separates infeasibility from numerical failure. Each selector
+rebuilds its constraints from the original residual, so the six objects are
+independent. The Direct certificate stores 3 entries, one for each of the three
+degree-two labels. Pólya adds one degree and stores 4. Each Gram family stores two
+PSD blocks and three identities.
+
+A rate-dependent scalar residual on two cells, with the rate term from [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/), shows the same counts with rate rows.
+The comparison creates a Direct wrapper with 12 entries, which are 2 cells times 2
+rate rows times 3 local labels.
+
+```matlab
+yalmip('clear')
+grid = {[0 0.5 1]};
+rateBounds = [-0.2 0.2];
+
+a = pdmat(grid, @(rho) 1 + rho + rho.^2, ...
+    Degree=2, RateBounds=rateBounds);
+P = pdvar(1, grid, Degree=2, RateBounds=rateBounds);
+dP = rhodiff(P);
+
+residual = P - 0.1 * dP - a;
+certificate = residual >= 1e-6;
+constraintCount = numel(certificate.Constraints)
+F = certificate.toYalmip();
+opts = sdpsettings('solver', 'mosek', 'verbose', 0);
+sol = optimize(F, [], opts);
+status = sol.problem
+assert(status == 0, sol.info)
+solvedP = value(P);
+
+cDirect = certificate.useDirect();
+cPolya = certificate.usePolya();
+cPutinar = certificate.usePutinar();
+cSpPut = certificate.useSpPut();
+cSpBox = certificate.useSpBox();
+cFullBox = certificate.useFullBox();
+selectorCounts = [numel(cDirect.Constraints), numel(cPolya.Constraints), ...
+    numel(cPutinar.Constraints), numel(cSpPut.Constraints), ...
+    numel(cSpBox.Constraints), numel(cFullBox.Constraints)]
+```
+
+```text
+constraintCount = 12
+status = 0
+selectorCounts = 1×6 double
+    12    16    20    20    20    20
+```
+
+The Pólya selector stores $2\cdot2\cdot4=16$ entries. The four Gram families store
+two PSD blocks and three identities in each of the four cell and rate-row pairs,
+hence 20 entries each. Recovery of `solvedP` requires `sol.problem == 0`.
+
 ## Solver And Equality Boundaries
 
 `toYalmip` completes GriD-LMIA assembly, while YALMIP owns solver execution.
@@ -147,10 +273,11 @@ margin must appear explicitly in the residual.
 
 ## See Also
 
+[`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) ·
 [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) ·
 [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) ·
 [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) ·
 [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) ·
 [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) ·
 [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) ·
-[Solver Smoke Cases](/GriD-LMIA/examples/solver-smoke/)
+[Solver Smoke Cases](/GriD-LMIA/examples/solver-smoke/) · [`pdvar` comparisons](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`value`](/GriD-LMIA/documents/reference/pdvar/value/) · [`install_pd_lmi`](/GriD-LMIA/documents/getting-started/installation/) · [Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) · [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/)

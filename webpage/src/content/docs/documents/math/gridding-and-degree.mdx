@@ -10,7 +10,7 @@ import TensorTraversalExplorer from "../../../../components/TensorTraversalExplo
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <span>Coordinates And Bernstein</span>
+  <a href="/GriD-LMIA/documents/#coordinates-and-bernstein">Coordinates And Bernstein</a>
   <span>/</span>
   <span>Gridding And Local Coordinates</span>
 </nav>
@@ -38,14 +38,18 @@ $$
 \end{aligned}
 $$
 
-The one-based symbol $\rho_s^{(j)}$ denotes physical node $j$ on axis
-$s$, while $k_s$ is that axis's node count. The tensor grid exactly
+The symbol $\rho_s^{(j)}$, with $j\in\{1,\ldots,k_s\}$, denotes physical node $j$
+on axis $s$, while $k_s$ is that axis's node count. The tensor grid exactly
 partitions the parameter box
 $\mathcal P=\prod_{s=1}^{\ell}[\underline\rho_s,\overline\rho_s]$ into
-$\prod_{s=1}^{\ell}(k_s-1)$ physical cells.
+$\prod_{s=1}^{\ell}(k_s-1)$ physical cells. The cells cover $\mathcal P$
+exactly, so the grid itself keeps the whole domain. Gridding is a modeling
+approximation because it restricts the decision function $\vect y$ to continuous
+cell-wise polynomials of the chosen degree, a finite-dimensional subset of all
+continuous functions on $\mathcal P$.
 
-The one-based physical cell index
-$\vect c=(c_1,\ldots,c_\ell)$ selects
+The physical-cell index
+$\vect c=(c_1,\ldots,c_\ell)$, with $c_s\in\{1,\ldots,k_s-1\}$, selects
 
 $$
 \begin{aligned}
@@ -126,7 +130,7 @@ row vector. The two products measure different things:
 physical partition size and local polynomial representation size.
 
 `pdbase.cells()` traverses physical cells, while `pdbase.lbls()` traverses
-zero-based Bernstein labels. `LocalValues` stores the corresponding nested
+the local labels $i_s\in\{0,\ldots,m_s\}$. `LocalValues` stores the corresponding nested
 cell structure. See [pdbase storage and inspection](/GriD-LMIA/documents/reference/pdbase/storage-inspection/)
 for the exact traversal contract.
 
@@ -165,4 +169,4 @@ decisions.
 [Next: Bernstein Basis, Continuity, And Storage](/GriD-LMIA/documents/math/bernstein-polynomial/) ·
 [Notation](/GriD-LMIA/documents/math/notation/#grid) ·
 [`pdmat` constructor](/GriD-LMIA/documents/reference/pdmat/constructor/) ·
-[`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/)
+[`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/) · [`helper.mkGrid`](/GriD-LMIA/documents/reference/shared-helpers/#helpermkgrid) · [`helper.refineVals`](/GriD-LMIA/documents/reference/shared-helpers/#helperbernrestrict-and-helperrefinevals) · [`pdmat` plot](/GriD-LMIA/documents/reference/pdmat/plot/)

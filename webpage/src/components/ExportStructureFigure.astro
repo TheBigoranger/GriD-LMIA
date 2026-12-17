@@ -1,0 +1,86 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+import Term from "./Term.astro";
+import { renderMath } from "../lib/katex-renderer.js";
+
+// Degree-two scalar residual, one physical cell, Putinar order one: two PSD blocks, then three identities.
+const psd = [
+  { math: renderMath("Q_0\\succeq0"), size: "2 by 2" },
+  { math: renderMath("Q_1\\succeq0"), size: "1 by 1" },
+];
+const identities = ["0", "1", "2"];
+---
+
+<DiagramFrame
+  caption="Stored entries and exported result. The upper lane shows a degree-two scalar residual with one cell under Putinar order one. Within one cell, all positive semidefinite blocks precede the exact coefficient identities. The lower lane shows a known-data Direct or Pólya wrapper, which stores one logical verdict and exports it instead of a YALMIP constraint list."
+  label="Stored pdlmi entries in export order for a Gram certificate and for a known-data logical certificate"
+  class="not-content export-structure-figure"
+>
+  <div class="es">
+    <section class="es-lane" aria-labelledby="es-gram-title">
+      <p class="es-title" id="es-gram-title">Gram family, entries in export order</p>
+      <div class="es-body">
+        <div class="es-groups">
+          <div class="es-group">
+            <ul class="es-entries" aria-label="Positive semidefinite blocks">
+              {psd.map((block) => (
+                <li class="es-entry es-entry--psd"><span set:html={block.math} /><small>{block.size}</small></li>
+              ))}
+            </ul>
+            <p class="es-brace"><Term id="psd" /> blocks first</p>
+          </div>
+          <div class="es-group">
+            <ul class="es-entries" aria-label="Exact coefficient identities">
+              {identities.map((label) => (
+                <li class="es-entry"><span>identity</span><small>label {label}</small></li>
+              ))}
+            </ul>
+            <p class="es-brace">Exact coefficient identities</p>
+          </div>
+        </div>
+        <span class="es-arrow" aria-hidden="true">&rarr;</span>
+        <div class="es-result"><code>F = toYalmip(C)</code><small>list of length 5</small></div>
+      </div>
+    </section>
+
+    <section class="es-lane" aria-labelledby="es-known-title">
+      <p class="es-title" id="es-known-title">Known-data Direct or Pólya wrapper</p>
+      <div class="es-body">
+        <div class="es-groups">
+          <div class="es-group">
+            <ul class="es-entries" aria-label="Stored entry">
+              <li class="es-entry es-entry--known"><span>one logical entry</span></li>
+            </ul>
+          </div>
+        </div>
+        <span class="es-arrow" aria-hidden="true">&rarr;</span>
+        <div class="es-result"><code>true</code><small>or <code>false</code> with warning <code>pdlmi:InconclusiveCertificate</code></small></div>
+      </div>
+    </section>
+  </div>
+</DiagramFrame>
+
+<style>
+  .es { display: grid; gap: 1.2rem; min-width: 0; }
+  .es-lane { display: grid; gap: 0.55rem; min-width: 0; margin: 0; }
+  .es-title { margin: 0; color: var(--sl-color-gray-2); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .es-body { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(9rem, 13rem); gap: 0.8rem; align-items: start; min-width: 0; margin: 0; }
+  .es-groups { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; min-width: 0; margin: 0; }
+  .es-group { display: grid; gap: 0.35rem; min-width: 0; margin: 0; }
+  .es-entries { display: flex; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+  .es-entry { display: grid; gap: 0.15rem; align-content: center; justify-items: center; min-inline-size: 4.2rem; min-block-size: 3.2rem; margin: 0; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 0.35rem 0.45rem; background: var(--sl-color-bg); color: var(--sl-color-text); font-size: 0.8rem; text-align: center; }
+  .es-entry small { color: var(--sl-color-gray-2); font-size: 0.72rem; }
+  .es-entry--psd { border: 2px dotted var(--diagram-certificate); }
+  .es-entry--known { border: 1px solid var(--diagram-input); }
+  .es-brace { margin: 0; border: 1px solid var(--diagram-border); border-block-start: 0; border-radius: 0 0 6px 6px; padding: 0.2rem 0.4rem; color: var(--sl-color-gray-2); font-size: 0.74rem; text-align: center; }
+  .es-arrow { align-self: center; color: var(--sl-color-text-accent); font-size: 1.3rem; font-weight: 800; line-height: 1; }
+  .es-result { display: grid; gap: 0.2rem; align-content: center; justify-items: center; min-block-size: 3.2rem; min-width: 0; margin: 0; border: 2px solid var(--diagram-result); border-radius: 8px; padding: 0.45rem 0.6rem; background: color-mix(in srgb, var(--diagram-result) 8%, var(--sl-color-bg)); color: var(--sl-color-text); text-align: center; }
+  .es-result code { background: transparent; padding: 0; font-size: 0.78rem; overflow-wrap: anywhere; }
+  .es-result small { color: var(--sl-color-gray-2); font-size: 0.74rem; line-height: 1.35; }
+
+  @media (max-width: 620px) {
+    .es-body { grid-template-columns: minmax(0, 1fr); }
+    .es-arrow { justify-self: center; transform: rotate(90deg); }
+    .es-entry { min-inline-size: 3.6rem; }
+  }
+</style>

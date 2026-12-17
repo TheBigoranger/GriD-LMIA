@@ -1,0 +1,79 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+import { buildGramAssembly } from "../lib/assembly-plans.ts";
+
+interface Props {
+  residualDegree?: [number, number];
+  order?: [number, number];
+  /** Scalar tensor-window side: CliqueSize b for SparsePutinar and BandWidth w for SparseFullBox. */
+  windowSize?: number;
+}
+
+const { residualDegree = [3, 3], order = [2, 2], windowSize = 2 } = Astro.props;
+const base = { residualDegree, order, windowSize, matrixSize: 1, entries: 1, cells: 1, rateRows: 1 };
+const putinar = buildGramAssembly({ family: "sparseputinar", ...base });
+const fullBox = buildGramAssembly({ family: "sparsefullbox", ...base });
+const putinarTerms = new Set(putinar.blocks.map((block) => block.generator));
+const groups = new Map<string, typeof fullBox.blocks>();
+for (const block of fullBox.blocks) groups.set(block.generator, [...(groups.get(block.generator) ?? []), block]);
+const panels = [...groups.entries()].map(([generator, blocks]) => ({
+  generator,
+  degree: [0, 1].map((axis) => Math.max(...blocks.map((block) => block.windowStart[axis] + block.windowShape[axis])) - 1),
+  blocks,
+  dimension: blocks[0].psdDimension,
+  fullBoxOnly: !putinarTerms.has(generator),
+}));
+const step = 24;
+const pad = 14;
+const reach = 9;
+const dashes = ["none", "6 3", "2 3", "8 3 2 3"];
+---
+
+<DiagramFrame
+  class="window-lattice"
+  label="Sliding tensor windows on the Bernstein label lattice for each generator term"
+  caption="Each lattice is the Gram-label set of one term, with a₁ to the right and a₂ upward. Each outlined rectangle is one independent PSD block, and overlapping windows share labels. The last panel exists only in SparseFullBox."
+>
+  <p class="totals">
+    SparsePutinar: {putinar.blocks.length} windows. SparseFullBox: {fullBox.blocks.length} windows. Both match {fullBox.targetLabels.length} coefficient identities.
+  </p>
+  <div class="panels">
+    {panels.map((panel) => {
+      const svgWidth = pad * 2 + panel.degree[0] * step;
+      const svgHeight = pad * 2 + panel.degree[1] * step;
+      return (
+        <figure class:list={{ extra: panel.fullBoxOnly }}>
+          <figcaption>
+            <strong>{panel.generator}</strong>
+            <span>Gram degree ({panel.degree.join(", ")}), {panel.blocks.length} {panel.blocks.length === 1 ? "window" : "windows"} of dimension {panel.dimension}</span>
+            {panel.fullBoxOnly ? <span class="only">Only in SparseFullBox</span> : null}
+          </figcaption>
+          <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} role="img"
+            aria-label={`${panel.generator}: window starts ${panel.blocks.map((block) => `(${block.windowStart.join(",")})`).join(", ")}, each ${panel.blocks[0].windowShape.join(" by ")}`}>
+            {panel.blocks.map((block, index) => (
+              <rect class="window" stroke-dasharray={dashes[index % dashes.length]}
+                x={pad + block.windowStart[0] * step - reach} y={pad + (panel.degree[1] - (block.windowStart[1] + block.windowShape[1] - 1)) * step - reach}
+                width={(block.windowShape[0] - 1) * step + 2 * reach} height={(block.windowShape[1] - 1) * step + 2 * reach} rx="6" />
+            ))}
+            {Array.from({ length: panel.degree[0] + 1 }, (_, a1) => Array.from({ length: panel.degree[1] + 1 }, (__, a2) => (
+              <circle class="label" cx={pad + a1 * step} cy={pad + (panel.degree[1] - a2) * step} r="3" />
+            )))}
+          </svg>
+        </figure>
+      );
+    })}
+  </div>
+</DiagramFrame>
+
+<style>
+  .totals { margin: 0 0 0.7rem; color: var(--sl-color-gray-2); font-size: 0.8rem; }
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.8rem; align-items: start; }
+  figure { margin: 0; min-width: 0; }
+  figcaption { display: grid; gap: 0.1rem; min-height: 4.4em; color: var(--sl-color-gray-2); font-size: 0.74rem; }
+  figcaption strong { color: var(--sl-color-text); }
+  .only { color: var(--sl-color-text); font-weight: 700; }
+  svg { display: block; width: 100%; max-width: 9rem; height: auto; margin-block-start: 0.25rem; }
+  .window { fill: color-mix(in srgb, var(--diagram-contribution) 8%, transparent); stroke: var(--sl-color-text); stroke-width: 1.6; }
+  .extra .window { stroke-dasharray: 2 3; stroke-width: 2.2; }
+  .label { fill: var(--sl-color-text); }
+</style>

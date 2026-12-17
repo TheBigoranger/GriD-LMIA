@@ -4,18 +4,26 @@ description: Route-native task, example, capability, certificate, and diagnostic
 ---
 
 import DiagnosticIndex from "../../../components/DiagnosticIndex.astro";
+import ModelingPathFigure from "../../../components/ModelingPathFigure.astro";
+import { referenceEntries } from "../../../data/reference-index.js";
 
 <nav class="manual-trail">
-  <a href="/GriD-LMIA/">Welcome</a>
-  <span>/</span>
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <span>Reader Aids</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <span>Task, Example, And Diagnostic Lookup</span>
 </nav>
 
 This page supports direct lookup after a reader has identified a modeling task.
 The [Learn path](/GriD-LMIA/documents/#learn) supplies prerequisites and the
 [Reference path](/GriD-LMIA/documents/#reference) supplies per-symbol contracts.
+
+## Modeling Path
+
+The upper panel turns known data and decisions into one `pdlmi`. The lower panel selects a certificate, exports it, solves, and recovers values after a zero problem code.
+
+<ModelingPathFigure />
 
 ## Task To API
 
@@ -25,11 +33,16 @@ The [Learn path](/GriD-LMIA/documents/#learn) supplies prerequisites and the
 | Create a decision function | [`pdvar`](/GriD-LMIA/documents/reference/pdvar/) | Affine YALMIP coefficient expression on a tensor grid |
 | Add scheduling-rate vertices | [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) | One derivative row for each distinct rate-box vertex |
 | Form an equality or inequality | [`pdlmi`](/GriD-LMIA/documents/reference/pdlmi/) | Stored residual with a selected finite certificate |
-| Select a finite certificate | [certificate methods](/GriD-LMIA/documents/reference/pdlmi/#api-usepolya) | Rebuilt value object with Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, or FullBox state |
+| Select a finite certificate | [certificate methods](/GriD-LMIA/documents/reference/pdlmi/#api-usepolya) | Rebuilt value object with Direct (`useDirect`), Pólya, Putinar, SparsePutinar, SparseFullBox, or FullBox state |
 | Export solver constraints | [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) | YALMIP constraint array |
 | Inspect normalized metadata | [`pdbase`](/GriD-LMIA/documents/reference/pdbase/) | Grid, degree, storage, continuity, decision, and rate metadata |
 | Validate package setup | [`install_pd_lmi`](/GriD-LMIA/documents/getting-started/installation/) | Installation report and verified MATLAB path setup |
-
+| Evaluate known data at one point | [`evaluate`](/GriD-LMIA/documents/reference/pdmat/evaluate/) | Numeric matrix at that point |
+| Raise the Bernstein degree exactly | [`elevate`](/GriD-LMIA/documents/reference/pdmat/elevate/) | Same function with longer coefficient rows |
+| Plot known data | [`plot`](/GriD-LMIA/documents/reference/pdmat/plot/) | One- or two-dimensional diagnostic plots |
+| Read or assign a matrix block | [`pdmat` indexing](/GriD-LMIA/documents/reference/pdmat/indexing-and-inspection/) and [`pdvar` indexing](/GriD-LMIA/documents/reference/pdvar/indexing-and-inspection/) | Object with the same grid and degree |
+| Inspect the storage order | [`bernTable`](/GriD-LMIA/documents/reference/pdvar/berntable/) | Labels, rate rows, and coefficient subscripts |
+| Recover solved decisions | [`value`](/GriD-LMIA/documents/reference/pdvar/value/) | Known `pdmat` data |
 ## Example Map
 
 | Example | Object | Parameter dimension | Certificate | Demonstrated result |
@@ -42,8 +55,9 @@ The [Learn path](/GriD-LMIA/documents/#learn) supplies prerequisites and the
 | [Induced gain](/GriD-LMIA/examples/solver-smoke/#induced-l2-gain-with-rate-vertex-derivatives) | `pdvar`, `pdlmi` | 1 | Direct | Rate-aware gain objective and recovered decision |
 
 The [generated reference lookup](/GriD-LMIA/documents/reference-index/) exposes
-all 197 public records. Each owner overview includes executable example evidence
-for every constructor, method, overload, operator, property, helper, and installer entry.
+all {referenceEntries.length} public records. Each owner overview lists the call forms, validation boundary,
+and source and test evidence of every constructor, method, overload, operator, property,
+helper, installer, and test entry point, and links to the detailed page of that symbol.
 
 ## Capability Matrix
 
@@ -69,6 +83,8 @@ dependence on one operand. Equality uses direct coefficient identities.
 | SparsePutinar | Window side and absolute order | Overlapping local Gram blocks | Smaller maximum Gram blocks with more blocks |
 | SparseFullBox | Window side and absolute order | Windowed square-free generator products | Local preordering blocks |
 | FullBox | Absolute Gram order | Complete square-free generator products | Canonical dense endpoint |
+
+The [Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/) runs all six on one residual.
 
 Grid refinement changes physical cells. Bernstein degree changes the local
 decision space. Degree elevation preserves the represented polynomial. A Pólya

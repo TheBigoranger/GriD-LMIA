@@ -136,7 +136,7 @@ test("authors the approved lightweight Welcome copy, target, navigation, and not
     homePortal,
     /<KaTeXMath[\s\S]*class="welcome-target__math formula-block formula-one-line"[\s\S]*tex=\{targetTex\}[\s\S]*\sdisplay\s*\/>/,
   );
-  assert.match(homePortal, /\\mathcal F\(\\vect\\rho,\\dot\{\\vect\\rho\};\\vect y\)=F_0\(\\vect\\rho\)[\s\S]*\\sum_\{k=1\}\^\{N\}F_k\(\\vect\\rho\)y_k\(\\vect\\rho\)[\s\S]*\\sum_\{k=1\}\^\{N\}\\sum_\{s=1\}\^\{\\ell\}\\dot\\rho_s F_\{k,s\}\(\\vect\\rho\)[\s\S]*\\frac\{\\partial y_k\}\{\\partial\\rho_s\}\(\\vect\\rho\)\\preceq0,\\quad\\forall\(\\vect\\rho,\\dot\{\\vect\\rho\}\)\\in\\mathcal P\\times\\mathcal R\./);
+  assert.match(homePortal, /\\mathcal F\(\\vect\\rho,\\dot\{\\vect\\rho\};\\vect y\)=F_0\(\\vect\\rho\)[\s\S]*\\sum_\{k=1\}\^\{N\}F_k\(\\vect\\rho\)y_k\(\\vect\\rho\)[\s\S]*\\sum_\{k=1\}\^\{N\}\\sum_\{s=1\}\^\{\\ell\}T_\{k,s\}\(\\vect\\rho\)\\dot\\rho_s\\frac\{\\partial y_k\}\{\\partial\\rho_s\}\(\\vect\\rho\)\\preceq0,\\quad\\forall\(\\vect\\rho,\\dot\{\\vect\\rho\}\)\\in\\mathcal P\\times\\mathcal R\./);
   assert.match(homePortal, />𝓕 ≼ 0<\/text>/u);
   assert.match(homePortal, /ρ ∈ 𝒫/);
   assert.match(homePortal, />Σ<\/text>/);
@@ -146,7 +146,7 @@ test("authors the approved lightweight Welcome copy, target, navigation, and not
   assert.match(homePortal, /--welcome-surface:\s*#fff/);
 });
 
-test("keeps Welcome author, v1.5.2 highlights, and citation source-grounded", () => {
+test("keeps Welcome author, v1.6.0 highlights, and citation source-grounded", () => {
   const homePortal = read("src/components/HomePortal.astro");
   const citation = "Yicheng Xu and Faryar Jabbari, “GriD-LMIA: A Gridding-Based Assembler for Solving Differentiable Parameter-Dependent Linear Matrix Inequalities,” arXiv:2608.03175, 2026.";
   const bibtex = `@article{xu2026gridlmia,
@@ -159,10 +159,10 @@ test("keeps Welcome author, v1.5.2 highlights, and citation source-grounded", ()
 
   for (const copy of [
     "Created and maintained by Yicheng Xu.",
-    "MIT License for original package and documentation",
-    "Copyright (c) 2026 Yicheng Xu",
-    "Unchanged MATLAB API and behavior",
-    "197 public API records",
+    "Direct reset through the pdlmi useDirect selector",
+    "Scalar division and scaling of pdmat and pdvar objects",
+    "Explicit errors for unsupported operators",
+    "244 public API records",
   ]) assert.ok(homePortal.includes(copy), `Welcome project information missing: ${copy}`);
 
   assert.ok(homePortal.includes(`const citation = ${JSON.stringify(citation)};`));
@@ -193,7 +193,7 @@ test("keeps Welcome project information in one open vertical stream", () => {
   assert.equal((infoMarkup.match(/class="welcome-info__stream"/g) ?? []).length, 1);
   assert.match(
     infoMarkup,
-    /Author and maintainer[\s\S]*<hr class="welcome-info__separator" \/>[\s\S]*Latest in v1\.5\.2[\s\S]*<hr class="welcome-info__separator" \/>[\s\S]*Cite GriD-LMIA/,
+    /Author and maintainer[\s\S]*<hr class="welcome-info__separator" \/>[\s\S]*Latest in v1\.6\.0[\s\S]*<hr class="welcome-info__separator" \/>[\s\S]*Cite GriD-LMIA/,
   );
   assert.equal((infoMarkup.match(/class="welcome-info__separator"/g) ?? []).length, 2);
   assert.doesNotMatch(infoMarkup, /welcome-info__(?:card|column|grid|tab)|role="tablist"|<details\b/i);
@@ -382,9 +382,9 @@ test("the current production build contains local formula CSS and fonts", () => 
   assert.doesNotMatch(css, /url\((?:["'])?(?:https?:)?\/\//i);
 });
 
-test("all 27 binomials use two explicit braced arguments", () => {
+test("all 62 binomials use two explicit braced arguments", () => {
   const { count, failures } = unbracedBinomials();
-  assert.equal(count, 27, `expected the audited 27 binomials, found ${count}`);
+  assert.equal(count, 62, `expected the audited 62 binomials, found ${count}`);
   assert.deepEqual(failures, []);
 });
 

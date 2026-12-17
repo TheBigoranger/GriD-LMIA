@@ -1,40 +1,133 @@
 ---
 title: pdlmi useSpBox
-description: Select the SparseFullBox sliding tensor-window certificate and its canonical endpoints.
+description: Select the SparseFullBox sliding tensor-window certificate with a window side, an absolute order, and canonical Direct and FullBox endpoints.
 ---
 
 import CertificateNavigation from "../../../../../components/CertificateNavigation.astro";
+import TensorWindowDiagram from "../../../../../components/TensorWindowDiagram.astro";
+import { Aside } from "@astrojs/starlight/components";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdlmi/">pdlmi</a><span>/</span><span>useSpBox</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdlmi/">pdlmi</a>
+  <span>/</span>
+  <span>useSpBox</span>
+</nav>
+
+Gram bases, absolute order $\vect r$, and target coefficients follow the
+[global certificate notation](/GriD-LMIA/documents/math/notation/#gram-basis-and-certificate-parameters).
 
 <CertificateNavigation selected="sparsefullbox" showSections={false} />
 
-# `useSpBox`
+## Purpose
 
-`useSpBox` rebuilds an inequality from its stored `Residual` with SparseFullBox
-sliding tensor-window Gram blocks. It is a value-semantic selector that
-preserves the source object.
+Create a new `pdlmi` that represents the stored residual with the SparseFullBox
+certificate. SparseFullBox keeps the FullBox generator-mask terms and replaces
+each dense tensor Bernstein Gram basis by overlapping sliding tensor windows of
+side length $w$. The represented residual, relation orientation, absolute order,
+and target coefficient degree stay unchanged.
 
 ## Syntax
 
 ```matlab
-selected = C.useSpBox()
-selected = C.useSpBox(windowSize)
-selected = C.useSpBox(windowSize, order)
-selected = C.useSpBox(..., ValidationMode=mode)
+Csp = C.useSpBox()
+Csp = C.useSpBox(w)
+Csp = C.useSpBox(w, r)
+Csp = useSpBox(C, w, r)
+Csp = C.useSpBox(..., ValidationMode=mode)
 ```
+
+The constructor reaches the same family:
+
+```matlab
+Csp = pdlmi(expr, relation, "UseSparseFullBoxPreorder")
+Csp = pdlmi(expr, relation, UseSparseFullBoxPreorder=true, BandWidth=w)
+Csp = pdlmi(expr, relation, BandWidth=w, SparseFullBoxOrder=r)
+```
+
+A width-only or order-only constructor call warns with
+`pdlmi:ImplicitUseSparseFullBox`. The method form passes the flags explicitly
+and runs warning-free.
+
+## Description
+
+For one active term $J\subseteq\{1,\ldots,\ell\}$, the Gram basis has degree
+$\vect d_J=\vect r-\vect\chi_J$. A term whose degree has a negative component
+is absent. With window side $w$, define the side on axis $s$ by
+
+$$
+h_s=\min(w,d_s+1).
+$$
+
+Each start tuple $\vect u$ with $0\le u_s\le d_s-h_s+1$ selects one tensor
+label window. A window receives its own positive semidefinite block of
+dimension
+
+$$
+n\prod_{s=1}^{\ell}h_s
+$$
+
+for an $n\times n$ symmetric inequality, and the term has
+
+$$
+\prod_{s=1}^{\ell}\left(d_s-h_s+2\right)
+$$
+
+windows. The target identities are exact at tensor degree $2\vect r$, one for
+each of the $\prod_{s=1}^{\ell}(2r_s+1)$ labels. Every identity adds the
+contributions of all overlapping windows and all active terms. The
+[SparseFullBox derivation](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/)
+gives the full construction.
+
+A window size of one gives the Direct state at the assembled degree, and a side that spans every active basis axis
+gives FullBox. The method rebuilds from `C.Residual` and `C.Relation`, returns a new value
+object, and leaves `C` unchanged. A new call replaces any earlier Pólya,
+Putinar, SparsePutinar, SparseFullBox, or FullBox selection. Every physical
+cell, stored rate row, matrix entry of an entry-wise inequality, active term,
+and window receives fresh Gram variables. The certificate uses a zero implicit
+margin, so a strict condition needs an explicit $\varepsilon I$ in the residual.
+
+<Aside type="note" title="Implementation remark: canonical endpoint normalization">
+`pdlmi` normalizes the endpoints after order validation (`BandWidth == 1`, and
+`BandWidth >= max(r + 1)`). Width one stores the Direct coefficient constraints of
+the assembled residual at degree $\vect M$, so the order is validated and then
+discarded and no Gram variable is created. A width with `BandWidth >= max(r + 1)`
+stores FullBox state and keeps the order. The width-one state equals the literal
+width-one certificate at target degree $2\vect r$ only when elevation is absent,
+that is, for $\ell=1$ at the minimum order and for $\ell\ge2$ when $\vect M=2\vect r$.
+Otherwise the literal certificate would test the exactly elevated coefficients and
+certify at least as much.
+</Aside>
 
 ## Arguments And Options
 
-| Input | Meaning |
-| --- | --- |
-| `windowSize` | Positive integer tensor-window side. Default `2`. |
-| `order` | Nonnegative scalar or one entry per parameter axis. The default is the minimum admissible absolute order. |
-| `ValidationMode` | Current supported transient validation mode. It changes validation work while preserving certificate meaning. |
+| Input | Description |
+| :--- | :--- |
+| `C` | Any inequality `pdlmi`. Its stored `Residual` and `Relation` are the source. |
+| `w` | Finite positive integer scalar tensor-window side. Default `2`. The stored property keeps the name `BandWidth`. |
+| `r` | Finite nonnegative integer scalar shorthand or an $\ell$-entry direction-wise absolute order. Default is the minimum $\lfloor M_1/2\rfloor$ for $\ell=1$ and componentwise $\lceil\vect M/2\rceil$ for $\ell\ge2$. Every explicit order meets that minimum componentwise. |
+| `ValidationMode` | Case-insensitive `"fast"` (default) or `"strict"`. It must be the final pair. It applies to this rebuild only. |
 
 ## Returned Object
 
-The returned `pdlmi` selects `UseSparseFullBoxPreorder`, `SparseFullBoxOrder`, and `BandWidth`. All other certificate-family flags are false. A window size of one normalizes to Direct. A window that spans every active basis axis normalizes to FullBox.
+`Csp` is a new `pdlmi`. For $1<w<\max_s(r_s+1)$ it stores
+`UseSparseFullBoxPreorder=true`, `SparseFullBoxOrder=r` as a $1\times\ell$ row,
+and `BandWidth=w`. `Constraints` stores the PSD blocks before the exact
+coefficient identities. The endpoints change the state:
+
+- `w = 1` returns the Direct state at the assembled degree, and the order is discarded. The sparse properties are zero or false.
+- `w >= max(r + 1)` returns actual FullBox state with `FullBoxOrder=r`.
+- Every other valid width keeps SparseFullBox state.
+
+Inspect `UseSparseFullBoxPreorder`, `UseFullBoxPreorder`, `BandWidth`, and
+`FullBoxOrder` to see which family owns the constraints. Unlike
+[`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/), width one is the Direct state
+in every dimension.
+
+The window counts and dimensions of one term are those of SparsePutinar, applied to every FullBox term. For scalar data with $\vect M=(3,1)$, $\vect r=(2,1)$, and $w=2$, the terms $\varnothing$, $\{1\}$, $\{2\}$, and $\{1,2\}$ own two windows of dimension $4$, one of dimension $4$, two of dimension $2$, and one of dimension $2$, so the list holds six PSD blocks and $15$ identities, $21$ constraints in all. The [SparseFullBox page](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#where-sparseputinar-and-sparsefullbox-differ) compares the two sparse families for $\vect M=(3,3)$.
 
 <span id="deterministic-transcript"></span>
 
@@ -42,31 +135,120 @@ The returned `pdlmi` selects `UseSparseFullBoxPreorder`, `SparseFullBoxOrder`, a
 
 ```matlab
 yalmip('clear')
-P = pdvar(2, {[0 0.5 1]}, "symmetric", Degree=2);
-direct = P >= eye(2);
+P = pdvar(1, {[0 1]}, Degree=4);
+direct = P >= 0;
 sparse = direct.useSpBox(2, 2);
-F = sparse.toYalmip();
+directEndpoint = direct.useSpBox(1, 2);
+denseEndpoint = direct.useSpBox(3, 2);
+sparseState = [sparse.UseSparseFullBoxPreorder, sparse.SparseFullBoxOrder, ...
+    sparse.BandWidth, sparse.UseFullBoxPreorder, numel(sparse.Constraints)]
+directEndpointState = [directEndpoint.UseSparseFullBoxPreorder, ...
+    directEndpoint.UseFullBoxPreorder, directEndpoint.BandWidth, ...
+    numel(directEndpoint.Constraints)]
+denseEndpointState = [denseEndpoint.UseSparseFullBoxPreorder, ...
+    denseEndpoint.UseFullBoxPreorder, denseEndpoint.FullBoxOrder, ...
+    numel(denseEndpoint.Constraints)]
 ```
 
-The selector creates fresh Gram variables for every entrywise copy when applicable, physical cell, rate row, and tensor window. Numeric coefficient maps may be reused.
+```text
+sparseState = 1×5 double
+     1     2     2     0     8
+
+directEndpointState = 1×4 double
+     0     0     0     5
+
+denseEndpointState = 1×4 double
+     0     1     2     7
+```
+
+The intermediate result keeps SparseFullBox state at $r=2$ and $w=2$. It has
+three overlapping size-two windows and five target identities, so it stores
+$3+5=8$ constraints. Width one returns Direct state with five coefficient
+tests. Width three equals $r+1$, so the result is FullBox with two dense PSD
+blocks and the same five identities.
 
 ## Anisotropic Assembly Output
 
-For $\vect M=(4,2)$, $\vect r=(2,1)$, and `BandWidth=2`, the four
-full-box generator subsets have basis degrees $(2,1)$, $(1,1)$, $(2,0)$,
-and $(1,0)$. Their sliding-window diagrams contain $2+1+2+1=6$ independent
-PSD blocks. The blocks contribute to one $5\times3$ tensor of 15 exact target
-coefficient identities.
+For $\vect M=(3,1)$, $\vect r=(2,1)$, and $w=2$, the four generator subsets
+have Gram degrees $(2,1)$, $(1,1)$, $(2,0)$, and $(1,0)$. Their windows are
+$2$, $1$, $2$, and $1$, so the certificate holds six PSD blocks. All blocks
+contribute to one $5\times3$ tensor of 15 identities at degree $(4,2)$.
 
-## Validation And Limitations
+<TensorWindowDiagram shape={[3, 2]} side={2} term="J = empty set, Gram degree (2,1)" caption="Term J = empty set at r = (2,1), w = 2. Two windows slide along the first axis, and their overlap adds to the coefficient identity of the shared labels." />
 
-- Equality residuals reject every non-Direct selector.
-- Window size and order must be finite nonnegative integers in the implemented ranges.
-- A fixed order and window size give a sufficient certificate. Failure is inconclusive.
-- The construction uses sliding windows in tensor-label space, a support pattern distinct from a band constraint on a flattened Gram matrix.
+```matlab
+yalmip('clear')
+P = pdvar(1, {[0 1], [0 1]}, Degree=[3 1]);
+L = P >= 0;
+C = L.useSpBox(2, [2 1]);
+selected = [C.UseSparseFullBoxPreorder, C.UseFullBoxPreorder, C.BandWidth]
+order = C.SparseFullBoxOrder
+constraintCount = numel(C.Constraints)
+```
 
-The full derivation, PSD dimensions, coefficient identities, and canonical endpoints are in [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/).
+```text
+selected = 1×3 double
+     1     0     2
+
+order = 1×2 double
+     2     1
+
+constraintCount = 21
+```
+
+## Validation And Errors
+
+- A nonpositive, fractional, nonscalar, or nonnumeric `w` raises `pdlmi:InvalidBandWidth`.
+- A malformed `r` raises `pdlmi:InvalidSparseFullBoxOrder`. A valid integer order below the minimum raises `pdlmi:SparseFullBoxOrderTooLow`, including when `w = 1`.
+- More than two positional inputs raise `pdlmi:InvalidApplyOptions`.
+- A repeated, misplaced, or malformed `ValidationMode` raises `pdlmi:InvalidValidationMode`.
+- Equality raises `pdlmi:UnsupportedEqualityCertificate` before `w` or `r` is validated.
+- Constructor conflicts raise `pdlmi:ConflictingSparseFullBoxOptions` or `pdlmi:ConflictingRelaxations`. Duplicate or malformed options raise `pdlmi:DuplicateOption` or `pdlmi:InvalidOptions`.
+- A residual that is nonsquare or non-Hermitian warns with `pdlmi:ElementwiseInequality` and uses entry-wise certificates in MATLAB column-major order.
+
+```matlab
+yalmip('clear')
+P = pdvar(1, {[0 1]}, Degree=4);
+direct = P >= 0;
+eqLmi = (P == 0);
+ids = strings(1, 6);
+calls = {@() direct.useSpBox(0), @() direct.useSpBox(2, 1), @() direct.useSpBox(2, "two"), ...
+    @() direct.useSpBox(1, 2, 3), @() direct.useSpBox(2, 2, ValidationMode="loose"), ...
+    @() eqLmi.useSpBox()};
+for k = 1:numel(calls)
+    try
+        calls{k}();
+    catch err
+        ids(k) = string(err.identifier);
+    end
+end
+ids'
+```
+
+```text
+ans = 6×1 string array
+    "pdlmi:InvalidBandWidth"
+    "pdlmi:SparseFullBoxOrderTooLow"
+    "pdlmi:InvalidSparseFullBoxOrder"
+    "pdlmi:InvalidApplyOptions"
+    "pdlmi:InvalidValidationMode"
+    "pdlmi:UnsupportedEqualityCertificate"
+```
+
+## Limitations
+
+A fixed order and window side give a sufficient certificate, and a failure is
+inconclusive for the continuous inequality. Larger widths form a nested
+sufficient hierarchy, but strict improvement is not guaranteed. The windows
+live in tensor-label space, a support pattern distinct from a band constraint on
+one flattened Gram matrix.
 
 ## See Also
 
-[`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/)
+[`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) ·
+[`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) ·
+[`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) ·
+[`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) ·
+[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) ·
+[`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) ·
+[SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/) · [Sparse Endpoints Example](/GriD-LMIA/examples/certificate-selection/#sparse-certificates-and-canonical-endpoints) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/)

@@ -3,7 +3,15 @@ title: pdvar Storage And Evaluation
 description: Class-specific cell traversal, symbolic coefficient rows, exact elevation, and ordinary or rate-aware evaluation.
 ---
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a><span>/</span><span>storage and evaluation</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a>
+  <span>/</span>
+  <span>Storage And Evaluation</span>
+</nav>
 
 These methods are implemented by `pdbase` and remain complete public
 `pdvar` behavior. They preserve YALMIP expressions, variable identities,
@@ -51,7 +59,7 @@ labels = lbls(P)
 
 Returns the local tensor Bernstein labels in coefficient-column order.
 
-## <span id="pdvar-ncell"></span>`ncell`, <span id="pdvar-ncoeff"></span>`ncoeff`, and <span id="pdvar-npar"></span>`npar`
+## <span id="pdvar-ncell"></span>`ncell`, <span id="pdvar-ncoeff"></span>`ncoeff`, And <span id="pdvar-npar"></span>`npar`
 
 ```matlab
 physicalCellCount = ncell(P)
@@ -152,11 +160,13 @@ ordinaryType =
 
 ## Validation And Errors
 
-Invalid elevation uses `pdbase:InvalidDegreeIncrement`. Invalid points use
+Invalid elevation uses `pdbase:InvalidDegreeIncrement`. Invalid points, or a call that omits the point, use
 `pdvar:InvalidPoint`. Out-of-bounds points use
 `pdvar:PointOutOfBounds`. Evaluation interpolates stored expressions directly.
 YALMIP retains ownership of assignment and solution recovery, while derivative
 rows remain separate.
+
+Evaluation returns $X=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}B_{\vect i}^{\vect m}(\vect\alpha_\star)P^{(\vect c)}[\vect i]$ with numeric weights, so for degree one at $\rho=0.25$ on $[0,1]$ the result is $0.75P^{(1)}[0]+0.25P^{(1)}[1]$. The cell rule and the upper-side ownership of interior faces follow [`pdbase` evaluation](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/#pdbase-evaluate).
 
 A single fixed rate vertex still returns a `1 × 1` cell containing the evaluated matrix. Ordinary storage with `NumRateRows == 0` returns a matrix even when `RateBounds` metadata is present.
 
@@ -165,4 +175,4 @@ A single fixed rate vertex still returns a `1 × 1` cell containing the evaluate
 [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) ·
 [`value`](/GriD-LMIA/documents/reference/pdvar/value/) ·
 [`bernTable`](/GriD-LMIA/documents/reference/pdvar/berntable/) ·
-[`pdbase evaluation and elevation`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/)
+[`pdbase evaluation and elevation`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/) · [Local Coordinates And The Tensor Representation](/GriD-LMIA/documents/math/bernstein-polynomial/#local-coordinates-and-the-tensor-representation) · [Cell-Wise Derivatives](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/#cell-wise-derivatives)

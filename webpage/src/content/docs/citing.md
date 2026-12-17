@@ -6,12 +6,8 @@ description: Citation information for the GriD-LMIA software paper.
 <nav class="manual-trail">
   <a href="/GriD-LMIA/">Welcome</a>
   <span>/</span>
-  <a href="/GriD-LMIA/documents/">Documents</a>
-  <span>/</span>
   <span>Citing GriD-LMIA</span>
 </nav>
-
-# Citing GriD-LMIA
 
 If GriD-LMIA supports research reported in a paper, please consider citing the
 software article by Yicheng Xu and Faryar Jabbari. Citation is appreciated and

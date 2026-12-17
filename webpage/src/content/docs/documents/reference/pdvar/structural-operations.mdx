@@ -5,16 +5,26 @@ description: Complete symbolic and rate-aware transpose, reshape, reduction, ass
 
 import MatrixGlyphDiagram from "../../../../../components/MatrixGlyphDiagram.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdvar/matrix-operations/">matrix operations</a><span>/</span><span>structural operations</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdvar/matrix-operations/">Matrix Operations</a>
+  <span>/</span>
+  <span>Structural Operations</span>
+</nav>
 
 The common mapping protocol lives in `pdbase`, but every method below is
 public `pdvar` behavior. Each operation visits every symbolic coefficient and
 every derivative rate row independently, returning an affine `pdvar` with
 YALMIP variables, cells, labels, and rate metadata preserved.
 
-## Transpose, reshape, squeeze, and vectorize
+## Transpose, Reshape, Squeeze, And Vectorize
 
-### <span id="pdvar-transpose"></span>`transpose` and <span id="pdvar-ctranspose"></span>`ctranspose`
+### <span id="pdvar-transpose"></span>`transpose` And <span id="pdvar-ctranspose"></span>`ctranspose`
 
 ```matlab
 plain = P.'
@@ -74,7 +84,7 @@ shapes =
 
 <MatrixGlyphDiagram before={[["x₁", "x₂"], ["x₃", "x₄"]]} after={[["x₁"], ["x₃"], ["x₂"], ["x₄"]]} beforeLabel="symbolic 2 × 2" afterLabel="vec(P)" caption="The same column-major transform is applied to every symbolic coefficient and rate row." />
 
-## Diagonal and reduction methods
+## Diagonal And Reduction Methods
 
 ### <span id="pdvar-diag"></span>`diag`
 
@@ -92,10 +102,12 @@ Extracts or constructs symbolic diagonals. Empty or malformed offsets use
 out = trace(P)
 ```
 
-Sums the main diagonal of square, rectangular, row-vector, or column-vector
-symbolic payloads. The result is `1 × 1`, and rectangular input is supported.
+Sums the main diagonal of square symbolic payloads. The result is `1 × 1`. A
+rectangular, row-vector, or column-vector payload raises `pdvar:InvalidTrace`
+before any coefficient is mapped. Use `diag` and `sum` for rectangular
+reductions.
 
-### <span id="pdvar-sum"></span>`sum` and <span id="pdvar-mean"></span>`mean`
+### <span id="pdvar-sum"></span>`sum` And <span id="pdvar-mean"></span>`mean`
 
 ```matlab
 out = sum(P)
@@ -127,7 +139,7 @@ out = cumsum(P,dim,"reverse")
 Higher dimensions are singleton identity operations. Invalid directions and extra flags use
 `pdvar:InvalidCumsum`.
 
-### <span id="pdvar-tril"></span>`tril` and <span id="pdvar-triu"></span>`triu`
+### <span id="pdvar-tril"></span>`tril` And <span id="pdvar-triu"></span>`triu`
 
 ```matlab
 lower = tril(P,k)
@@ -139,9 +151,10 @@ upper = triu(P,k)
 
 ```matlab
 yalmip('clear')
-P = pdvar([2 3], {[0 1]}, "full");
+P = pdvar(2, 3, {[0 1]}, "full");
+Q = pdvar(2, {[0 1]}, "full");
 D = diag(P);
-T = trace(P);
+T = trace(Q);
 S = sum(P,[1 2]);
 M = mean(P,1);
 C = cumsum(P,2,"reverse");
@@ -149,7 +162,7 @@ shapes = [size(D); size(T); size(S); size(M); size(C)]
 ```
 
 ```text
-shapes =
+shapes = 5×2 double
      2     1
      1     1
      1     1
@@ -157,11 +170,11 @@ shapes =
      2     3
 ```
 
-<MatrixGlyphDiagram before={[["x₁", "x₂", "x₃"], ["x₄", "x₅", "x₆"]]} after={[["x₁"], ["x₅"]]} beforeLabel="rectangular symbolic matrix" afterLabel="diag(P)" caption="trace sums the same two main-diagonal terms; rectangular symbolic payloads are valid." />
+<MatrixGlyphDiagram before={[["x₁", "x₂", "x₃"], ["x₄", "x₅", "x₆"]]} after={[["x₁"], ["x₅"]]} beforeLabel="rectangular symbolic matrix" afterLabel="diag(P)" caption="diag extracts the two main-diagonal terms, and trace sums the diagonal of a square symbolic payload." />
 
-## Concatenation and block assembly
+## Concatenation And Block Assembly
 
-### <span id="pdvar-horzcat"></span>`horzcat`, <span id="pdvar-vertcat"></span>`vertcat`, and <span id="pdvar-cat"></span>`cat`
+### <span id="pdvar-horzcat"></span>`horzcat`, <span id="pdvar-vertcat"></span>`vertcat`, And <span id="pdvar-cat"></span>`cat`
 
 ```matlab
 horizontal = [P Q]
@@ -171,7 +184,7 @@ out = cat(2,P,Q)
 ```
 
 `pdvar` overrides direct-base concatenation. Compatible numeric, `sdpvar`,
-`pdmat`, and `pdvar` operands are promoted and aligned. Only dimensions one
+`pdmat`, and `pdvar` operands are promoted and aligned. A `1 × 1` `pdmat` block broadcasts like a numeric scalar. Only dimensions one
 and two are supported. Ordinary/rate row structure and rate bounds must agree.
 Errors use `pdvar:InvalidConcatenation` or
 `pdvar:UnsupportedCatDimension`.
@@ -218,9 +231,9 @@ shapes =
 
 <MatrixGlyphDiagram before={[["P", "A"]]} after={[["P", "0"], ["0", "A"]]} beforeLabel="symbolic + known" afterLabel="blkdiag(P,A)" caption="Derived-class assembly retains the symbolic handles and common cell-wise geometry of every block." />
 
-## Flip and rotation
+## Flip And Rotation
 
-### <span id="pdvar-flip"></span>`flip`, <span id="pdvar-fliplr"></span>`fliplr`, and <span id="pdvar-flipud"></span>`flipud`
+### <span id="pdvar-flip"></span>`flip`, <span id="pdvar-fliplr"></span>`fliplr`, And <span id="pdvar-flipud"></span>`flipud`
 
 ```matlab
 out = flip(P)
@@ -244,7 +257,7 @@ Odd turns swap payload dimensions. Errors use `pdvar:InvalidRot90`.
 
 ```matlab
 yalmip('clear')
-P = pdvar([2 3], {[0 1]}, "full");
+P = pdvar(2, 3, {[0 1]}, "full");
 F = flip(P,2);
 L = fliplr(P);
 U = flipud(P);
@@ -262,7 +275,7 @@ shapes =
 
 <MatrixGlyphDiagram before={[["x₁", "x₂"], ["x₃", "x₄"]]} after={[["x₄", "x₃"], ["x₂", "x₁"]]} beforeLabel="symbolic payload" afterLabel="rot90(P,2)" caption="Only matrix-entry positions change; coefficient labels and derivative rate rows retain their order." />
 
-## Limitations and See Also
+## Limitations And See Also
 
 These methods preserve affine decision dependence and operate on the symbolic
 expressions before any `value` call,
@@ -272,4 +285,4 @@ their order.
 [`pdvar algebra`](/GriD-LMIA/documents/reference/pdvar/algebra/) ·
 [`storage and evaluation`](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/) ·
 [`indexing and inspection`](/GriD-LMIA/documents/reference/pdvar/indexing-and-inspection/) ·
-[`pdbase matrix operations`](/GriD-LMIA/documents/reference/pdbase/matrix-operations/)
+[`pdbase matrix operations`](/GriD-LMIA/documents/reference/pdbase/matrix-operations/) · [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/)

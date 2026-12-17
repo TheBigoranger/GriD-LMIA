@@ -8,6 +8,8 @@ import CertificateNavigation from "../../../../../components/CertificateNavigati
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdlmi/">pdlmi</a>
   <span>/</span>
   <span>usePolya</span>
@@ -41,9 +43,33 @@ elevation. Thus `C.usePolya(2)` and `C.usePolya().usePolya(2)` both use
 an increment of two from the original residual. A prior Putinar or full-box
 selection is replaced in the same way.
 
-The diagram's first and second boxes represent the same residual polynomial.
-Only its Bernstein coefficient row is longer. The final arrow is the ordinary
-direct sign test. Pólya uses degree elevation and coefficient tests.
+The elevated coefficient row is longer than the original row and represents the
+same residual polynomial. The final test is the ordinary direct sign test on the
+elevated row. Pólya uses degree elevation and coefficient tests.
+
+With $\vect H=\vect M+\vect d$, the selector replaces the residual coefficients by the elevated ones and applies the Direct test to them. Multiplying the target by $\prod_{s=1}^{\ell}(\lambda_{s,0}+\lambda_{s,1})^{d_s}=1$ and regrouping gives
+
+$$
+\hat C^{(\vect c)}[\vect k]=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,M_s\}}\left[E_{\vect H\leftarrow\vect M}\right]_{\vect k,\vect i}C^{(\vect c)}[\vect i],
+\qquad
+\hat C^{(\vect c)}[\vect k]\succeq0\ \text{ for every }\vect k\in\prod_{s=1}^{\ell}\{0,\ldots,H_s\},
+$$
+
+with the sparse operator of [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation). Every row of that operator is nonnegative and sums to one, so each elevated coefficient is a convex combination of source coefficients. A passing Direct test therefore passes Pólya for every $\vect d$, and a passing Pólya test passes for every componentwise larger increment. A fixed increment remains a sufficient condition only. For the known coefficients `[0.35, -0.15, 0.35]`, the Direct verdict of `toYalmip` is `false` and the verdict after `usePolya(1)` is `true`, because one elevation step gives $[0.35,\frac1{60},\frac1{60},0.35]$. The [Direct And Pólya page](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/) works the same idea for $\alpha^2-\alpha+0.31$ and an anisotropic increment.
+
+## Arguments
+
+| Input | Description |
+| :--- | :--- |
+| `C` | Any inequality `pdlmi`. Its stored `Residual` and `Relation` are the source. |
+| `d` | Finite nonnegative integer scalar shorthand or an $\ell$-element vector. A scalar expands uniformly, the default is one in every direction, and an all-zero increment is valid. |
+| `ValidationMode` | Case-insensitive `"fast"` (default) or `"strict"`. It must be the final pair and applies to this rebuild only. |
+
+## Returned Object
+
+`Cpolya` is a new `pdlmi` with `UsePolya=true`, `PolyaDegree` stored as the
+$1\times\ell$ row $\vect d$, and every other selector at its Direct default. The
+source wrapper is unchanged.
 
 ## Example
 
@@ -87,6 +113,8 @@ The increment must be a finite nonnegative integer scalar shorthand or an
 $\ell$-element vector. The selected `PolyaDegree` is stored as a
 $1\times\ell$ row.
 Invalid values raise `pdlmi:InvalidPolyaDegree`.
+- More than one positional input raises `pdlmi:InvalidApplyOptions`.
+- A repeated, misplaced, or malformed `ValidationMode` pair raises `pdlmi:InvalidValidationMode`.
 
 Semidefinite inequalities retain semidefinite coefficient tests. Entry-wise
 inequalities retain their global entry-wise mode after elevation. Equality is
@@ -102,4 +130,4 @@ for the theorem's strict-positivity setting and the narrower runtime contract.
 
 ## See Also
 
-[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`SOS certificates`](/GriD-LMIA/documents/math/sos-certificates/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [`pdbase storage and inspection`](/GriD-LMIA/documents/reference/pdbase/storage-inspection/)
+[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [`pdbase storage and inspection`](/GriD-LMIA/documents/reference/pdbase/storage-inspection/) · [Anisotropic Pólya Example](/GriD-LMIA/examples/certificate-selection/#anisotropic-polya-elevation)

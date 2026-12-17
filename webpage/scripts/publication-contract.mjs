@@ -4,11 +4,11 @@ import path from "node:path";
 import { inflateSync } from "node:zlib";
 
 export const expectedPublication = Object.freeze({
-  documentationVersion: "v1.5.2",
-  latestTaggedRelease: "v1.5.2",
-  apiRecordCount: 197,
-  manualSha256: "F3726F4F0E46E83EB6E69F21D908E44BF7E61CF975F61C61A4F2A932FED63762",
-  manualPageCount: 190,
+  documentationVersion: "v1.6.0",
+  latestTaggedRelease: "v1.6.0",
+  apiRecordCount: 244,
+  manualSha256: "827470F16412763310573E48A260B72828E63D6895B48684B34C0066DCAE87DA",
+  manualPageCount: 258,
 });
 
 const fixedArtifacts = [

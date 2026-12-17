@@ -14,7 +14,7 @@ const requiredRecordFields = [
   "test_evidence", "call_forms_options", "inputs", "return_type_shape",
   "validation_errors", "supported_scope", "tex_anchor", "tex_index",
   "tex_example_evidence", "web_route_or_anchor", "web_example_evidence",
-  "executable_example",
+  "web_detail", "executable_example",
 ];
 
 function fail(message) {
@@ -29,9 +29,9 @@ const inventory = JSON.parse(await readFile(inventoryPath, "utf8"));
 const terminology = JSON.parse(await readFile(terminologyPath, "utf8"));
 
 if (inventory.schema_version !== 2) fail("Expected documentation inventory schema_version 2.");
-if (inventory.version !== "v1.5.2") fail("Expected documentation inventory version v1.5.2.");
-if (!Array.isArray(inventory.records) || inventory.records.length !== 197) {
-  fail(`Expected 197 public API records, found ${inventory.records?.length ?? "none"}.`);
+if (inventory.version !== "v1.6.0") fail("Expected documentation inventory version v1.6.0.");
+if (!Array.isArray(inventory.records) || inventory.records.length !== 244) {
+  fail(`Expected 244 public API records, found ${inventory.records?.length ?? "none"}.`);
 }
 unique(inventory.records.map((record) => record.id), "Inventory record id");
 for (const record of inventory.records) {

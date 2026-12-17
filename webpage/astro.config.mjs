@@ -9,9 +9,6 @@ import { katexOptions } from "./src/lib/katex-options.js";
 import rehypeKatexStrict from "./src/lib/rehype-katex-strict.js";
 import remarkTerminologyLinks from "./src/lib/remark-terminology-links.js";
 
-// Keep the rendered top-level manual navigation independent of nested group size.
-const sidebarOrder = ["Reference", "Learn", "Examples", "Welcome", "Install", "Citing", "Version History", "About", "Thanks"];
-
 // https://astro.build/config
 export default defineConfig({
   site: "https://thebigoranger.github.io",
@@ -43,33 +40,46 @@ export default defineConfig({
       sidebar: [
         { label: "Welcome", link: "/" },
         { label: "Install", slug: "install" },
-        { label: "Citing", slug: "citing" },
-        { label: "Version History", slug: "version-history" },
         {
           label: "Learn",
           items: [
-            { label: "Learn And Reference Portal", slug: "documents" },
-            { label: "Task And Example Lookup", slug: "documents/reader-aids" },
+            { label: "Documents Hub", slug: "documents" },
             { label: "Notation", slug: "documents/math/notation" },
-            { label: "DPD-LMI And LPV L2-Gain Model", slug: "documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain" },
-            { label: "Rate-Box Reduction And Interface Analysis", slug: "documents/math/modeling-and-analysis/rate-box-and-interface-analysis" },
-            { label: "Gridding And Local Coordinates", slug: "documents/math/gridding-and-degree" },
-            { label: "Bernstein Basis, Continuity, And Storage", slug: "documents/math/bernstein-polynomial" },
-            { label: "Coefficient Algebra", slug: "documents/math/coordinates-and-bernstein/coefficient-algebra" },
-            { label: "Certificate Map And Selection Guide", slug: "documents/math/sos-certificates" },
-            { label: "Direct And Pólya", slug: "documents/math/finite-certificates/direct-and-polya" },
-            { label: "Markov–Lukács And Putinar", slug: "documents/math/finite-certificates/markov-lukacs-and-putinar" },
-            { label: "SparsePutinar Tensor Windows", slug: "documents/math/finite-certificates/sparseputinar" },
-            { label: "SparseFullBox And FullBox", slug: "documents/math/finite-certificates/sparsefullbox-and-fullbox" },
+            {
+              label: "Modeling And Analysis",
+              items: [
+                { label: "DPD-LMI And LPV L2-Gain Model", slug: "documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain" },
+                { label: "Rate-Box Reduction And Interface Analysis", slug: "documents/math/modeling-and-analysis/rate-box-and-interface-analysis" },
+              ],
+            },
+            {
+              label: "Coordinates And Bernstein",
+              items: [
+                { label: "Gridding And Local Coordinates", slug: "documents/math/gridding-and-degree" },
+                { label: "Bernstein Basis, Continuity, And Storage", slug: "documents/math/bernstein-polynomial" },
+                { label: "Coefficient Algebra", slug: "documents/math/coordinates-and-bernstein/coefficient-algebra" },
+              ],
+            },
+            {
+              label: "Finite Certificates",
+              items: [
+                { label: "Certificate Map And Selection Guide", slug: "documents/math/sos-certificates" },
+                { label: "Direct And Pólya", slug: "documents/math/finite-certificates/direct-and-polya" },
+                { label: "Markov–Lukács And Putinar", slug: "documents/math/finite-certificates/markov-lukacs-and-putinar" },
+                { label: "SparsePutinar Tensor Windows", slug: "documents/math/finite-certificates/sparseputinar" },
+                { label: "SparseFullBox And FullBox", slug: "documents/math/finite-certificates/sparsefullbox-and-fullbox" },
+              ],
+            },
           ],
         },
         {
           label: "Reference",
           items: [
-            { label: "Generated API Lookup", slug: "documents/reference-index" },
-            { label: "Task And Diagnostic Lookup", slug: "documents/reader-aids" },
+            { label: "API Lookup", slug: "documents/reference-index" },
+            { label: "Task, Example, And Diagnostic Lookup", slug: "documents/reader-aids" },
             {
               label: "pdmat",
+              collapsed: true,
               items: [
                 { label: "Overview", slug: "documents/reference/pdmat" },
                 { label: "Constructor", slug: "documents/reference/pdmat/constructor" },
@@ -93,6 +103,7 @@ export default defineConfig({
             },
             {
               label: "pdvar",
+              collapsed: true,
               items: [
                 { label: "Overview", slug: "documents/reference/pdvar" },
                 { label: "Constructor", slug: "documents/reference/pdvar/constructor" },
@@ -114,6 +125,7 @@ export default defineConfig({
             },
             {
               label: "pdlmi",
+              collapsed: true,
               items: [
                 { label: "Overview", slug: "documents/reference/pdlmi" },
                 { label: "Constructor", slug: "documents/reference/pdlmi/constructor" },
@@ -121,6 +133,7 @@ export default defineConfig({
                 {
                   label: "Certificates",
                   items: [
+                    { label: "Direct", slug: "documents/reference/pdlmi/usedirect" },
                     { label: "Pólya", slug: "documents/reference/pdlmi/usepolya" },
                     { label: "Putinar", slug: "documents/reference/pdlmi/useputinar" },
                     { label: "SparsePutinar", slug: "documents/reference/pdlmi/usespput" },
@@ -132,6 +145,7 @@ export default defineConfig({
             },
             {
               label: "pdbase",
+              collapsed: true,
               items: [
                 { label: "Overview", slug: "documents/reference/pdbase" },
                 { label: "Constructor", slug: "documents/reference/pdbase/constructor" },
@@ -142,7 +156,15 @@ export default defineConfig({
                 { label: "Bernstein Backend Utilities", slug: "documents/reference/bernstein-utilities" },
               ],
             },
-            { label: "Shared Helpers", slug: "documents/reference/shared-helpers" },
+            {
+              label: "Shared Helpers",
+              collapsed: true,
+              items: [
+                { label: "Helper Guide", slug: "documents/reference/shared-helpers" },
+                { label: "helper.* API Inventory", slug: "documents/reference/helpers" },
+              ],
+            },
+            { label: "install_pd_lmi", slug: "documents/getting-started/installation" },
           ],
         },
         {
@@ -153,9 +175,11 @@ export default defineConfig({
             { label: "Solver Smoke Cases", slug: "examples/solver-smoke" },
           ],
         },
+        { label: "Citing", slug: "citing" },
+        { label: "Version History", slug: "version-history" },
         { label: "About", slug: "about" },
         { label: "Thanks", link: "/thanks/" },
-      ].sort((left, right) => sidebarOrder.indexOf(left.label) - sidebarOrder.indexOf(right.label)),
+      ],
     }),
   ],
 });

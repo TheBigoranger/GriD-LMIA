@@ -9,9 +9,11 @@ import CallGraph from "../../../../../components/CallGraph.astro";
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
   <span>/</span>
-  <span>constructor</span>
+  <span>Constructor</span>
 </nav>
 
 ## Bernstein Basis Expression
@@ -57,12 +59,20 @@ A = pdmat(..., ValidationMode=mode)
 | :--- | :--- |
 | `gridVectors` | Numeric vector shorthand for one parameter, such as `[0 1 2]`, or a cell array of strictly increasing vectors, such as `{[0 1], [10 20]}`. |
 | `source` | Function handle, global cell grid of numeric Bernstein coefficients such as `{1, 2, 3}`, or explicit nested `LocalValues` such as `{{[1 0], [0 1]}, {[2 0], [0 2]}}`. |
-| `Degree` | One finite nonnegative integer scalar shorthand or an $\ell$-element direction-wise vector, such as `Degree=[1 3]`. The accepted value is stored as a $1\times\ell$ row. Required when a function handle should be validated as Bernstein coefficient evidence. |
+| `Degree` | One finite nonnegative integer scalar shorthand or an $\ell$-element direction-wise vector, such as `Degree=[1 3]`. The accepted value is stored as a $1\times\ell$ row. Required when a function handle should be fitted and checked as Bernstein coefficient evidence. |
 | `RateBounds` | Finite $\ell\times2$ lower/upper scheduling-rate bounds. With ordinary one-row data this is metadata for `rhodiff`. Explicit nested leaves may instead contain one row per distinct rate-box vertex. Fixed axes contribute one value. |
 | `Continuity` | Scalar or direction-wise nonnegative integer or `Inf`. See the continuity contract below. |
 | `ValidationMode` | Case-insensitive scalar text `"fast"` or `"strict"`. Default `"fast"` and transient for the current construction. Public source validation remains complete in both modes. |
 
 Unsupported metadata options: `IsContinuous` and `ContainsDecision`.
+
+For a global coefficient array $G$ with $\prod_{s=1}^{\ell}\left((k_s-1)m_s+1\right)$ entries, cell $\vect c$ and label $\vect i$ read
+
+$$
+A^{(\vect c)}[\vect i]=G[\vect g],\qquad g_s=(c_s-1)m_s+i_s+1,
+$$
+
+so neighboring cells share the entry $g_s=c_sm_s+1$ along their common face. The same $\vect g$ is the `CoeffSubscript` column of `bernTable`.
 
 For diagrams of one- and two-parameter grid inputs, the global
 coefficient-grid shape, and the separate role of Bernstein `Degree`, see
@@ -71,13 +81,17 @@ coefficient-grid shape, and the separate role of Bernstein `Degree`, see
 ## Numeric Data And Grid Boundaries
 
 Grid vectors must be finite, real, and strictly increasing, with at least two
-nodes and a finite width for each interval. Integer vectors are converted to
-`double`. Adjacent nodes that collapse during conversion are rejected with
-`pdmat:InvalidGridVector`. Integer metadata such as `Degree` remains supported.
+nodes and a finite width for each interval. Integer and `single` vectors are
+converted to `double`. Adjacent nodes that collapse during conversion are
+rejected with `pdmat:InvalidGridVector`. Integer metadata such as `Degree`
+remains supported.
 
 Numeric coefficient payloads and numeric algebra or assignment constants must
-use `double` or `single`. Convert integer payloads explicitly. Numeric
-arithmetic validation also rejects integer zero.
+use `double` or `single`. Single-precision payloads, function outputs, and
+operands enter as `double`, so later arithmetic keeps double precision. A function
+handle that returns `single` data is fitted in double precision, and its
+representability check uses the tolerance `16*eps("single")`. Convert integer
+payloads explicitly. Numeric arithmetic validation also rejects integer zero.
 
 ## Direction-Wise Continuity
 
@@ -94,7 +108,7 @@ face, matrix entry, and active rate row. An explicit request verifies and stores
 that lower bound, even when the data support a higher order. A valid request
 unsupported by the coefficients raises `pdmat:ContinuityMismatch`.
 Function-only sources carry `Continuity=-ones(1,ell)` and `IsContinuous=false`:
-coefficient proof requires an explicit validated degree. An explicit request on that
+coefficient evidence requires an explicit fitted degree. An explicit request on that
 source raises `pdmat:FunctionOnlyContinuity`.
 
 Physical derivative matching includes cell-width scaling. On nonuniform cubic
@@ -111,6 +125,16 @@ assert(A.Continuity == 2 && B.Continuity == 1)
 The shared value is 6. The first derivatives are `3*(6-3)/1 = 9` and
 `3*(12-6)/2 = 9`, while the second derivatives are
 `6*(6-2*3+1)/1^2 = 6` and `6*(22-2*12+6)/2^2 = 6`.
+
+Write $L$ and $R$ for the coefficient rows of neighboring cells of widths $h_L$ and $h_R$ along one axis. Cancelling the common factor $m!/(m-q)!$, the cells match through physical derivative order $q$ exactly when
+
+$$
+\frac{1}{h_L^{q}}\sum_{j=0}^{q}(-1)^{q-j}\binom{q}{j}L_{m-q+j}
+=
+\frac{1}{h_R^{q}}\sum_{j=0}^{q}(-1)^{q-j}\binom{q}{j}R_j.
+$$
+
+For the data above, $q=0,1,2$ give the equal pairs $6$ and $6$, $3$ and $3$, $1$ and $1$, while $q=3$ gives $0$ against $\frac12$, so inference stops at order two.
 
 Large finite faces are compared in a common scale when their norms overflow.
 Nonfinite scaled faces fail the continuity check. Exact numeric zero
@@ -141,7 +165,7 @@ consistent. Direct assignment would break the coefficient-label contract.
 
 ## Examples
 
-### Coefficient-backed scalar data
+### Coefficient-Backed Scalar Data
 
 ```matlab
 A = pdmat({[0 1]}, {1, 3}, Degree=1);
@@ -172,15 +196,15 @@ ans =
     TermIndex    LocalIndex     Basis     Value
     _________    __________    _______    _____
 
-        1          {[0]}       "(1-alpha)"    {[1]}
-        2          {[1]}       "alpha"        {[3]}
+        1          {[0]}       "(1-α)"    {[1]}
+        2          {[1]}       "α"        {[3]}
 ```
 
 The runtime diagnostic uses the same public forward coordinate
 $\alpha=(\rho-\rho_1^{(c)})/(\rho_1^{(c+1)}-\rho_1^{(c)})$. The rows therefore run directly from
 $(1-\alpha)$ at local label `0` to $\alpha$ at local label `1`.
 
-### Tensor-grid coefficient ordering
+### Tensor-Grid Coefficient Ordering
 
 ```matlab
 A = pdmat({[0 1], [10 20]}, {1, 3; 5, 7}, Degree=[1 1]);
@@ -217,7 +241,7 @@ ans =
         4           {[1 1]}        {[1 1]}      {[7]}
 ```
 
-### Function-backed exact evaluator
+### Function-Backed Exact Evaluator
 
 ```matlab
 F = pdmat({[0 pi]}, @(rho) sin(rho));
@@ -231,7 +255,7 @@ ans =
 
 Function-backed objects route evaluation through the retained function handle.
 
-### Explicit nested LocalValues
+### Explicit Nested LocalValues
 
 ```matlab
 localVals = {{[1 0], [0 1]}, {[2 0], [0 2]}};
@@ -254,7 +278,7 @@ coefficient matrices. A flat global source `{1, 2, 3}` on `[0 1 2]` with
 `Degree=1` creates rows `{1, 2}` and `{2, 3}`. In contrast, nested
 `{{1, 2, 3}}` on `[0 1]` with `Degree=2` creates one quadratic cell.
 
-### Function-backed Bernstein evidence
+### Function-Backed Bernstein Evidence
 
 ```matlab
 G = pdmat({[0 1]}, @(rho) rho.^2, Degree=2);
@@ -274,7 +298,7 @@ ans =
 Adding `Degree=2` tells the constructor to validate and store Bernstein
 coefficient evidence while retaining the exact function handle for evaluation.
 
-### Anisotropic two-parameter degree
+### Anisotropic Two-Parameter Degree
 
 ```matlab
 A = pdmat({[0 1], [10 20]}, {1 2; 3 4; 5 6}, Degree=[2 1]);
@@ -292,7 +316,7 @@ disp(T)
 The degree vector is quadratic along the first parameter and linear along the
 second. The selected-cell output exposes all six tensor labels directly.
 
-### Explicit rate-vertex rows
+### Explicit Rate-Vertex Rows
 
 ```matlab
 A = pdmat([0 1], {{1, 3; 10, 14}}, ...
@@ -323,8 +347,11 @@ lower-equals-upper axes are collapsed. This example has
 - Unknown options raise `pdmat:UnknownOption`.
 - Internal metadata options raise `pdmat:UnsupportedOption`.
 - Function-handle probing or validation may raise `pdmat:InvalidFunctionHandle` or `pdmat:InvalidFunctionOutput`.
-- Unsupported source forms raise `pdmat:InvalidSource`. Inconsistent global
-  coefficient grids raise `pdmat:InvalidData`.
+- Unsupported source forms raise `pdmat:InvalidSource`. An explicitly empty
+  source raises `pdmat:InvalidLocalValues` for `{}` and `pdmat:InvalidSource`
+  for `[]`. Use a coefficient grid of zeros for a zero object. A call with
+  fewer than two positional inputs raises `pdmat:InvalidInput`. Inconsistent
+  global coefficient grids raise `pdmat:InvalidData`.
 - Invalid degrees and malformed nested storage raise `pdmat:InvalidDegree` and
   `pdmat:InvalidLocalValues`.
 - An explicit multidimensional scalar `Degree` expands uniformly and warns
@@ -346,13 +373,23 @@ lower-equals-upper axes are collapsed. This example has
 
 ### Explicit-Degree Fitting Limits
 
-Function-backed construction with explicit `Degree` fits a tensor Bernstein
-collocation system. Any degree component above 64 or a basis reciprocal
+Function-backed construction with explicit `Degree` fits each cell by collocation at the tensor nodes $\alpha_{\vect i,s}=i_s/m_s$, with $\alpha_{\vect i,s}=0$ when $m_s=0$. It solves
+
+$$
+\sum_{\vect j\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}B_{\vect j}^{\vect m}(\vect\alpha_{\vect i})\,A^{(\vect c)}[\vect j]=f\left(\phi_{\vect c}(\vect\alpha_{\vect i})\right)
+\qquad\text{for every label }\vect i,
+$$
+
+with one collocation matrix shared by all cells. Only the end coefficients equal function samples. For $f(\rho)=\rho^2$ on $[0,1]$ and $m=2$, the nodes $0,\frac12,1$ give the rows $(1,0,0)$, $(\frac14,\frac12,\frac14)$, $(0,0,1)$ and the right-hand side $(0,\frac14,1)$, whose solution is the coefficient row $[0,0,1]$.
+
+The constructor then checks the fitted polynomial against the handle. When the Symbolic Math Toolbox accepts the handle, every $(m_s+1)$st partial derivative must vanish symbolically. Otherwise the constructor compares the fitted polynomial with the handle at interior local coordinates built from $\frac13$, $\frac12$, and $\frac23$, with tolerance $10^{-9}\max\{1,\lVert\cdot\rVert_F\}$ on the compared matrices. The probe comparison is a necessary check and does not prove that the handle is a polynomial of that degree. A function-backed object therefore carries coefficient evidence at that tolerance, while `evaluate` still calls the handle exactly.
+
+Any degree component above 64 or a basis reciprocal
 condition estimate below `1e-6` raises `pdmat:UnstableBernsteinFit` before
 representability validation. This fitting guard does not impose a degree-64
 limit on directly supplied coefficient data.
 
-## Function-only Evidence Boundary
+## Function-Only Evidence Boundary
 
 Omitting `Degree` creates function-only known data. Exact evaluation, plotting, inspection, unary `+`, and `squeeze` remain available. Coefficient arithmetic rejects `F+0`, `F-F`, `0*F`, and `F==F` before shortcuts. Explicit valid `Degree` retains supported coefficient algebra.
 
@@ -375,4 +412,4 @@ assert(Z.evaluate(0.5) == 0)
 [`rhodiff`](/GriD-LMIA/documents/reference/pdmat/rhodiff/) ·
 [`bernTable`](/GriD-LMIA/documents/reference/pdmat/berntable/) ·
 [`comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) ·
-[`pdbase`](/GriD-LMIA/documents/reference/pdbase/)
+[`pdbase`](/GriD-LMIA/documents/reference/pdbase/) · [Scalar Example](/GriD-LMIA/examples/#known-scalar-data) · [Tensor-Grid Example](/GriD-LMIA/examples/#known-matrix-data) · [Function-Backed Example](/GriD-LMIA/examples/#function-backed-pdmat) · [Local Coordinates And The Tensor Representation](/GriD-LMIA/documents/math/bernstein-polynomial/#local-coordinates-and-the-tensor-representation)

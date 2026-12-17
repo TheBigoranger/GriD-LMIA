@@ -5,7 +5,13 @@ description: Known finite real matrix data on a parameter grid.
 
 import ApiInventory from "../../../../../components/ApiInventory.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference-index/">Reference</a><span>/</span><span>pdmat</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <span>pdmat</span>
+</nav>
 
 `pdmat` represents known finite real matrix data on a parameter grid. Use it
 for exact function-backed data, coefficient-backed Bernstein data, optional
@@ -20,7 +26,9 @@ diagnostics, known-data certificates, and coefficient-wise matrix operations.
 | :--- | :--- |
 | [`pdmat constructor`](/GriD-LMIA/documents/reference/pdmat/constructor/) | Build known data from coefficient grids, local values, or function handles. |
 
-### Evaluation and visualization
+<span id="evaluation-and-visualization"></span>
+
+### Storage, Evaluation, And Visualization
 
 | Reference | Task |
 | :--- | :--- |
@@ -31,15 +39,15 @@ diagnostics, known-data certificates, and coefficient-wise matrix operations.
 | [`plot`](/GriD-LMIA/documents/reference/pdmat/plot/) | Sample one- or two-dimensional diagnostic plots. |
 | [`bernTable`](/GriD-LMIA/documents/reference/pdmat/berntable/) | Inspect local Bernstein coefficients in tabular form. |
 
-### Algebra and matrix operations
+### Algebra And Matrix Operations
 
 | Reference | Task |
 | :--- | :--- |
-| [`Algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/) | Add, subtract, negate, and multiply coefficient-backed known data. |
+| [`Algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/) | Add, subtract, negate, and multiply coefficient-backed known data. Scale and divide by a scalar, and review the unsupported operations. |
 | [`Structural operations`](/GriD-LMIA/documents/reference/pdmat/structural-operations/) | Reshape, reduce, assemble, and reorder matrix payloads. |
 | [`Indexing and inspection`](/GriD-LMIA/documents/reference/pdmat/indexing-and-inspection/) | Index, assign, compare, display, and inspect payload shape. |
 | [`Comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) | Use logical coefficient equality or create known-data `pdlmi` inequalities. |
-| [`Legacy matrix-operations overview`](/GriD-LMIA/documents/reference/pdmat/matrix-operations/) | Forward old per-symbol anchors to the focused pages. |
+| [`Matrix operations overview`](/GriD-LMIA/documents/reference/pdmat/matrix-operations/) | Follow the old per-symbol anchors to the Algebra, Structural operations, and Indexing and inspection pages. |
 
 ## Inherited Storage
 
@@ -70,6 +78,6 @@ and behavior.
 [`rhodiff`](/GriD-LMIA/documents/reference/pdmat/rhodiff/) ·
 [`plot`](/GriD-LMIA/documents/reference/pdmat/plot/) ·
 [`bernTable`](/GriD-LMIA/documents/reference/pdmat/berntable/) ·
-[`comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/)
+[`comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [Known-Data Examples](/GriD-LMIA/examples/#known-scalar-data) · [Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/) · [Bernstein Basis, Continuity, And Storage](/GriD-LMIA/documents/math/bernstein-polynomial/)
 
 <ApiInventory owner="pdmat" />

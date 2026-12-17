@@ -5,7 +5,15 @@ description: Shared unary, structural, reduction, repetition, and concatenation 
 
 import MatrixGlyphDiagram from "../../../../../components/MatrixGlyphDiagram.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdbase/">pdbase</a><span>/</span><span>matrix operations</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdbase/">pdbase</a>
+  <span>/</span>
+  <span>Matrix Operations</span>
+</nav>
 
 `pdbase` centralizes these operations by visiting every physical cell, local
 coefficient, and active rate row. A successful operation returns the same
@@ -15,9 +23,17 @@ and [`pdvar`](/GriD-LMIA/documents/reference/pdvar/structural-operations/)
 remain complete because known numeric data and symbolic/rate-aware data have
 different user-facing behavior.
 
-## Unary sign and transpose
+Each method below is a linear map $\mathcal L$ of the matrix payload, and the basis weights are scalars, so
 
-### <span id="pdbase-uplus"></span>`uplus` and <span id="pdbase-uminus"></span>`uminus`
+$$
+\mathcal L(\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}B_{\vect i}^{\vect m}(\vect\alpha)A^{(\vect c)}[\vect i])=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}B_{\vect i}^{\vect m}(\vect\alpha)\,\mathcal L(A^{(\vect c)}[\vect i]).
+$$
+
+Applying the map to every coefficient therefore represents $\mathcal L$ of the function exactly. The operations listed as unsupported fall outside this linear-map form.
+
+## Unary Sign And Transpose
+
+### <span id="pdbase-uplus"></span>`uplus` And <span id="pdbase-uminus"></span>`uminus`
 
 ```matlab
 positive = +obj
@@ -27,7 +43,7 @@ negative = -obj
 `uplus` returns the value-semantic object unchanged. `uminus` negates every
 payload and retains `MatrixSize`.
 
-### <span id="pdbase-transpose"></span>`transpose` and <span id="pdbase-ctranspose"></span>`ctranspose`
+### <span id="pdbase-transpose"></span>`transpose` And <span id="pdbase-ctranspose"></span>`ctranspose`
 
 ```matlab
 plain = obj.'
@@ -38,7 +54,7 @@ Both swap the two payload dimensions. `transpose` preserves each entry, while
 `ctranspose` also conjugates it. For the package's real numeric and real YALMIP payloads they
 normally produce the same values.
 
-## Reshape and vectorize
+## Reshape And Vectorize
 
 ### <span id="pdbase-reshape"></span>`reshape`
 
@@ -90,7 +106,7 @@ ans =
 
 <MatrixGlyphDiagram before={[["a", "b"], ["c", "d"]]} after={[["a"], ["c"], ["b"], ["d"]]} beforeLabel="2 × 2 payload" afterLabel="vec(obj)" caption="The traversal changes matrix-entry placement only; cell and Bernstein-label order stay fixed." />
 
-## Diagonal, trace, and reductions
+## Diagonal, Trace, And Reductions
 
 ### <span id="pdbase-diag"></span>`diag`
 
@@ -110,11 +126,13 @@ stored payload.
 out = trace(obj)
 ```
 
-Sums the main diagonal and returns a `1 × 1` payload. Rectangular matrices and
-row or column vectors are supported: the method sums
-`min(rows,columns)` main-diagonal entries and supports rectangular input.
+Sums the main diagonal of every square coefficient matrix and returns a `1 × 1`
+payload. A `1 × 1` payload is its own trace. A rectangular matrix or a row or
+column vector raises `<dynamic-class>:InvalidTrace` before any coefficient is
+mapped, so the source object stays unchanged. Use `diag` and `sum` for
+rectangular reductions.
 
-### <span id="pdbase-sum"></span>`sum` and <span id="pdbase-mean"></span>`mean`
+### <span id="pdbase-sum"></span>`sum` And <span id="pdbase-mean"></span>`mean`
 
 ```matlab
 out = sum(obj)
@@ -151,26 +169,23 @@ or additional flags raise `<dynamic-class>:InvalidCumsum`.
 
 ```matlab
 A = pdmat({[0 1]}, {[1 2 3; 4 5 6], [2 4 6; 8 10 12]}, Degree=1);
-rectTrace = trace(A).evaluate(0)
+B = pdmat({[0 1]}, {[1 2; 3 4], [2 4; 6 8]}, Degree=1);
+squareTrace = trace(B).evaluate(0)
 allSum = sum(A,[1 2 3]).evaluate(0)
 reverse = cumsum(A,2,"reverse").evaluate(0)
 ```
 
 ```text
-rectTrace =
-     6
-
-allSum =
-    21
-
-reverse =
+squareTrace = 5
+allSum = 21
+reverse = 2×3 double
      6     5     3
     15    11     6
 ```
 
-## Triangular and positional transforms
+## Triangular And Positional Transforms
 
-### <span id="pdbase-tril"></span>`tril` and <span id="pdbase-triu"></span>`triu`
+### <span id="pdbase-tril"></span>`tril` And <span id="pdbase-triu"></span>`triu`
 
 ```matlab
 lower = tril(obj)
@@ -182,7 +197,7 @@ upper = triu(obj,k)
 The optional diagonal offset is a finite integer scalar. Invalid offsets use
 `<dynamic-class>:InvalidTriangularPart`.
 
-### <span id="pdbase-flip"></span>`flip`, <span id="pdbase-fliplr"></span>`fliplr`, and <span id="pdbase-flipud"></span>`flipud`
+### <span id="pdbase-flip"></span>`flip`, <span id="pdbase-fliplr"></span>`fliplr`, And <span id="pdbase-flipud"></span>`flipud`
 
 ```matlab
 out = flip(obj)
@@ -216,9 +231,9 @@ out = repmat(obj,rows,columns)
 Only one scalar or exactly two positive integer repeat counts are supported.
 Errors use `<dynamic-class>:InvalidRepmat`.
 
-## Direct base concatenation boundary
+## Direct Base Concatenation Boundary
 
-### <span id="pdbase-cat"></span>`cat`, <span id="pdbase-horzcat"></span>`horzcat`, and <span id="pdbase-vertcat"></span>`vertcat`
+### <span id="pdbase-cat"></span>`cat`, <span id="pdbase-horzcat"></span>`horzcat`, And <span id="pdbase-vertcat"></span>`vertcat`
 
 ```matlab
 cat(dim,obj1,obj2)
@@ -232,7 +247,94 @@ the overloaded payload `size` and `numel` protocols. `pdmat` and `pdvar`
 override this boundary with coefficient-wise concatenation after grid,
 degree, shape, and rate-row alignment.
 
-## Shared limitations
+## Scalar Scaling And Division
+
+### <span id="pdbase-times"></span>`times`, <span id="pdbase-rdivide"></span>`rdivide`, <span id="pdbase-ldivide"></span>`ldivide`, <span id="pdbase-mrdivide"></span>`mrdivide`, And <span id="pdbase-mldivide"></span>`mldivide`
+
+```matlab
+out = obj .* s
+out = s .* obj
+out = obj ./ s
+out = obj / s
+out = s .\ obj
+out = s \ obj
+```
+
+`s` is a finite real numeric scalar. `times` returns the object that `obj * s`
+produces, and each division form returns `obj * (1/s)`. The dynamic class,
+grid, degree, rate rows, and metadata follow the scalar product of the derived
+class. A zero, `NaN`, infinite, or complex divisor raises
+`<dynamic-class>:InvalidDivisor`. Division by an object, a matrix, or a scalar
+object, a scalar numerator, and `times` of two objects or an object with a
+matrix raise `<dynamic-class>:UnsupportedOperator`. For `pdmat` and `pdvar`, a `.*` with a `NaN`, infinite, or complex scalar passes to `mtimes`
+and raises `<class>:InvalidMultiplication`.
+
+```matlab
+A = pdbase({[0 1]}, [2 2], 0);
+try
+    A / 0;
+catch err
+    divisorId = err.identifier
+end
+```
+
+```text
+divisorId = 'pdbase:InvalidDivisor'
+```
+
+## Unsupported Operations
+
+These maps lack a cell-wise Bernstein meaning, so each call fails explicitly
+instead of returning the object unchanged. The identifier prefix is the class of
+the first gridded operand.
+
+```matlab
+A < B
+A > B
+A ~= B
+A .^ p
+A ^ p
+kron(A, B)
+circshift(A, k)
+permute(A, order)
+ipermute(A, order)
+```
+
+| Symbol | Call form | Identifier |
+| :--- | :--- | :--- |
+| <span id="pdbase-lt"></span>`lt` | `obj < other` | `<dynamic-class>:UnsupportedOperator` |
+| <span id="pdbase-gt"></span>`gt` | `obj > other` | `<dynamic-class>:UnsupportedOperator` |
+| <span id="pdbase-ne"></span>`ne` | `obj ~= other` | `<dynamic-class>:UnsupportedOperator` |
+| <span id="pdbase-power"></span>`power` | `obj .^ p` | `<dynamic-class>:UnsupportedOperator` |
+| <span id="pdbase-mpower"></span>`mpower` | `obj ^ p` | `<dynamic-class>:UnsupportedOperator` |
+| <span id="pdbase-kron"></span>`kron` | `kron(obj,other)` | `<dynamic-class>:UnsupportedOperation` |
+| <span id="pdbase-circshift"></span>`circshift` | `circshift(obj,shift)` | `<dynamic-class>:UnsupportedOperation` |
+| <span id="pdbase-permute"></span>`permute` | `permute(obj,order)` | `<dynamic-class>:UnsupportedOperation` |
+| <span id="pdbase-ipermute"></span>`ipermute` | `ipermute(obj,order)` | `<dynamic-class>:UnsupportedOperation` |
+
+Build a `pdlmi` with `<=`, `>=`, or `==` for comparisons. The derived classes
+document the same maps on their algebra pages.
+
+```matlab
+A = pdbase({[0 1]}, [2 3], 0);
+try
+    kron(A, A);
+catch err
+    kronId = err.identifier
+end
+try
+    A < A;
+catch err
+    lessId = err.identifier
+end
+```
+
+```text
+kronId = 'pdbase:UnsupportedOperation'
+lessId = 'pdbase:UnsupportedOperator'
+```
+
+## Shared Limitations
 
 - Function-only `pdmat` objects lack a coefficient tree for these maps and
   raise `pdmat:FunctionOnlyAlgebra`.
@@ -247,4 +349,4 @@ degree, shape, and rate-row alignment.
 [`pdmat structural operations`](/GriD-LMIA/documents/reference/pdmat/structural-operations/) ·
 [`pdvar structural operations`](/GriD-LMIA/documents/reference/pdvar/structural-operations/) ·
 [`pdbase evaluation and elevation`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/) ·
-[`protected backend utilities`](/GriD-LMIA/documents/reference/bernstein-utilities/)
+[`protected backend utilities`](/GriD-LMIA/documents/reference/bernstein-utilities/) · [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/)

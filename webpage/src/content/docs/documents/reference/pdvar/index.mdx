@@ -5,7 +5,13 @@ description: Continuous YALMIP-backed Bernstein decision expressions.
 
 import ApiInventory from "../../../../../components/ApiInventory.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference-index/">Reference</a><span>/</span><span>pdvar</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <span>pdvar</span>
+</nav>
 
 `pdvar` creates gridded YALMIP-backed Bernstein decision expressions. It is method-superior to `pdmat` and `sdpvar`, so mixed known, numeric, symbolic, and decision algebra dispatches through `pdvar`.
 
@@ -17,7 +23,7 @@ import ApiInventory from "../../../../../components/ApiInventory.astro";
 | :--- | :--- |
 | [`pdvar constructor`](/GriD-LMIA/documents/reference/pdvar/constructor/) | Create continuous decision expressions of any nonnegative Bernstein degree. |
 
-### Differentiation and inspection
+### Differentiation And Inspection
 
 | Reference | Task |
 | :--- | :--- |
@@ -26,14 +32,14 @@ import ApiInventory from "../../../../../components/ApiInventory.astro";
 | [`bernTable`](/GriD-LMIA/documents/reference/pdvar/berntable/) | Inspect symbolic coefficient rows and rate vertices. |
 | [`value`](/GriD-LMIA/documents/reference/pdvar/value/) | Convert assigned coefficients to known `pdmat` data. |
 
-### Algebra and matrix operations
+### Algebra And Matrix Operations
 
 | Reference | Task |
 | :--- | :--- |
-| [`Algebra`](/GriD-LMIA/documents/reference/pdvar/algebra/) | Build affine sums, differences, and supported products. |
+| [`Algebra`](/GriD-LMIA/documents/reference/pdvar/algebra/) | Build affine sums, differences, and supported products. Scale and divide by a scalar, and review the unsupported operations. |
 | [`Structural operations`](/GriD-LMIA/documents/reference/pdvar/structural-operations/) | Reshape, reduce, assemble, and reorder symbolic payloads. |
 | [`Indexing and inspection`](/GriD-LMIA/documents/reference/pdvar/indexing-and-inspection/) | Index, assign, structurally compare, display, and inspect payload shape. |
-| [`Legacy matrix-operations overview`](/GriD-LMIA/documents/reference/pdvar/matrix-operations/) | Forward old per-symbol anchors to the focused pages. |
+| [`Matrix operations overview`](/GriD-LMIA/documents/reference/pdvar/matrix-operations/) | Follow the old per-symbol anchors to the Algebra, Structural operations, and Indexing and inspection pages. |
 
 ### Constraints
 
@@ -48,10 +54,10 @@ import ApiInventory from "../../../../../components/ApiInventory.astro";
 solver choice and `optimize` call.
 Its common matrix operations are centralized in `pdbase`, but every inherited
 operation remains documented here with `pdvar` symbolic and rate-aware
-behavior.
+behavior. A `pdvar` holds decision variables, so `plot(P)` raises `pdvar:UnsupportedPlot`. Plot `value(P)` after the solver assigns the decisions, and see the [`pdvar` unsupported operations](/GriD-LMIA/documents/reference/pdvar/algebra/#unsupported-operations).
 
 ## See Also
 
-[`pdvar constructor`](/GriD-LMIA/documents/reference/pdvar/constructor/) · [`storage and evaluation`](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/) · [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) · [`pdlmi`](/GriD-LMIA/documents/reference/pdlmi/)
+[`pdvar constructor`](/GriD-LMIA/documents/reference/pdvar/constructor/) · [`storage and evaluation`](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/) · [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) · [`pdlmi`](/GriD-LMIA/documents/reference/pdlmi/) · [Lyapunov Example](/GriD-LMIA/examples/solver-smoke/#parameter-dependent-lyapunov-variable) · [Block PD-LMI Example](/GriD-LMIA/examples/solver-smoke/#block-pd-lmi-objective) · [Face Continuity And Cell-Wise Differentiation](/GriD-LMIA/documents/math/bernstein-polynomial/#localvalues-face-continuity-and-cell-wise-differentiation) · [Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/)
 
 <ApiInventory owner="pdvar" />

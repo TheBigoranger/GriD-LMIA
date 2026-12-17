@@ -8,6 +8,8 @@ import CertificateNavigation from "../../../../../components/CertificateNavigati
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdlmi/">pdlmi</a>
   <span>/</span>
   <span>usePutinar</span>
@@ -81,6 +83,18 @@ Thus the method creates non-strict constraints. A theoretical
 $S^{(\vect c)}\succ0$ condition requires an explicit $\varepsilon I$
 margin in the residual.
 
+In one parameter the stored list holds two PSD blocks and $M_1+1$ identities for $M_1=2r_1$ with $r_1\ge1$, and two PSD blocks and $2r_1+2$ identities for $M_1=2r_1+1$. For $\ell\ge2$ the stored identity on each cell and rate row is
+
+$$
+S^{(\vect c)}=Z_{\vect r}^\top Q_0Z_{\vect r}+\sum_{s=1}^{\ell}g_s\,Z_{\vect r-\vect e_s}^\top Q_sZ_{\vect r-\vect e_s},
+\qquad
+g_s=\alpha_s(1-\alpha_s),
+\qquad
+Q_0,Q_s\succeq0,
+$$
+
+matched coefficientwise at tensor degree $2\vect r$, so it stores $\prod_{s=1}^{\ell}(2r_s+1)$ identities. For scalar data with $\vect M=(3,1)$ and $\vect r=(2,1)$ the PSD blocks have dimensions $6$, $4$, and $3$, and the identities number $15$, so the list holds $18$ constraints. In one parameter, the [Markov–Lukács page](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/#why-the-one-parameter-forms-are-exact) shows that for scalar residuals the default order is exact, so an explicit order above the minimum certifies the same residuals. In several parameters the minimum order is the first level of a hierarchy of sufficient certificates.
+
 ## Arguments
 
 | Input | Description |
@@ -122,6 +136,29 @@ putinarFromPolya.PutinarOrder
 length(Fputinar)
 ```
 
+```text
+ans = logical
+   0
+
+ans = 0
+ans = 3
+ans = logical
+   1
+
+ans = 1
+ans = 5
+ans = 2
+ans = 7
+ans = logical
+   0
+
+ans = logical
+   1
+
+ans = 1
+ans = 5
+```
+
 For the degree-two scalar residual, order one stores two PSD blocks followed
 by three exact coefficient identities. Order two stores two PSD blocks
 followed by five identities. Selecting Putinar from `polya` returns to the
@@ -147,13 +184,21 @@ $$
 \vect r-\vect e_2=(1,1).
 $$
 
-Their contributions are matched to the $3\times5$ tensor of 15 target
-coefficients. This assembly diagram makes the unequal parameter orders
-explicit while keeping session-dependent YALMIP variable names outside the presentation.
+| Term | Gram degree | PSD dimension |
+| :--- | :--- | :--- |
+| $S_0$ | $(1,2)$ | $2\cdot3=6$ |
+| $S_1$ | $(0,2)$ | $1\cdot3=3$ |
+| $S_2$ | $(1,1)$ | $2\cdot2=4$ |
+
+The three blocks contribute to one $3\times5$ tensor of 15 exact target
+identities. The table keeps the unequal parameter orders explicit while keeping
+session-dependent YALMIP variable names outside the presentation.
 
 ## Validation And Errors
 
 - A malformed `order` raises `pdlmi:InvalidPutinarOrder`.
+- More than one positional input raises `pdlmi:InvalidApplyOptions`.
+- A repeated, misplaced, or malformed `ValidationMode` pair raises `pdlmi:InvalidValidationMode`.
 - A valid integer below $\lfloor m/2\rfloor$ in one parameter or $\lceil m/2\rceil$ in two or more parameters raises `pdlmi:PutinarOrderTooLow`.
 - Semidefinite and entry-wise inequalities retain their original global mode.
 - Equality is direct-only. This method raises `pdlmi:UnsupportedEqualityCertificate` before validating `order`.
@@ -177,9 +222,10 @@ share the one-parameter parity rule and default order.
 ## See Also
 
 [`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) ·
+[`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) ·
 [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) ·
 [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) ·
 [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) ·
 [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) ·
 [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) ·
-[`SOS Certificates`](/GriD-LMIA/documents/math/sos-certificates/)
+[Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) · [Replacement States Example](/GriD-LMIA/examples/certificate-selection/#default-higher-order-and-replacement-states)

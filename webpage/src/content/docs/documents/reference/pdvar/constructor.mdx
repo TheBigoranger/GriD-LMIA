@@ -8,9 +8,11 @@ import CallGraph from "../../../../../components/CallGraph.astro";
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a>
   <span>/</span>
-  <span>constructor</span>
+  <span>Constructor</span>
 </nav>
 
 Cell indices, local coordinates, and modeled degree $\vect m$ follow the
@@ -93,13 +95,13 @@ Unsupported public options: `IsContinuous` and `ContainsDecision`.
 ## Numeric Data And Grid Boundaries
 
 Grid vectors must be finite, real, and strictly increasing, with at least two
-nodes and a finite width for each interval. Integer vectors are converted to
-`double`. Adjacent nodes that collapse during conversion are rejected with
+nodes and a finite width for each interval. Integer and `single` vectors are
+converted to `double`. Adjacent nodes that collapse during conversion are rejected with
 `pdvar:InvalidGridVector`. Integer metadata such as `Degree` remains supported.
 
 Numeric coefficient payloads and numeric algebra or assignment constants must
 use `double` or `single`. Convert integer payloads explicitly. Numeric
-arithmetic validation also rejects integer zero.
+arithmetic validation also rejects integer zero. Single-precision payloads and operands enter as `double`.
 
 ## Direction-Wise Continuity
 
@@ -120,6 +122,14 @@ continuation across that direction. Tensor products combine the directional
 controls for each independent matrix entry. These controls generally differ
 from values at grid nodes. `LocalValues` contains their extracted Bernstein
 coefficients.
+
+For $0\le r_s<m_s$ and $N_s>1$, the controls $x_0,\ldots,x_{n_s-1}$ are the coefficients of the degree-$m_s$ spline on the clamped knot vector that repeats each interior node $m_s-r_s$ times. The Bernstein row of cell $c_s$ is a fixed numeric function of the $m_s+1$ controls it touches,
+
+$$
+\vect{b}^{(c_s)}=E^{(c_s)}\left(x_{(c_s-1)(m_s-r_s)},\ldots,x_{(c_s-1)(m_s-r_s)+m_s}\right)^\top,
+$$
+
+where $E^{(c_s)}$ comes from knot insertion and depends only on ratios of knot differences. Tensor directions apply their maps one axis at a time. For the cubic decision below, with cell widths $1$ and $2$, the first cell stores $(x_0,x_1,x_2,s)$ and the second stores $(s,x_3,x_4,x_5)$ with $s=(2x_2+x_3)/3$, and both one-sided first derivatives at the seam equal $x_3-x_2$.
 
 ```matlab
 yalmip('clear')
@@ -202,7 +212,7 @@ and coefficient storage stay synchronized.
 
 ## Examples
 
-### Default symmetric square variable
+### Default Symmetric Square Variable
 
 ```matlab
 yalmip('clear')
@@ -244,7 +254,7 @@ ans =
     "decision"
 ```
 
-### Rectangular full variable
+### Rectangular Full Variable
 
 ```matlab
 yalmip('clear')
@@ -261,7 +271,7 @@ ans =
      0
 ```
 
-### Rate metadata
+### Rate Metadata
 
 ```matlab
 yalmip('clear')
@@ -279,7 +289,7 @@ ans =
     -3     4
 ```
 
-### Direction-wise degree and a constant axis
+### Direction-Wise Degree And A Constant Axis
 
 ```matlab
 yalmip('clear')
@@ -309,6 +319,8 @@ three-term tensor expression and its constant factor along the second axis.
 - Nonsquare `"symmetric"` variables raise `pdvar:InvalidStructure`.
 - Negative, noninteger, nonfinite, malformed, or wrong-length constructor
   degrees raise `pdvar:InvalidDegree`.
+- A repeated `Degree` or `RateBounds` option raises `pdvar:DuplicateOption`, like a repeated `Continuity` option.
+- `pdvar` takes no `LocalValues` argument. Its coefficients are always fresh decisions. Use `pdmat` for explicit data.
 - An explicit multidimensional scalar expands uniformly and warns
   `pdvar:ScalarDegreeExpansion`. Omitted defaults and one-dimensional forms are
   silent.
@@ -318,4 +330,4 @@ three-term tensor expression and its constant factor along the second axis.
 
 ## See Also
 
-[`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) · [`pdvar matrix operations`](/GriD-LMIA/documents/reference/pdvar/matrix-operations/) · [`pdbase`](/GriD-LMIA/documents/reference/pdbase/)
+[`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) · [`pdvar matrix operations`](/GriD-LMIA/documents/reference/pdvar/matrix-operations/) · [`pdbase`](/GriD-LMIA/documents/reference/pdbase/) · [Lyapunov Example](/GriD-LMIA/examples/solver-smoke/#parameter-dependent-lyapunov-variable) · [Block PD-LMI Example](/GriD-LMIA/examples/solver-smoke/#block-pd-lmi-objective) · [Face Continuity And Cell-Wise Differentiation](/GriD-LMIA/documents/math/bernstein-polynomial/#localvalues-face-continuity-and-cell-wise-differentiation) · [Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/)

@@ -5,9 +5,19 @@ description: Complete symbolic indexing, assignment, shape, equality, display, a
 
 import MatrixGlyphDiagram from "../../../../../components/MatrixGlyphDiagram.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdvar/matrix-operations/">matrix operations</a><span>/</span><span>indexing and inspection</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdvar/matrix-operations/">Matrix Operations</a>
+  <span>/</span>
+  <span>Indexing And Inspection</span>
+</nav>
 
-## <span id="pdvar-subsref"></span>`subsref` and <span id="pdvar-end"></span>`end`
+## <span id="pdvar-subsref"></span>`subsref` And <span id="pdvar-end"></span>`end`
 
 ```matlab
 block = P(rows,columns)
@@ -29,8 +39,55 @@ P(rows,columns) = compatibleDecisionOrKnownValue
 
 Assignment accepts compatible numeric, affine `sdpvar`, `pdmat`, or `pdvar`
 blocks and preserves grid, degree, ordinary/rate row structure, and rate
-bounds. Dot and brace assignment are rejected with
-`pdvar:UnsupportedAssignment`.
+bounds. A `pdmat` destination with a decision right-hand side raises `pdmat:UnsupportedAssignment`.
+
+Unsupported forms raise identifiers that name the failed step.
+
+| Form | Identifier |
+| :--- | :--- |
+| `P(3)` read, or a selector outside `:`, in-range integers, or a logical vector of the indexed length | `pdvar:InvalidSubscript` |
+| `P(3) = 1`, a subscript count other than two, or an incompatible or nonlinear right-hand side | `pdvar:InvalidAssignment` |
+| `P(1,:) = []` deletion or `P(1,1).Degree = 2` chained assignment | `pdvar:UnsupportedAssignment` |
+| `P.Degree = 2` property assignment, which bypasses `subsasgn` | `MATLAB:class:SetProhibited` |
+| A `pdvar` assigned into a `pdmat` | `pdmat:UnsupportedAssignment` |
+
+```matlab
+yalmip('clear')
+V = pdvar(2, 3, {[0 1]}, "full");
+try
+    V(3);
+catch err
+    linearReadId = err.identifier
+end
+try
+    V(3) = 1;
+catch err
+    linearWriteId = err.identifier
+end
+try
+    V(1, :) = [];
+catch err
+    deleteId = err.identifier
+end
+try
+    V(1, 1).Degree = 2;
+catch err
+    chainedId = err.identifier
+end
+try
+    V.Degree = 2;
+catch err
+    propertyId = err.identifier
+end
+```
+
+```text
+linearReadId = 'pdvar:InvalidSubscript'
+linearWriteId = 'pdvar:InvalidAssignment'
+deleteId = 'pdvar:UnsupportedAssignment'
+chainedId = 'pdvar:UnsupportedAssignment'
+propertyId = 'MATLAB:class:SetProhibited'
+```
 
 ```matlab
 yalmip('clear')
@@ -65,7 +122,7 @@ X = sdpvar(1,2,'full');
 R = C*X;
 ```
 
-## Payload shape
+## Payload Shape
 
 ### <span id="pdvar-size"></span>`size`
 
@@ -75,7 +132,7 @@ shape = size(P)
 extent = size(P,dim)
 ```
 
-### <span id="pdvar-numel"></span>`numel`, <span id="pdvar-ndims"></span>`ndims`, <span id="pdvar-length"></span>`length`, <span id="pdvar-height"></span>`height`, and <span id="pdvar-width"></span>`width`
+### <span id="pdvar-numel"></span>`numel`, <span id="pdvar-ndims"></span>`ndims`, <span id="pdvar-length"></span>`length`, <span id="pdvar-height"></span>`height`, And <span id="pdvar-width"></span>`width`
 
 ```matlab
 entryCount = numel(P)
@@ -115,7 +172,7 @@ selfEqual =
    1
 ```
 
-## <span id="pdvar-disp"></span>`disp` and <span id="pdvar-display"></span>`display`
+## <span id="pdvar-disp"></span>`disp` And <span id="pdvar-display"></span>`display`
 
 ```matlab
 disp(P)
@@ -132,7 +189,7 @@ for stable row-oriented diagnostics.
 The inherited MATLAB protocol returns one so an indexed `pdvar` stays a scalar
 object for chained dot access. Modeling uses the documented public operations.
 
-## Validation, limitations, and See Also
+## Validation, Limitations, And See Also
 
 Malformed subscripts and incompatible assignments use `pdvar`-owned errors.
 Indexing addresses payload entries while cells, labels, derivative rows, and
@@ -140,4 +197,4 @@ solver state remain unchanged.
 
 [`storage and evaluation`](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/) ·
 [`comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) ·
-[`pdbase indexing protocol`](/GriD-LMIA/documents/reference/pdbase/indexing-protocol/)
+[`pdbase indexing protocol`](/GriD-LMIA/documents/reference/pdbase/indexing-protocol/) · [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/)

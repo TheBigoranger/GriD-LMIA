@@ -16,12 +16,11 @@ import { referenceEntries, referenceGroups } from "../data/reference-index.js";
     <tbody>
       {referenceGroups.map((group) => {
         const entries = referenceEntries.filter((entry) => entry.group === group.id);
-        const overview = entries[0];
         return (
           <tr>
             <th scope="row">{group.label}</th>
             <td data-label="Description">{group.description}</td>
-            <td data-label="Overview"><a href={`${overview?.href ?? "/GriD-LMIA/documents/reference-index/"}`}>Open {group.label} overview</a></td>
+            <td data-label="Overview"><a href={group.overview.href}>Open {group.overview.label}</a></td>
             <td data-label="Indexed entries">{entries.length} indexed entries</td>
           </tr>
         );

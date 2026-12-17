@@ -904,7 +904,7 @@ async function auditWelcomeRoot(browser, origin, failures) {
         welcome.infoDirection !== "column" ||
         JSON.stringify(welcome.infoOrder) !== JSON.stringify([
           "Author and maintainer",
-          "Latest in v1.5.2",
+          "Latest in v1.6.0",
           "Cite GriD-LMIA",
         ]) ||
         !["about", "version-history", "citing"].every((route) =>
@@ -923,7 +923,7 @@ async function auditWelcomeRoot(browser, origin, failures) {
         welcome.targetCount !== 1 ||
         welcome.targetDisplayCount !== 1 ||
         welcome.targetMathCount !== 1 ||
-        !welcome.targetTex.includes("\\dot\\rho_s F_{k,s}(\\vect\\rho)") ||
+        !welcome.targetTex.includes("T_{k,s}(\\vect\\rho)\\dot\\rho_s") ||
         !welcome.targetTex.includes("\\forall(\\vect\\rho,\\dot{\\vect\\rho})\\in\\mathcal P\\times\\mathcal R.") ||
         (welcome.targetNeedsScroll && !welcome.targetScrollActive) ||
         (viewport.width === 1440 && welcome.targetNeedsScroll) ||

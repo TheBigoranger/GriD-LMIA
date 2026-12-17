@@ -18,15 +18,11 @@ const wrapCompounds = (value) => escapeHtml(positivePunctuation(value)).replace(
 );
 
 const routeOf = (href) => href.split("#", 1)[0];
-const anchorOf = (href) => href.includes("#") ? href.slice(href.indexOf("#") + 1) : "";
-const titleCase = (value) => value
-  .replace(/[-_]/g, " ")
-  .replace(/\b\w/g, (character) => character.toUpperCase());
 
-function familyLabel(route, entries) {
-  const overview = entries.find((entry) => !anchorOf(entry.href) && entry.href === route);
-  if (overview) return overview.name;
-  return titleCase(route.split("/").filter(Boolean).at(-1) ?? "Reference page");
+// A family link names its page after the group's own overview or inventory label.
+function familyLabel(route, group) {
+  if (group.overview.href === route) return group.overview.label;
+  return group.inventoryLabel ?? `${group.label} reference`;
 }
 
 function symbolList(entries) {
@@ -36,12 +32,12 @@ function symbolList(entries) {
 </li>`).join("\n");
 }
 
-function family(route, familyEntries) {
+function family(route, familyEntries, group) {
   const singleEntry = familyEntries.length === 1 ? familyEntries[0] : undefined;
   const count = `${familyEntries.length} symbol${familyEntries.length === 1 ? "" : "s"}`;
   const primaryLink = singleEntry
     ? `<a class="reference-index__direct-symbol" href="${singleEntry.href}"><code>${escapeHtml(singleEntry.name)}</code></a>`
-    : `<a class="reference-index__page" href="${route}">${escapeHtml(familyLabel(route, familyEntries))}</a>`;
+    : `<a class="reference-index__page" href="${route}">${escapeHtml(familyLabel(route, group))}</a>`;
   const content = singleEntry
     ? `<div class="reference-index__direct-meta">
 <span>${escapeHtml(singleEntry.type)}</span>
@@ -83,17 +79,19 @@ function groupSection(group) {
 <span>${entries.length} indexed entries</span>
 </summary>
 <div class="reference-index__families">
-${familiesOf(entries).map(([route, familyEntries]) => family(route, familyEntries)).join("\n")}
+${familiesOf(entries).map(([route, familyEntries]) => family(route, familyEntries, group)).join("\n")}
 </div>
 </details>`;
 }
 
 const body = `---
-title: Reference Lookup
+title: API Lookup
 description: Generated lookup for implemented GriD-LMIA reference pages and symbols.
 ---
 
-<p>${wrapCompounds("This generated lookup groups every reference-page family by its package role. A one-symbol family links directly to that symbol; multi-symbol families keep their direct symbol and anchor links in one compact disclosure. The source data lives in ")}<code>src/data/reference-index.js</code>${wrapCompounds("; regenerate this page with ")}<code>{"npm --prefix webpage run generate:index"}</code>.</p>
+<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/#reference">Reference</a><span>/</span><span>API Lookup</span></nav>
+
+<p>${wrapCompounds("This generated lookup groups every reference-page family by its package role. A one-symbol family links directly to that symbol; multi-symbol families keep their direct symbol and anchor links in one compact disclosure. Start from the ")}<a href="/GriD-LMIA/documents/reader-aids/">task and diagnostic lookup</a>${wrapCompounds(" when the question begins with a modeling task. The source data lives in ")}<code>src/data/reference-index.js</code>${wrapCompounds("; regenerate this page with ")}<code>{"npm --prefix webpage run generate:index"}</code>.</p>
 
 <div class="reference-index">
 ${referenceGroups.map(groupSection).join("\n")}

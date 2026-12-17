@@ -17,7 +17,7 @@ const { selected, showSections = true } = Astro.props;
       <a
         class:list={{ selected: isSelected }}
         aria-current={isSelected ? "page" : undefined}
-        href={showSections ? `#${item.anchor}` : `${base}${item.detailRoute}`}
+        href={showSections ? `#${item.anchor}` : `${base}${item.apiRoute}`}
       >
         <strong>{item.label}</strong>
         <code>{item.command}</code>
@@ -33,7 +33,7 @@ const { selected, showSections = true } = Astro.props;
         <h2>{item.label}</h2>
         <code class="certificate-command">{item.command}</code>
         <p>{item.description}</p>
-        <a href={`${base}${item.detailRoute}`}>Open the full {item.label} API reference →</a>
+        <a href={`${base}${item.apiRoute}`}>Open the full {item.label} API reference →</a>
       </section>
     ))}
   </div>

@@ -3,7 +3,15 @@ title: Protected pdbase Backend Utilities
 description: Current protected elevation, product, storage, rate-row, indexing, and reconstruction methods.
 ---
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdbase/">pdbase</a><span>/</span><span>protected backend utilities</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdbase/">pdbase</a>
+  <span>/</span>
+  <span>Bernstein Backend Utilities</span>
+</nav>
 
 These methods are protected implementation utilities for maintainers. The public
 modeling API enters them through the owning class methods. The current
@@ -35,9 +43,13 @@ Maps one function over every coefficient payload in the nested storage tree.
 
 Normalizes two-dimensional numeric, logical, colon, and `end` matrix subscripts with caller-owned errors.
 
+## <span id="pdbase-chkscalarcmp"></span>`chkScalarCmp`
+
+Raises `<dynamic-class>:AmbiguousScalarComparison` when a square `n × n` object (`n > 1`) meets a nonzero real finite scalar or a nonzero `1 × 1` `pdmat` in `<=`, `>=`, or `==`. Zero scalars, nonsquare objects, `1 × 1` objects, and invalid scalars (`NaN`, `Inf`, complex) skip the check, and the operation-owned error handles the invalid scalars. The `eq`, `ge`, and `le` methods of `pdmat` and `pdvar` call it before subtraction. See [scalar operands](/GriD-LMIA/documents/reference/pdmat/comparisons/#scalar-operands).
+
 ## <span id="pdbase-mergegrid"></span>`mergeGrid`
 
-Checks compatible parameter bounds and constructs the sorted union of interior grid nodes before cell-wise algebra.
+Checks compatible parameter bounds and constructs the sorted union of interior grid nodes before cell-wise algebra. Interior nodes within `8*eps` times the larger absolute outer bound of a kept neighbor or of a parameter bound count as one node.
 
 Ordinary coefficient data are re-expressed on this grid by
 [`helper.refineVals`](/GriD-LMIA/documents/reference/shared-helpers/#helper-refinevals),

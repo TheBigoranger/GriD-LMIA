@@ -10,7 +10,17 @@ import AdditionExplorer from "../../../../../components/AdditionExplorer.tsx";
 import MultiplicationExplorer from "../../../../../components/MultiplicationExplorer.tsx";
 import { Aside } from "@astrojs/starlight/components";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdmat/matrix-operations/">matrix operations</a><span>/</span><span>algebra</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdmat/matrix-operations/">Matrix Operations</a>
+  <span>/</span>
+  <span>Algebra</span>
+</nav>
 
 Every operation acts on the matrix payload stored at each local Bernstein label. The returned `pdmat` preserves known-data semantics and exposes the aligned grid, degree, and payload shape through its properties.
 
@@ -19,8 +29,41 @@ Every operation acts on the matrix payload stored at each local Bernstein label.
 Numeric operands require finite real `double` or `single` matrices. Convert
 integer constants explicitly, including integer zero. Existing shape, function-only,
 decision-linearity, and rate-row checks still apply before shortcuts.
+Single-precision operands enter as `double`, so mixed single and double arithmetic keeps double precision.
 Adding or subtracting a zero coefficient object preserves the compatible
 refined grid and rate metadata even when all coefficient values are zero.
+
+## Scalar Objects
+
+A `1 × 1` `pdmat` expands like a numeric scalar in `+`, `-`, `[A, a]`, `[A; a]`,
+and entry-wise comparisons. The matrix operand sets the result size, and the
+usual common refinement merges the two grids and degrees. A zero `1 × 1`
+operand expands too, so `A + a` takes the size of `A` even when every
+coefficient of `a` is zero.
+
+```matlab
+a = pdmat({[0 2 3]}, @(x) 1 + x, Degree=1);
+A = pdmat({[0 1 3]}, @(x) [x^2 1; 2 -x], Degree=2);
+S = A + a;
+size(S)
+S.GridInfo.Vectors{1}
+S.evaluate(2)
+```
+
+```text
+ans = 1×2 double
+     2     2
+
+ans = 1×4 double
+     0     1     2     3
+
+ans = 2×2 double
+     7     4
+     5     1
+```
+
+The merged grid has the nodes of both operands, and `S.evaluate(2)` is
+`[4 1; 2 -2] + 3`.
 
 ## Continuity And Exact Refinement
 
@@ -40,7 +83,7 @@ refinement uses each source cell's own coefficients at a shared boundary. A gene
 coefficient object is constant within each cell, while constructor-created
 `pdvar(..., Degree=0)` shares one decision across the grid.
 
-## <span id="pdmat-plus"></span><span id="pdmat-minus"></span><span id="pdmat-uplus"></span><span id="pdmat-uminus"></span>Add, subtract, and align coefficients
+## <span id="pdmat-plus"></span><span id="pdmat-minus"></span><span id="pdmat-uplus"></span><span id="pdmat-uminus"></span>Add, Subtract, And Align Coefficients
 
 ```matlab
 S = A + B; D = A - B; U = +A; N = -A;
@@ -54,7 +97,7 @@ coefficient.
 
 <CallGraph family="alignment" caption="Binary algebra aligns grids, rate bounds, and every degree component before cell-row assembly." links={[
   { href: "/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#shared-grid-and-degree-alignment", label: "Alignment mathematics" },
-  { href: "#pdmat-plus", label: "plus and minus API" },
+  { href: "#pdmat-plus", label: "Plus And Minus API" },
   { href: "/GriD-LMIA/documents/reference/pdvar/algebra/", label: "pdvar algebra" },
 ]} />
 
@@ -82,7 +125,7 @@ $$
 
 <MatrixGlyphDiagram before={[["a₀", "½(a₀+a₁)", "a₁"], ["b₀", "b₁", "b₂"]]} after={[["a₀+b₀", "½(a₀+a₁)+b₁", "a₁+b₂"]]} beforeLabel="degree-elevated rows" afterLabel="coefficient sum" caption="Degree elevation changes the representation, not the polynomial; addition then combines aligned local labels." />
 
-If compatible operands have different interior nodes, their sorted union is the common refinement. Grid refinement and degree elevation are independent alignment steps.
+If compatible operands have different interior nodes, their sorted union is the common refinement. Nodes that differ only by rounding noise, within `8*eps` times the larger absolute outer bound, count as one node, so `0.3` and `0.1+0.2` give one interior node. Grid refinement and degree elevation are independent alignment steps.
 
 <Aside type="note" title="Implementation remark: exact addition alignment">
 `plus` and `minus` first form the sorted-union refinement of compatible grid vectors and
@@ -92,7 +135,7 @@ coefficient by coefficient. Neither alignment stage samples the represented
 function.
 </Aside>
 
-### Different grids and direction-wise degrees
+### Different Grids And Direction-Wise Degrees
 
 The two alignment stages are visible together in this example. `A` is affine
 only along the first parameter, while `B` is quadratic only along the second.
@@ -128,14 +171,14 @@ for physical-cell refinement and
 [`elevate`](/GriD-LMIA/documents/reference/pdmat/elevate/) for the
 componentwise coefficient transform.
 
-### Numerical addition explorer
+### Numerical Addition Explorer
 
 Edit either one-cell coefficient row. The explorer elevates both rows exactly
 to their common degree, then displays and plots the aligned operands and sum.
 
 <AdditionExplorer client:visible />
 
-## <span id="pdmat-mtimes"></span>Multiply in Bernstein coefficient space
+## <span id="pdmat-mtimes"></span>Multiply In Bernstein Coefficient Space
 
 <CallGraph family="multiplication" caption="mtimes selects coefficient convolution or the affine sdpvar bridge while preserving written matrix order." links={[
   { href: "/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#normalized-product-identity", label: "Product mathematics" },
@@ -273,14 +316,57 @@ mixedDegrees =
 
 <MultiplicationDiagram />
 
-### Numerical multiplication explorer
+### Numerical Multiplication Explorer
 
 The weighted convolution below uses the same normalized Bernstein rule as
 `pdmat.mtimes` and preserves the written factor order.
 
 <MultiplicationExplorer client:visible />
 
-## Validation and operation boundaries
+## <span id="pdmat-times"></span><span id="pdmat-rdivide"></span><span id="pdmat-ldivide"></span><span id="pdmat-mrdivide"></span><span id="pdmat-mldivide"></span>Scale And Divide By A Scalar
+
+```matlab
+B = A .* s;   B = s .* A;
+B = A / s;    B = A ./ s;
+B = s \ A;    B = s .\ A;
+```
+
+`s` is a finite real numeric scalar. `A .* s` and `s .* A` return the same
+`pdmat` as `A * s`. The four division forms return `A * (1/s)`, so every
+coefficient matrix, grid, degree, and continuity bound follows the scalar
+product. A scalar divisor divides the object from either side.
+
+```matlab
+A = pdmat({[0 1]}, {2, 4}, Degree=1);
+B = A / 2;
+C = 3 .* A;
+Bcoefficients = cell2mat(B.coeffs(1))
+Ccoefficients = cell2mat(C.coeffs(1))
+try
+    3 / A;
+catch err
+    err.identifier
+end
+```
+
+```text
+Bcoefficients = 1×2 double
+     1     2
+
+Ccoefficients = 1×2 double
+     6    12
+
+ans = 'pdmat:UnsupportedOperator'
+```
+
+A zero, `NaN`, infinite, or complex divisor raises `pdmat:InvalidDivisor`.
+Division by an object, a matrix, or a `1 × 1` `pdmat`, and a scalar numerator
+such as `3 / A`, raise `pdmat:UnsupportedOperator`. Use `*` for matrix products.
+Element-wise `.*` of two objects or of an object with a matrix raises the same
+identifier. A `.*` with a `NaN`, infinite, or complex scalar passes to `mtimes`
+and raises `pdmat:InvalidMultiplication`.
+
+## Validation And Operation Boundaries
 
 - Coefficient algebra requires Bernstein evidence and rejects function-only objects.
 - Physical bounds and matrix dimensions must be compatible before refinement or multiplication.
@@ -295,7 +381,71 @@ The weighted convolution below uses the same normalized Bernstein rule as
 - A symbolic operand must be real, affine, and two-dimensional. Nonlinear,
   complex, incompatible, and function-only mixed products fail before mapping.
 
-## Function-only Evidence Boundary
+## Unsupported Operations
+
+These maps lack a cell-wise Bernstein meaning, so each call fails explicitly
+instead of returning the object unchanged. The identifier prefix is the class of
+the first gridded operand.
+
+```matlab
+A < B
+A > B
+A ~= B
+A .^ p
+A ^ p
+kron(A, B)
+circshift(A, k)
+permute(A, order)
+ipermute(A, order)
+```
+
+| Symbol | Call form | Identifier |
+| :--- | :--- | :--- |
+| <span id="pdmat-lt"></span>`lt` | `A < B` | `pdmat:UnsupportedOperator` |
+| <span id="pdmat-gt"></span>`gt` | `A > B` | `pdmat:UnsupportedOperator` |
+| <span id="pdmat-ne"></span>`ne` | `A ~= B` | `pdmat:UnsupportedOperator` |
+| <span id="pdmat-power"></span>`power` | `A .^ p` | `pdmat:UnsupportedOperator` |
+| <span id="pdmat-mpower"></span>`mpower` | `A ^ p` | `pdmat:UnsupportedOperator` |
+| <span id="pdmat-kron"></span>`kron` | `kron(A,B)` | `pdmat:UnsupportedOperation` |
+| <span id="pdmat-circshift"></span>`circshift` | `circshift(A,shift)` | `pdmat:UnsupportedOperation` |
+| <span id="pdmat-permute"></span>`permute` | `permute(A,order)` | `pdmat:UnsupportedOperation` |
+| <span id="pdmat-ipermute"></span>`ipermute` | `ipermute(A,order)` | `pdmat:UnsupportedOperation` |
+
+Division by an object, a matrix, or a `1 × 1` object, a scalar numerator, and `.*` of two objects raise `pdmat:UnsupportedOperator`. A zero, `NaN`, infinite, or complex scalar divisor raises `pdmat:InvalidDivisor`.
+
+Build a `pdlmi` with `<=`, `>=`, or `==` for comparisons. For `kron`, `permute`,
+and `circshift`, assemble the matrix payload with the supported structural
+operations before it enters the object.
+
+The next listing calls each rejected symbol and prints its identifier.
+
+```matlab
+A = pdmat({[0 1]}, {ones(2,3), ones(2,3)}, Degree=1);
+calls = {"lt", @() A < A; "gt", @() A > A; "ne", @() A ~= A; "power", @() A .^ 2; ...
+    "mpower", @() A ^ 2; "kron", @() kron(A, A); "circshift", @() circshift(A, 1); ...
+    "permute", @() permute(A, [2 1]); "ipermute", @() ipermute(A, [2 1])};
+for k = 1:size(calls, 1)
+    try
+        calls{k, 2}();
+    catch err
+        disp(calls{k, 1} + " " + err.identifier);
+    end
+end
+```
+
+```text
+lt pdmat:UnsupportedOperator
+gt pdmat:UnsupportedOperator
+ne pdmat:UnsupportedOperator
+power pdmat:UnsupportedOperator
+mpower pdmat:UnsupportedOperator
+kron pdmat:UnsupportedOperation
+circshift pdmat:UnsupportedOperation
+permute pdmat:UnsupportedOperation
+ipermute pdmat:UnsupportedOperation
+```
+
+## Function-Only Evidence Boundary
 
 Omitting `Degree` creates function-only known data. Exact evaluation, plotting, inspection, unary `+`, and `squeeze` remain available. Coefficient arithmetic rejects `F+0`, `F-F`, `0*F`, and `F==F` before shortcuts. Explicit valid `Degree` retains supported coefficient algebra.
 

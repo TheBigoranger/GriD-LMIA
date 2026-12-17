@@ -2,7 +2,7 @@
 // Do not edit the current version by hand.
 
 export const versionInfo = {
-  current: "v1.5.2",
+  current: "v1.6.0",
   source: "doc/manual.tex",
   sourcePattern: "\\author{Version ...}",
 };

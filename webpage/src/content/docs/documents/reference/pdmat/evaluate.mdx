@@ -9,6 +9,8 @@ import { Aside } from "@astrojs/starlight/components";
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
   <span>/</span>
   <span>evaluate</span>
@@ -92,7 +94,27 @@ $$
 Each $C^{(\vect c)}[\vect i]$ is the stored scalar or matrix
 coefficient at local label $\vect i$. The scalar basis weight multiplies
 the entire coefficient matrix. Function-backed objects keep the exact MATLAB
-function handle and call it directly.
+function handle and call it directly. The cell index is
+$c_s=\max\{j:\rho_s^{(j)}\le\rho_s\}$ when $\rho_s<\rho_s^{(k_s)}$ and
+$c_s=k_s-1$ when $\rho_s=\rho_s^{(k_s)}$, so a point on an interior face belongs to the
+cell on its upper side and discontinuous data return the one-sided value of that cell.
+The weights are numeric, and the package sums the basis directly instead of running the
+de Casteljau recursion, which it reserves for restriction to subcells.
+
+For the coefficients $[2,5,3]$ of degree two, the weights at $\alpha=0.35$ are
+$0.4225$, $0.455$, and $0.1225$, so
+$A(\rho_\star)=0.4225(2)+0.455(5)+0.1225(3)=3.4875$. Only the end coefficients lie on the
+curve, and the middle coefficient $5$ is a control value. At $\alpha=\frac12$ the value
+is $\frac14(2)+\frac12(5)+\frac14(3)=3.75$.
+
+```matlab
+A = pdmat({[0 1]}, {2, 5, 3}, Degree=2);
+val = A.evaluate(0.35)
+```
+
+```text
+val = 3.4875
+```
 
 <Aside type="note" title="Implementation remark: boundary ownership and row reconstruction">
 At an interior grid node, `evaluate` selects the cell on the right. Only the
@@ -118,7 +140,7 @@ rateRows = 1×2 double
 
 ## Examples
 
-### Function-call form
+### Function-Call Form
 
 ```matlab
 A = pdmat({[0 1]}, {2, 4}, Degree=1);
@@ -132,7 +154,7 @@ val = 2.5000
 At `rho = 0.25`, the public forward coordinate is `alpha = 0.25`, so the value is
 `0.75*2 + 0.25*4`.
 
-### Dot-call form
+### Dot-Call Form
 
 ```matlab
 A = pdmat({[0 1]}, {2, 4}, Degree=1);
@@ -146,7 +168,7 @@ val = 3.5000
 The dot-call form is equivalent to `evaluate(A, pt)` and is often convenient in
 interactive MATLAB sessions.
 
-### Function-backed evaluation
+### Function-Backed Evaluation
 
 ```matlab
 F = pdmat({[0 pi]}, @(rho) sin(rho));
@@ -167,7 +189,7 @@ still uses the retained exact handle. Explicit-degree fitting has its separate
 
 ## Validation And Errors
 
-- Bad point shape or nonfinite values raise `pdmat:InvalidPoint`.
+- Bad point shape, nonfinite values, or a call that omits the point raise `pdmat:InvalidPoint`.
 - Points outside grid bounds raise `pdmat:PointOutOfBounds`.
 - Function-handle failures during evaluation raise `pdmat:InvalidFunctionValue`.
 
@@ -177,4 +199,4 @@ A single fixed rate vertex still returns a `1 × 1` cell containing the evaluate
 
 [`pdmat constructor`](/GriD-LMIA/documents/reference/pdmat/constructor/) ·
 [`rhodiff`](/GriD-LMIA/documents/reference/pdmat/rhodiff/) ·
-[`plot`](/GriD-LMIA/documents/reference/pdmat/plot/)
+[`plot`](/GriD-LMIA/documents/reference/pdmat/plot/) · [Scalar Example](/GriD-LMIA/examples/#known-scalar-data) · [De Casteljau Evaluation And Subdivision](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#de-casteljau-evaluation-and-subdivision)

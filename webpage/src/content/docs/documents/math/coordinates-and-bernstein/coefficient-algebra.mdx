@@ -8,8 +8,16 @@ import ProductPlanExplorer from "../../../../../components/ProductPlanExplorer.t
 import RhodiffDiagram from "../../../../../components/RhodiffDiagram.astro";
 import CallGraph from "../../../../../components/CallGraph.astro";
 import CellStorageFigure from "../../../../../components/CellStorageFigure.astro";
+import TensorElevationFigure from "../../../../../components/TensorElevationFigure.astro";
+import RateRowFigure from "../../../../../components/RateRowFigure.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><span>Coordinates And Bernstein</span><span>/</span><span>Coefficient Algebra And Assembly Plans</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/#coordinates-and-bernstein">Coordinates And Bernstein</a>
+  <span>/</span>
+  <span>Coefficient Algebra And Assembly Plans</span>
+</nav>
 
 The package performs polynomial algebra on each physical cell in the tensor Bernstein basis. Elevation and multiplication change coefficient representations, but they preserve the represented function. The numeric plans described below may be reused across compatible cells and rate rows.
 
@@ -60,7 +68,7 @@ The binomial factor is zero unless $i_s\le k_s\le i_s+M_s-m_s$ on every axis. Th
 
 $$
 C^{\mathrm{elv}}[\vect k]
-=\sum_{\vect i}E_{\vect M\leftarrow\vect m}[\vect k,\vect i]C[\vect i].
+=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}E_{\vect M\leftarrow\vect m}[\vect k,\vect i]C[\vect i].
 $$
 
 The implementation packs the coefficient matrices into one row and applies the operator as a sparse matrix multiplication. With $q$ scalar entries per coefficient matrix, this has the form
@@ -71,6 +79,41 @@ $$
 $$
 
 `elevRow` builds this operator for one source and target degree pair. `elevData` reuses the plan for every coefficient row with the same source degree, including repeated physical cells and rate rows. The public [`elevate`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/#pdbase-elevate) method rebuilds the same dynamic class with the elevated data.
+
+### Worked Example: Two-Parameter Elevation
+
+Take $\vect m=(1,1)$ with $C[0,0]=1$, $C[0,1]=3$, $C[1,0]=5$, and $C[1,1]=-1$, and elevate only the first axis to $\vect M=(2,1)$. The gap is $M_1-m_1=1$ in direction one and $M_2-m_2=0$ in direction two, so the weight factors over the axes into one small operator per direction,
+
+The first factor $E_{(2)\leftarrow(1)}$ has the three rows $(1,0)$, $(1/2,1/2)$, and $(0,1)$, and the second factor is $E_{(1)\leftarrow(1)}=I_2$.
+
+For instance $\left[E_{(2)\leftarrow(1)}\right]_{1,0}=\binom{1}{0}\binom{1}{1}/\binom{2}{1}=\frac12$. The repository order lets axis one vary slowest, so the tensor operator is a Kronecker product with the axis-one factor on the left,
+
+$$
+E_{(2,1)\leftarrow(1,1)}=E_{(2)\leftarrow(1)}\otimes I_2.
+$$
+
+Its six rows and four columns are listed below. Rows are the target labels and columns are the source labels, and all other entries are zero.
+
+| Target label | Source $(0,0)$ | Source $(0,1)$ | Source $(1,0)$ | Source $(1,1)$ |
+| :-: | :-: | :-: | :-: | :-: |
+| $(0,0)$ | $1$ | 0 | 0 | 0 |
+| $(0,1)$ | 0 | $1$ | 0 | 0 |
+| $(1,0)$ | $1/2$ | 0 | $1/2$ | 0 |
+| $(1,1)$ | 0 | $1/2$ | 0 | $1/2$ |
+| $(2,0)$ | 0 | 0 | $1$ | 0 |
+| $(2,1)$ | 0 | 0 | 0 | $1$ |
+
+The matrix has $4\cdot(2\cdot1)=8$ positive entries. Applying it to the source coefficients in label order gives
+
+$$
+E_{(2,1)\leftarrow(1,1)}\,(1,3,5,-1)^\top=(1,3,3,1,5,-1)^\top.
+$$
+
+Thus the outer columns are copied, $\hat C[0,i_2]=C[0,i_2]$ and $\hat C[2,i_2]=C[1,i_2]$, and the new middle column is the average of its two neighbors, $\hat C[1,i_2]=\frac12\left(C[0,i_2]+C[1,i_2]\right)$.
+
+<TensorElevationFigure />
+
+The check is a function identity. At $\vect\alpha=(\frac34,\frac14)$ the degree-$(1,1)$ weights are $\frac{3}{16},\frac{1}{16},\frac{9}{16},\frac{3}{16}$ for the labels $(0,0),(0,1),(1,0),(1,1)$, so the original value is $(3+3+45-3)/16=3$. The degree-$(2,1)$ weights in direction one are $\frac{1}{16},\frac{6}{16},\frac{9}{16}$, and the direction-two rows average to $\frac32,\frac52,\frac72$, so the elevated value is $\left(\frac32+6\cdot\frac52+9\cdot\frac72\right)/16=3$ as well. The coefficients are those of $1+4\rho_1+2\rho_2-8\rho_1\rho_2$ on the unit cell, and the MATLAB call `A.elevate([1 0])` returns degree `[2 1]` with coefficients `[1 3 3 1 5 -1]`.
 
 <CallGraph family="elevation" caption="Exact tensor-degree elevation keeps the represented function and dynamic value class." links={[
   { href: "#sparse-tensor-elevation", label: "Elevation derivation" },
@@ -96,7 +139,7 @@ The coefficient at label $\vect k$ is then
 
 $$
 R[\vect k]
-=\sum_{\vect i+\vect j=\vect k}
+=\sum_{\substack{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}\\\vect j\in\prod_{s=1}^{\ell}\{0,\ldots,n_s\}\\\vect i+\vect j=\vect k}}
 w_{\vect i,\vect j}P[\vect i]Q[\vect j].
 $$
 
@@ -104,13 +147,13 @@ Matrix order is preserved. Each coefficient pair is evaluated in the written ord
 
 ## Weighted Product Contraction
 
-The mathematical convolution identity weights coefficient pairs by their binomial ratio. The runtime evaluates those pairs through one block contraction for numeric and affine payloads. For example, the degree-one rows $[4,2]$ and $[0.5,3]$ give
+The mathematical convolution identity weights coefficient pairs by their binomial ratio. The runtime evaluates those pairs through one block contraction for numeric and affine payloads. Define $\star_{\mathrm B}$ as the normalized product of coefficient rows from the identity above. For example, the degree-one rows $[4,2]$ and $[0.5,3]$ give
 
 $$
 [4,2]\star_{\mathrm B}[0.5,3]=[2,6.5,6].
 $$
 
-The middle coefficient is $\tfrac12(4\cdot3+2\cdot0.5)=6.5$.
+The middle coefficient is $\frac12(4\cdot3+2\cdot0.5)=6.5$.
 
 For known–affine products, the same contraction multiplies known coefficient blocks with affine YALMIP blocks. For
 
@@ -163,10 +206,16 @@ Then
 $$
 \frac{\partial P^{(\vect c)}}{\partial\rho_s}
 =\frac{m_s}{h_s^{\vect c}}
-\sum_{\vect i}\Delta_sP[\vect i]B_{\vect i}^{\vect m-\vect e_s}.
+\sum_{\vect i}\Delta_sP[\vect i]B_{\vect i}^{\vect m-\vect e_s},
 $$
 
-Each nonzero partial is elevated to a common tensor degree before rate weighting. A zero-degree axis contributes zero. The resulting lower and upper rate combinations are stored as separate rate rows in deterministic tensor order.
+where the sum traverses every reduced-degree label
+
+$$
+\vect i\in\prod_{r=1}^{\ell}\{0,\ldots,(\vect m-\vect e_s)_r\}.
+$$
+
+For $\ell\ge2$ each nonzero partial is elevated exactly from $\vect m-\vect e_s$ back to the common degree $\vect m$ before rate weighting, and for $\ell=1$ the reduced degree $m_1-1$ is kept. A zero-degree axis contributes zero. The resulting lower and upper rate combinations are stored as separate rate rows in deterministic tensor order, one for each of the $N_v\le2^\ell$ distinct vertices of the rate box.
 
 <CallGraph family="differentiation" caption="cell-wise partials are re-elevated before rate-vertex rows are assembled." links={[
   { href: "#differentiation-and-rate-rows", label: "Differentiation derivation" },
@@ -175,6 +224,47 @@ Each nonzero partial is elevated to a common tensor degree before rate weighting
 ]} />
 
 <RhodiffDiagram />
+
+### Worked Example: Two-Parameter Rate Rows
+
+Let $\ell=2$, take the unit cell so that $h_1^{\vect c}=h_2^{\vect c}=1$, and let $P(\rho_1,\rho_2)=\rho_1+2\rho_2+\rho_1\rho_2$ with $\vect m=(1,1)$. The four coefficients are the corner values $P[0,0]=0$, $P[0,1]=2$, $P[1,0]=1$, and $P[1,1]=4$.
+
+First differentiate in each direction. The derivative with respect to $\rho_1$ has degree $(0,1)$ and coefficients $\frac{m_1}{h_1^{\vect c}}\left(P[1,i_2]-P[0,i_2]\right)=(1,2)$, which is $1+\rho_2$. The derivative with respect to $\rho_2$ has degree $(1,0)$ and coefficients $P[i_1,1]-P[i_1,0]=(2,3)$, which is $2+\rho_1$. Next elevate both partials to the common degree $(1,1)$. The first partial repeats along axis one and the second repeats along axis two, so in label order $(0,0),(0,1),(1,0),(1,1)$ we have
+
+$$
+\frac{\partial P}{\partial\rho_1}\longleftrightarrow(1,2,1,2),
+\qquad
+\frac{\partial P}{\partial\rho_2}\longleftrightarrow(2,2,3,3).
+$$
+
+Finally take the rate box `RateBounds=[-1 1; -2 3]`. It has $N_v=2\cdot2=4$ vertices, and row $q$ of the stored leaf holds $\nu_1^{(q)}\partial P/\partial\rho_1+\nu_2^{(q)}\partial P/\partial\rho_2$ label by label:
+
+| $q$ | $\nu_1$ | $\nu_2$ | $(0,0)$ | $(0,1)$ | $(1,0)$ | $(1,1)$ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| 1 | $-1$ | $-2$ | $-5$ | $-6$ | $-7$ | $-8$ |
+| 2 | $-1$ | $3$ | $5$ | $4$ | $8$ | $7$ |
+| 3 | $1$ | $-2$ | $-3$ | $-2$ | $-5$ | $-4$ |
+| 4 | $1$ | $3$ | $7$ | $8$ | $10$ | $11$ |
+
+For example, row 1 at label $(0,1)$ is $(-1)(2)+(-2)(2)=-6$. The last parameter direction changes fastest, as in the stored order. The hull argument also holds for a rate inside the box. Take $\vect\nu=(0,\frac12)$. Writing $\nu_1=-1+2t_1$ and $\nu_2=-2+5t_2$ gives $t_1=t_2=\frac12$, so the four vertex weights are $\frac14$ each. Averaging the four rows gives $(1,1,\frac32,\frac32)$, which equals $0\cdot(1,2,1,2)+\frac12(2,2,3,3)$ computed directly. A sign condition that holds at rows 1 to 4 therefore holds at every rate in the box.
+
+A direction whose bounds coincide contributes one value. With `RateBounds=[-1 1; 2 2]` we have $N_v=2<2^2$, and the two rows belong to $\vect\nu=(-1,2)$ and $\vect\nu=(1,2)$ with coefficients $(3,2,5,4)$ and $(5,6,7,8)$. Every cell and every certificate then carries two rate rows instead of four.
+
+<RateRowFigure />
+
+## De Casteljau Evaluation And Subdivision
+
+In one parameter with coefficients $c_i^{(0)}=C[i]$ for $i=0,\ldots,m_1$, de Casteljau recursion at $\alpha=\tau$ is
+
+$$
+c_i^{(r)}=(1-\tau)\,c_i^{(r-1)}+\tau\,c_{i+1}^{(r-1)}
+$$
+
+for $r=1,\ldots,m_1$ and $i=0,\ldots,m_1-r$.
+
+The value is $c_0^{(m_1)}$. The same triangle supplies exact coefficients of the two pieces. The left edge $c_0^{(0)},c_0^{(1)},\ldots,c_0^{(m_1)}$ represents the polynomial on $[0,\tau]$, and the right edge $c_0^{(m_1)},c_1^{(m_1-1)},\ldots,c_{m_1}^{(0)}$ represents it on $[\tau,1]$, each rescaled to the unit interval.
+
+For $[1,2,6]$, the coefficients of $1+2\alpha+3\alpha^2$, and $\tau=\frac12$ the triangle is $[1,2,6]\to[\frac32,4]\to[\frac{11}{4}]$. The value at $\frac12$ is $2.75$, the left piece is $[1,\frac32,\frac{11}{4}]$, and the right piece is $[\frac{11}{4},4,6]$. As a check, the left list at $\beta=\frac12$ gives $\frac14(1)+\frac12(\frac32)+\frac14(\frac{11}{4})=\frac{27}{16}=1.6875$, which is $p(\frac14)=1+\frac12+\frac{3}{16}$. The package evaluates $B^{\vect m}(\vect\alpha)$ directly as a sum of numeric weights and uses the recursion for exact restriction of coefficient rows. For degree two and the interval $[0,\frac12]$ the restriction map of `helper.bernRestrict` has the rows $(1,0,0)$, $(1/2,1/2,0)$, and $(1/4,1/2,1/4)$.
 
 ## Equivalence Boundary
 
@@ -190,4 +280,4 @@ The algebra is cell-wise on tensor-product boxes. Matrix products must remain di
 
 ## See Also
 
-[`elevate`](/GriD-LMIA/documents/reference/pdmat/elevate/) · [`pdmat` algebra](/GriD-LMIA/documents/reference/pdmat/algebra/) · [`pdvar` algebra](/GriD-LMIA/documents/reference/pdvar/algebra/) · [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/) · [Bernstein–Gram Assembly](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/)
+[`elevate`](/GriD-LMIA/documents/reference/pdmat/elevate/) · [`pdmat` algebra](/GriD-LMIA/documents/reference/pdmat/algebra/) · [`pdvar` algebra](/GriD-LMIA/documents/reference/pdvar/algebra/) · [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/) · [Bernstein–Gram Assembly](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/) · [`pdvar` comparisons](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`pdlmi` constructor](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`pdbase` evaluation and elevation](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/)

@@ -9,7 +9,7 @@ import CellStorageDiagram from "../../../../components/CellStorageDiagram.astro"
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <span>Coordinates And Bernstein</span>
+  <a href="/GriD-LMIA/documents/#coordinates-and-bernstein">Coordinates And Bernstein</a>
   <span>/</span>
   <span>Bernstein Basis, Continuity, And Storage</span>
 </nav>
@@ -55,11 +55,34 @@ A^{(\vect c)}(\vect\alpha)
 B_{\vect i}^{\vect M}(\vect\alpha).
 $$
 
-Local coefficient labels are zero-based. Physical grid nodes and cell indices
-are one-based. Different physical cell sizes can still use the same tensor
+Local labels satisfy $i_s\in\{0,\ldots,M_s\}$. Node and cell indices start at one,
+with $j\in\{1,\ldots,k_s\}$ and $c_s\in\{1,\ldots,k_s-1\}$. Different physical cell sizes can still use the same tensor
 rules because every cell is represented on the reference box.
 
 <BernsteinConceptDiagram kind="basis" />
+
+### Worked Example: One Quadratic
+
+Each $B_i^{m_1}$ is a product of nonnegative factors on $[0,1]$, and the
+binomial theorem gives
+$\sum_{i=0}^{m_1}B_i^{m_1}(\alpha)=((1-\alpha)+\alpha)^{m_1}=1$. For a symmetric
+matrix polynomial $A=\sum_iB_iC[i]$ and any vector $u$, the quadratic form
+$u^\top Au=\sum_iB_i\,u^\top C[i]u$ is a weighted average of numbers. If every
+$u^\top C[i]u\ge0$ then $u^\top Au\ge0$.
+
+Convert $p(\alpha)=1+2\alpha+3\alpha^2$ to degree $n=2$. The power coefficients
+are $a=(1,2,3)$, and
+
+$$
+b[k]=\sum_{j=0}^{k}\frac{\binom{k}{j}}{\binom{n}{j}}a[j]
+$$
+
+gives $b[0]=1$, $b[1]=1+\frac12\cdot2=2$, and $b[2]=1+2+3=6$. As a check,
+$1\,B_0^2+2\,B_1^2+6\,B_2^2=(1-2\alpha+\alpha^2)+(4\alpha-4\alpha^2)+6\alpha^2=1+2\alpha+3\alpha^2$.
+Only the end coefficients are endpoint values, since $p(0)=1$ and $p(1)=6$. The
+middle coefficient $2$ differs from $p(\frac12)=\frac14\cdot1+\frac12\cdot2+\frac14\cdot6=2.75$.
+In MATLAB, `pdmat({[0 1]}, {1, 2, 6}, Degree=2)` evaluated at $0.5$ returns
+`2.7500`.
 
 ## Convex-Hull Reasoning And The Direct Certificate
 
@@ -82,7 +105,7 @@ sufficient condition. A strict theoretical target must be represented in
 software with an explicit margin such as
 $S^{(\vect c)}-\varepsilon I\succeq0$.
 
-## `LocalValues`, Face Continuity, And cell-wise Differentiation
+## `LocalValues`, Face Continuity, And Cell-Wise Differentiation
 
 `LocalValues` mirrors the tensor geometry. Its outer nesting selects a
 physical cell. The leaf row follows the local label order returned by
@@ -146,8 +169,8 @@ the others.
 The package remains limited to tensor-product box cells. Direct positivity is
 only a sufficient condition. Continuous `pdvar` gradients may differ across faces.
 Function-backed `pdmat` objects lack a coefficient table. Each
-fixed grid, degree, or certificate is claimed to solve the original continuum
-problem exactly.
+fixed grid, degree, or certificate gives a finite sufficient restriction, and the
+original continuum problem may remain open.
 
 ## Further Reading
 
@@ -162,4 +185,4 @@ problem exactly.
 [Notation](/GriD-LMIA/documents/math/notation/#bernstein-labels-and-degrees) ·
 [`pdmat` storage](/GriD-LMIA/documents/reference/pdmat/storage-and-elevation/) ·
 [`pdmat elevate`](/GriD-LMIA/documents/reference/pdmat/elevate/) ·
-[`pdvar` storage and evaluation](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/)
+[`pdvar` storage and evaluation](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/) · [`pdbase` storage inspection](/GriD-LMIA/documents/reference/pdbase/storage-inspection/) · [`pdmat` evaluate](/GriD-LMIA/documents/reference/pdmat/evaluate/) · [`pdmat` bernTable](/GriD-LMIA/documents/reference/pdmat/berntable/) · [`pdvar` bernTable](/GriD-LMIA/documents/reference/pdvar/berntable/)

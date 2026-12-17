@@ -9,7 +9,7 @@ import GramAssemblyExplorer from "../../../../../components/GramAssemblyExplorer
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <span>Finite Certificates</span>
+  <a href="/GriD-LMIA/documents/#finite-certificates">Finite Certificates</a>
   <span>/</span>
   <span>Markov–Lukács And Putinar</span>
 </nav>
@@ -21,6 +21,28 @@ parity-specific Markov–Lukács interval form within that selector. The Gram no
 $Z_{\vect a}=\vect b_{\vect a}\otimes I_n$ for matrix size $n$, where $\vect b_{\vect a}$ is the
 degree-$\vect a=(a_1)$ Bernstein basis vector and every Gram matrix $Q$ satisfies
 $Q\succeq0$.
+
+The order $\vect r$ is absolute. It is the degree of the Gram basis itself and is separate from $\vect M$. If $r_1$ exceeds the minimum, the assembler first elevates the target exactly to degree $2r_1$ for an even $M_1$ or $2r_1+1$ for an odd $M_1$, so the identities below hold at that degree.
+
+## Why The One-Parameter Forms Are Exact
+
+On one interval the weights $1$, $\alpha(1-\alpha)$, $1-\alpha$, and $\alpha$ describe nonnegativity completely for scalar polynomials. If $\deg p\le2r_1$, then
+
+$$
+p\ge0\text{ on }[0,1]
+\iff
+p=s_0+\alpha(1-\alpha)s_1,
+$$
+
+where $s_0$ and $s_1$ are sums of squares of degree at most $2r_1$ and $2r_1-2$. If $\deg p\le2r_1+1$, then
+
+$$
+p\ge0\text{ on }[0,1]
+\iff
+p=(1-\alpha)s_L+\alpha s_U,
+$$
+
+where $s_L$ and $s_U$ are sums of squares of degree at most $2r_1$. Lukács proved these forms, and de Klerk, Hess, and Laurent restate them. Every sum of squares of degree at most $2r_1$ has a Gram matrix in the Bernstein basis of degree $r_1$. At the default order a scalar residual with $n=1$ therefore admits PSD blocks that satisfy the identities if and only if the cell polynomial is nonnegative on $[0,1]$. A failed one-parameter scalar certificate means that the cell condition fails for the chosen decision values, up to solver tolerance, and it still leaves the continuum problem in the decision functions open. For polynomial matrices the displayed forms are sufficient certificates, and the converse is outside this page. See Aylward, Itani, and Parrilo, and Scherer and Hol, for the matrix context.
 
 ## One-Parameter Even Degree
 
@@ -47,8 +69,27 @@ S^{(\vect c)}(\alpha)
 $$
 
 with $Q_0,Q_1\succeq0$. The basis-to-coefficient Gram map is affine, and
-every resulting Bernstein coefficient is matched exactly to
-$C^{(\vect c)}[\vect i]$.
+every resulting Bernstein coefficient is matched exactly to the
+target coefficient at degree $2r_1$, which is $C^{(\vect c)}[\vect i]$ after exact
+elevation when $r_1>\lfloor M_1/2\rfloor$.
+
+### Worked Example: Even Degree
+
+Take $S(\alpha)=\alpha^2-\alpha+0.35$ with $M_1=2$ and $r_1=1$. Use $Z_1=[B_0^1,B_1^1]^\top$ for the unweighted block $Q_0$ and $Z_0=[1]$ for the scalar $q_1\ge0$ that multiplies $\alpha(1-\alpha)=\frac12B_1^2$. Matching at degree $2$ gives
+
+$$
+C[0]=Q_{00},\qquad C[1]=Q_{01}+\frac12q_1,\qquad C[2]=Q_{11}.
+$$
+
+With $C=[0.35,-0.15,0.35]$ we get $Q_{00}=Q_{11}=0.35$ and $Q_{01}=-0.15-\frac12q_1$. The block $Q_0$ is positive semidefinite exactly when $\lvert Q_{01}\rvert\le0.35$, that is $0\le q_1\le0.4$. At $q_1=0$,
+
+$$
+Q_0=\begin{bmatrix}0.35&-0.15\\-0.15&0.35\end{bmatrix}
+=0.1\begin{bmatrix}1&1\\1&1\end{bmatrix}
++0.25\begin{bmatrix}1&-1\\-1&1\end{bmatrix},
+$$
+
+with eigenvalues $0.2$ and $0.5$. The two rank-one terms are the squares in $S=0.1+(\alpha-\frac12)^2$, because $B_0^1+B_1^1=1$ and $B_1^1-B_0^1=2\alpha-1$. Direct fails on this target and the Gram certificate succeeds. For `Degree=2` the Putinar and FullBox states both store $2$ PSD blocks and $3$ identities, which is $5$ constraints.
 
 ## One-Parameter Odd Degree
 
@@ -66,6 +107,44 @@ $$
 The minimum absolute order is $\vect r=(r_1)$ with
 $r_1=\lfloor M_1/2\rfloor$ in one parameter.
 
+### Worked Example: Odd Degree
+
+Let $n=1$ and $p(\alpha)=1-5\alpha+8\alpha^2-3\alpha^3=(1-\alpha)(1-2\alpha)^2+\alpha^3$. It is strictly positive on $[0,1]$, with minimum about $0.088$ near $\alpha=0.405$. Its cubic Bernstein coefficients follow from $b[k]=\sum_{j\le k}\binom{k}{j}\binom{3}{j}^{-1}a[j]$ and are
+
+$$
+(c_0,c_1,c_2,c_3)=\left(1,\,-\frac23,\,\frac13,\,1\right).
+$$
+
+For example $c_1=1+\frac13(-5)=-\frac23$, so Direct fails. The degree is $3=2r_1+1$ with $r_1=1$, so the odd form uses the weights $1-\alpha$ and $\alpha$ with the degree-one basis $\vect z=[1-\alpha,\ \alpha]^\top$ and the PSD blocks
+
+$$
+Q_L=\begin{bmatrix}l_0&l_1\\l_1&l_2\end{bmatrix},
+\qquad
+Q_U=\begin{bmatrix}u_0&u_1\\u_1&u_2\end{bmatrix}.
+$$
+
+The lower term has weight $1-\alpha$, so its coefficients at $k=0,1,2,3$ are $l_0,\ \frac{2l_1}{3},\ \frac{l_2}{3},\ 0$. The upper term has weight $\alpha$, so its coefficients are $0,\ \frac{u_0}{3},\ \frac{2u_1}{3},\ u_2$. Adding them gives the four identities
+
+$$
+c_0=l_0,
+\qquad
+c_1=\frac{2l_1+u_0}{3},
+\qquad
+c_2=\frac{l_2+2u_1}{3},
+\qquad
+c_3=u_2.
+$$
+
+With the coefficients above they require $l_0=1$, $u_2=1$, $2l_1+u_0=-2$, and $l_2+2u_1=1$. One PSD solution is
+
+$$
+Q_L=\begin{bmatrix}1&-1\\-1&1\end{bmatrix},
+\qquad
+Q_U=\begin{bmatrix}0&0\\0&1\end{bmatrix},
+$$
+
+with eigenvalues $\{2,0\}$ and $\{1,0\}$. It reads back as $(1-\alpha)\left((1-\alpha)-\alpha\right)^2+\alpha\cdot\alpha^2=(1-\alpha)(1-2\alpha)^2+\alpha^3=p$. Elevation by $d=0,1,5,10$ leaves minimum coefficients $-\frac23,\ -\frac14,\ -\frac1{14},\ -\frac1{429}$, and the first nonnegative list occurs at $d=11$ with minimum $\frac1{91}$. Pólya then needs $15$ coefficient constraints and zero auxiliary variables, while FullBox here needs $2$ PSD blocks of size two and $4$ identities, $6$ constraints in all.
+
 ## Multivariate Putinar Module
 
 For $\ell\ge2$, define
@@ -77,8 +156,8 @@ S^{(\vect c)}
 $$
 
 where each $S_s$ has a free positive-semidefinite Gram representation and the
-sum matches every target coefficient exactly. The minimum absolute order is
-$\vect r=\lceil\vect M/2\rceil$ componentwise.
+sum matches every target coefficient exactly after elevation to the degree $2\vect r$. The minimum absolute order is
+$\vect r=\lceil\vect M/2\rceil$ componentwise. For $M_s=3$ and $r_s=2$ the matching degree is $H_s=4$, so the identity count is $\prod_{s=1}^{\ell}(2r_s+1)$ in place of $\prod_{s=1}^{\ell}(M_s+1)$.
 
 ```matlab
 selected = L.usePutinar();
@@ -91,6 +170,67 @@ Gram blocks.
 These are non-strict software constraints. The theoretical
 $S^{(\vect c)}\succ0$ condition requires an explicit
 $S^{(\vect c)}-\varepsilon I\succeq0$ margin in the modeled residual.
+
+### Worked Example: Two Parameters
+
+A multiplier block is present in direction $s$ only when $r_s\ge1$, so the smallest absolute order that uses both generators is $\vect r=(1,1)$. Take $n=1$, $\vect M=(2,2)=2\vect r$, and one physical cell, so the target already sits at the matching degree. The sign-normalized target is
+
+$$
+S(\alpha_1,\alpha_2)=(\alpha_1+\alpha_2-1)^2+\frac14\alpha_1(1-\alpha_1)+\frac14\alpha_2(1-\alpha_2).
+$$
+
+It is nonnegative on the box and vanishes at the corners $(0,1)$ and $(1,0)$. In powers, $S=1-\frac74\alpha_1-\frac74\alpha_2+\frac34\alpha_1^2+\frac34\alpha_2^2+2\alpha_1\alpha_2$. Converting each axis with the weights $\binom{k}{j}/\binom{2}{j}$ gives the Bernstein array with rows $k_1=0,1,2$ and columns $k_2=0,1,2$,
+
+| Row $k_1$, column $k_2$ | $0$ | $1$ | $2$ |
+| :-: | :-: | :-: | :-: |
+| $0$ | $1$ | $1/8$ | $0$ |
+| $1$ | $1/8$ | $-1/4$ | $1/8$ |
+| $2$ | $0$ | $1/8$ | $1$ |
+
+Direct fails because of the entry $-\frac14$. The Gram bases are
+
+$$
+\vect b_{(1,1)}=((1-\alpha_1)(1-\alpha_2),\ (1-\alpha_1)\alpha_2,\ \alpha_1(1-\alpha_2),\ \alpha_1\alpha_2)^\top,
+$$
+
+$$
+\vect b_{(0,1)}=
+\begin{bmatrix}
+1-\alpha_2\\
+\alpha_2
+\end{bmatrix},
+\qquad
+\vect b_{(1,0)}=
+\begin{bmatrix}
+1-\alpha_1\\
+\alpha_1
+\end{bmatrix},
+$$
+
+The singleton-generator module is
+
+$$
+S=\vect b_{(1,1)}^\top Q_0\vect b_{(1,1)}
++\alpha_1(1-\alpha_1)\,\vect b_{(0,1)}^\top Q_1\vect b_{(0,1)}
++\alpha_2(1-\alpha_2)\,\vect b_{(1,0)}^\top Q_2\vect b_{(1,0)},
+\qquad Q_0,Q_1,Q_2\succeq0.
+$$
+
+The unknowns are $Q_0\in\mathbb S^4$ with $10$ free entries and $Q_1,Q_2\in\mathbb S^2$ with $3$ free entries each. Write $q_{ab,cd}=[Q_0]_{(a,b),(c,d)}$, $q^{(1)}_{b,d}=[Q_1]_{(0,b),(0,d)}$, and $q^{(2)}_{a,c}=[Q_2]_{(a,0),(c,0)}$. Each ordered pair carries weight $\frac14$ at the center label, so a symmetric off-diagonal entry enters with coefficient $\frac12$. The nine identities and their values at the solution below are
+
+| Label $\vect k$ | Identity for $S[\vect k]$ | Value |
+| :-: | :-- | :-: |
+| $(0,0)$ | $q_{00,00}$ | $1$ |
+| $(0,1)$ | $q_{00,01}+\frac12q^{(2)}_{0,0}$ | $\frac18$ |
+| $(0,2)$ | $q_{01,01}$ | $0$ |
+| $(1,0)$ | $q_{00,10}+\frac12q^{(1)}_{0,0}$ | $\frac18$ |
+| $(1,1)$ | $\frac12q_{00,11}+\frac12q_{01,10}+\frac12q^{(1)}_{0,1}+\frac12q^{(2)}_{0,1}$ | $-\frac12+0+\frac18+\frac18=-\frac14$ |
+| $(1,2)$ | $q_{01,11}+\frac12q^{(1)}_{1,1}$ | $\frac18$ |
+| $(2,0)$ | $q_{10,10}$ | $0$ |
+| $(2,1)$ | $q_{10,11}+\frac12q^{(2)}_{1,1}$ | $\frac18$ |
+| $(2,2)$ | $q_{11,11}$ | $1$ |
+
+One explicit solution uses $\vect v=(-1,0,0,1)$, $Q_0=\vect v\vect v^\top$, and $Q_1=Q_2=\frac14\begin{bmatrix}1&1\\1&1\end{bmatrix}$. The eigenvalues of $Q_0$ are $2,0,0,0$ and those of $Q_1$ and $Q_2$ are $\frac12$ and $0$, so all three blocks are PSD. The solution has a direct reading, because $\vect b_{(1,1)}^\top Q_0\vect b_{(1,1)}=\left(\alpha_1\alpha_2-(1-\alpha_1)(1-\alpha_2)\right)^2=(\alpha_1+\alpha_2-1)^2$ and $\vect b_{(0,1)}^\top Q_1\vect b_{(0,1)}=\frac14\left((1-\alpha_2)+\alpha_2\right)^2=\frac14$, and likewise for $Q_2$. The solution is one of many, since $16$ unknowns satisfy only $9$ equalities. Pólya with increment $(1,1)$ has minimum coefficient $-\frac1{18}$ and fails, while increment $(2,2)$ reaches nonnegative coefficients at the price of $25$ coefficient constraints. The Putinar certificate uses $3$ PSD blocks and $9$ equalities, which is $12$ constraints, and FullBox adds a fourth block for $13$. In MATLAB, `usePutinar()` on a `pdvar` of degree `[2 2]` returns these counts $9$, $12$, and $13$ for Direct, Putinar, and FullBox, and MOSEK solves the Putinar system with status `0`.
 
 ## Reusable Bernstein–Gram Map
 
@@ -106,7 +246,7 @@ B_{\vect a}^{\vect r}B_{\vect b}^{\vect r}
 B_{\vect a+\vect b}^{2\vect r}.
 $$
 
-The bracketed factor is numeric. For a symmetric Gram matrix $Q$, a diagonal term $Q_{\vect a,\vect a}$ contributes once, while an off-diagonal pair contributes $Q_{\vect a,\vect b}+Q_{\vect b,\vect a}=2Q_{\vect a,\vect b}$. The coefficient at target label $\vect k$ is therefore the sum of all diagonal and paired off-diagonal contributions whose labels satisfy $\vect a+\vect b=\vect k$. Generator multiplication adds a second numeric Bernstein product map before the exact coefficient identity is stored.
+The bracketed factor is numeric. Each ordered pair $(\vect a,\vect b)$ contributes $Q_{\vect a,\vect b}$ at target label $\vect a+\vect b$. A diagonal term therefore contributes once, and an off-diagonal pair contributes $Q_{\vect a,\vect b}+Q_{\vect b,\vect a}$. For scalar blocks this equals $2Q_{\vect a,\vect b}$, and for matrix blocks it equals $Q_{\vect a,\vect b}+Q_{\vect a,\vect b}^\top$. The coefficient at target label $\vect k$ is therefore the sum of all diagonal and paired off-diagonal contributions whose labels satisfy $\vect a+\vect b=\vect k$. Generator multiplication adds a second numeric Bernstein product map before the exact coefficient identity is stored.
 
 For the small scalar basis $\vect z=[B_0^1,B_1^1]^\top$ and $Q=Q^\top$,
 
@@ -115,7 +255,7 @@ $$
 =Q_{00}B_0^2+Q_{01}B_1^2+Q_{11}B_2^2.
 $$
 
-The middle identity follows because $B_0^1B_1^1=\tfrac12B_1^2$ and the two symmetric off-diagonal entries contribute together.
+The middle identity follows because $B_0^1B_1^1=\frac12B_1^2$ and the two symmetric off-diagonal entries contribute together.
 
 `gramCons` builds the target-label groups, diagonal groups, paired off-diagonal
 groups, generator maps, and tensor-window incidence once as fixed numeric plan
@@ -131,7 +271,7 @@ The optimized assembly preserves represented functions, existing YALMIP variable
 
 In one parameter, Putinar and FullBox use the same Markov–Lukács interval
 form. In several parameters, Putinar includes only the unweighted and singleton
-generator terms. FullBox includes every generator-subset product.
+generator terms. FullBox includes every generator-subset product, and [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/) shows a target that FullBox certifies and Putinar omits.
 
 ## Failure Interpretation
 
@@ -159,4 +299,4 @@ limited.
 [Notation](/GriD-LMIA/documents/math/notation/#gram-basis-and-certificate-parameters) ·
 [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) ·
 [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) ·
-[`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/)
+[`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [Replacement States Example](/GriD-LMIA/examples/certificate-selection/#default-higher-order-and-replacement-states)

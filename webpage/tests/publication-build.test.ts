@@ -40,11 +40,11 @@ test("pins the accepted printable manual identity", async () => {
   assert.equal(await sha256File(manual), expectedPublication.manualSha256);
   assert.equal(await pdfPageCount(manual), expectedPublication.manualPageCount);
   assert.deepEqual(expectedPublication, {
-    documentationVersion: "v1.5.2",
-    latestTaggedRelease: "v1.5.2",
-    apiRecordCount: 197,
-    manualSha256: "F3726F4F0E46E83EB6E69F21D908E44BF7E61CF975F61C61A4F2A932FED63762",
-    manualPageCount: 190,
+    documentationVersion: "v1.6.0",
+    latestTaggedRelease: "v1.6.0",
+    apiRecordCount: 244,
+    manualSha256: "827470F16412763310573E48A260B72828E63D6895B48684B34C0066DCAE87DA",
+    manualPageCount: 258,
   });
 });
 
@@ -62,9 +62,9 @@ test("keeps publish mode independent from unpublished documentation sources", ()
 
 test("validates the committed publication manifest", async () => {
   const manifest = await validatePublicationManifest(webpageRoot);
-  assert.equal(manifest.documentationVersion, "v1.5.2");
-  assert.equal(manifest.apiRecordCount, 197);
-  assert.equal(manifest.manual.pageCount, 190);
+  assert.equal(manifest.documentationVersion, "v1.6.0");
+  assert.equal(manifest.apiRecordCount, 244);
+  assert.equal(manifest.manual.pageCount, 258);
 });
 
 test("normalizes generated text line endings without normalizing binary artifacts", () => {
@@ -80,10 +80,10 @@ test("rejects stale visible version-history roles", () => {
     { version: "v1.4.0", status: "latest tagged GitHub Release" },
   ];`;
   const staleTag = `export const versionHistory = [
-    { version: "v1.5.2", status: "current documentation snapshot" },
+    { version: "v1.6.0", status: "current documentation snapshot" },
     { version: "v1.3.8", status: "latest tagged GitHub Release" },
   ];`;
 
-  assert.throws(() => validateVersionHistorySource(staleCurrent), /row 1 must be v1\.5\.2/);
-  assert.throws(() => validateVersionHistorySource(staleTag), /tagged entry must be v1\.5\.2/);
+  assert.throws(() => validateVersionHistorySource(staleCurrent), /row 1 must be v1\.6\.0/);
+  assert.throws(() => validateVersionHistorySource(staleTag), /tagged entry must be v1\.6\.0/);
 });

@@ -3,13 +3,20 @@ title: Shared Helper Utilities
 description: Current backend-only +helper utilities shared across the package.
 ---
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><span>shared helpers</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <span>Shared Helpers</span>
+</nav>
 
 The `+helper` namespace contains validation, grid, tensor-order, degree, rate-row, and Bernstein-convolution utilities.
 They are documented as maintainer-facing support APIs. `bernTbl`,
 `mapVals`, and `matSubs` are protected `pdbase` methods and therefore belong
 on the [protected backend utilities](/GriD-LMIA/documents/reference/bernstein-utilities/)
 page.
+Explicit-degree function fitting is a private `pdmat` routine. Its limits appear on the [`pdmat` constructor page](/GriD-LMIA/documents/reference/pdmat/constructor/#explicit-degree-fitting-limits).
 
 ## <span id="helper-bernrestrict"></span>`helper.bernRestrict` And <span id="helper-refinevals"></span>`helper.refineVals`
 
@@ -21,7 +28,11 @@ values = helper.refineVals(info, obj)
 `bernRestrict` returns a square numeric map with `degree+1` rows and columns.
 For a normalized interval `0 <= lo < hi <= 1`, it maps a column of original
 Bernstein coefficients to the same polynomial on that subinterval using
-de Casteljau subdivision. Both endpoint values are preserved.
+de Casteljau subdivision. Both endpoint values are preserved. A degree outside
+the nonnegative integers, or an interval outside `0 <= lo < hi <= 1`, raises
+`helper:InvalidRestriction`.
+
+Restriction to $[\texttt{lo},\texttt{hi}]$ splits at $\tau=\texttt{hi}$ and keeps the left child when $\texttt{hi}<1$, then splits that child at $\tau=\texttt{lo}/\texttt{hi}$ and keeps the right child when $\texttt{lo}>0$. For degree two and the interval $[0,\frac12]$ the map has the rows $(1,0,0)$, $(1/2,1/2,0)$, and $(1/4,1/2,1/4)$, and `refineVals` applies the map of each axis in turn, which is the Kronecker product of the per-axis maps in label order.
 
 `refineVals` accepts target grid metadata from `helper.mkGrid` and an ordinary
 coefficient-backed object. The target grid refines the original grid with
@@ -36,11 +47,12 @@ values = helper.refineVals(info, A);
 assert(values{2}{end} == 1 && values{3}{1} == 4)
 ```
 
-These developer-facing helpers assume caller-validated degrees, intervals,
-grid relationships, coefficient evidence, and ordinary rows. Validation belongs
-to the owning caller. Public algebra requires matching physical grids for
-rate-vertex tables, while `refineVals` accepts ordinary rows only. See
-[exact algebra](/GriD-LMIA/documents/reference/pdmat/algebra/#continuity-and-exact-refinement).
+`refineVals` assumes caller-validated grid relationships, coefficient evidence,
+and ordinary rows. Target nodes within `8*eps` times the larger absolute outer
+bound of an original node belong to that node, so rounding noise leaves every
+cell within its faces. Public algebra requires matching physical
+grids for rate-vertex tables, while `refineVals` accepts ordinary rows only.
+See [exact algebra](/GriD-LMIA/documents/reference/pdmat/algebra/#continuity-and-exact-refinement).
 
 ## <span id="helper-cellget"></span>`helper.cellGet`
 
@@ -52,14 +64,18 @@ for malformed internal use.
 
 ## <span id="helper-chk"></span>`helper.chk`
 
-**Syntax:** `value = helper.chk(value,errorId,message,tags...,Name,Value)`.
+**Syntax:** `value = helper.chk(value,errorId,label,tags...)` or
+`value = helper.chk(value,errorId,label,tags...,Name,Value)`.
 
-Returns the unchanged value after common predicates pass. Supported tags cover
-numeric/floating/real/cell/struct type, emptiness, scalar/vector/matrix shape, finite
-integer sign, strict increase, and row bounds. Size/count/range options add
-exact constraints. A failed predicate raises the caller-owned identifier.
-The `floating` predicate accepts only `double` and `single`.
-Malformed validator syntax raises `helper:InvalidValidatorCall`.
+Returns the unchanged value after the requested predicates pass. A failed
+predicate raises the caller-owned `errorId`. The message is `label` followed by a
+fixed phrase such as `" must be numeric."`, printed literally, so a percent sign
+in `label` appears unchanged. Tags are `numeric`, `floating`, `real`, `cell`,
+`struct`, `nonempty`, `scalar`, `vector`, `matrix`, `finite`, `integer`,
+`positive`, `nonnegative`, `increasing`, and `rowbounds`. Named tests are
+`Size`, `Numel`, `MinNumel`, `Min`, and `Max`. The `floating` tag accepts only
+`double` and `single`. An unknown tag, or a named test that omits its value, raises
+`helper:InvalidValidatorCall`.
 
 ## <span id="helper-combrows"></span>`helper.combRows`
 
@@ -86,8 +102,10 @@ The generic numeric zero classifier retains its numeric contract. A function-onl
 `info = helper.mkGrid(grid,owner)`.
 
 Validates a nonempty cell array of finite, real, strictly increasing vectors
-with at least two nodes and finite interval widths. Integer grid vectors are
-converted to `double`. Nodes that collapse during conversion are rejected. Returns `Vectors`, tensor-product `Points`, `Bounds`,
+with at least two nodes and finite interval widths. Integer and `single` grid
+vectors are converted to `double`, so later grid arithmetic follows
+double-precision rules. Nodes that collapse during conversion are
+rejected. Returns `Vectors`, tensor-product `Points`, `Bounds`,
 and `NumNodes`. Errors use `<owner>:InvalidGrid` or
 `<owner>:InvalidGridVector`. The default owner is `pdbase`.
 
@@ -142,16 +160,16 @@ and preserves mathematical meaning.
 
 **Syntax:** `vertices = helper.rateVerts(rateBounds)`.
 
-**Arguments:** `rateBounds` is an already normalized `ell × 2` lower/upper
-table.
+**Arguments:** `rateBounds` is an `ell × 2` lower/upper table, or empty.
 
 **Output and shape:** `vertices` is `N × ell`, with the last axis varying
-fastest. A fixed lower-equals-upper axis contributes one value. Thus `[3 3]`
+fastest. The rows enumerate $\mathcal V_{\mathcal R}=\prod_{s=1}^{\ell}\{\underline v_s,\overline v_s\}$ with $N_v=2^{\#\{s:\underline v_s<\overline v_s\}}$ rows. A fixed lower-equals-upper axis contributes one value. Thus `[3 3]`
 returns one row and `[1 1; -3 5]` returns two distinct rows. Empty bounds
 return an empty row table.
 
-**Validation:** This backend helper assumes its caller has validated the bounds
-shape, finiteness, and lower/upper order.
+**Validation:** A nonempty `rateBounds` must be a finite real `ell × 2` matrix
+with every lower bound at most its upper bound. Other input raises
+`helper:InvalidRateBounds`.
 
 **Limitations:** It enumerates box vertices. Rate-model validation and
 coefficient storage belong to the owning APIs.
@@ -169,7 +187,7 @@ labels and degrees. The six-input form accepts explicit row-aligned outputs,
 including generator-shifted Gram labels.
 
 **Output and shape:** `ratios` is an `N × 1` stable binomial-ratio vector, one
-value per input label-pair row. A logarithmic binomial-ratio fallback handles
+value per input label-pair row. For a left label $\vect i$ of degree $\vect a$, a right label $\vect j$ of degree $\vect b$, and an output label $\vect k$ of degree $\vect h$, the ratio is $\prod_{s=1}^{\ell}\binom{a_s}{i_s}\binom{b_s}{j_s}/\binom{h_s}{k_s}$. The four-input form sets $\vect h=\vect a+\vect b$ and $\vect k=\vect i+\vect j$, and the six-input form supplies $\vect h=2\vect d+\vect p+\vect q$ and $\vect k=\vect i+\vect j+\vect p$ for Gram maps. For instance $\binom{1}{0}\binom{1}{0}/\binom{2}{0}=1$ and $\binom{1}{1}\binom{1}{0}/\binom{2}{1}=\frac12$. A logarithmic binomial-ratio fallback handles
 underflowing normalized weights and nonfinite intermediate ratios.
 
 **Validation:** Bad arity, mismatched row counts, nonnormalized degrees,
@@ -210,57 +228,94 @@ weights finite. It returns weights for the owning convolution kernel.
 **Arguments:** `values` is a normalized nested coefficient tree.
 `cellCounts` and `degree` are normalized `1 × ell` rows. Optional `grids`
 supplies physical axis vectors, while `maxOrders` supplies scalar or
-direction-wise verification caps. Omitted grids use unit-width cells.
+direction-wise verification caps. Omitted grids use unit-width cells. Omitted
+`maxOrders` verifies every order through the axis degree. Pass `maxOrders=0`
+to verify value continuity only.
 
 **Output and shape:** `tf` is one logical scalar indicating whether every
-requested seam order matches. The historical three-input, one-output form
-checks order zero. The second output classifies the highest proved order per
-direction, capped by `maxOrders` when supplied. It is `-1` after a value mismatch
-and `Inf` after all orders through the axis degree pass. Physical derivatives
-use forward differences divided by the corresponding cell-width power across
-complete tensor faces, matrix entries, and stored rows.
+requested seam order matches. The second output classifies the highest proved
+order per direction, capped by `maxOrders` when supplied. It is `-1` after a
+value mismatch and `Inf` after all orders through the axis degree pass.
+Physical derivatives use forward differences divided by the corresponding
+cell-width power across complete tensor faces, matrix entries, and stored rows.
+Let $L_j$ and $R_j$ be the coefficients whose axis label is $j$, for every tangential label, matrix entry, and rate row. Derivative order $q$ passes when
+
+$$
+\frac{1}{h_L^{q}}\sum_{j=0}^{q}(-1)^{q-j}\binom{q}{j}L_{m-q+j}
+=
+\frac{1}{h_R^{q}}\sum_{j=0}^{q}(-1)^{q-j}\binom{q}{j}R_j.
+$$
+
+For the coefficients `{0,1}` and `{1,3}` with unit widths, $q=0$ compares $L_1=1$ with $R_0=1$ and passes, while $q=1$ compares $L_1-L_0=1$ with $R_1-R_0=2$ and fails.
 
 **Validation:** The helper classifies and preserves existing internal storage.
-Numeric faces use the scale-aware tolerance
-`1e-9*max(1,norm(lhs,'fro'),norm(rhs,'fro'))`. Affine `sdpvar` faces compare
-their complete bases exactly. Finite numeric faces are rescaled together if
-their norms overflow. Nonfinite scaled faces fail the continuity check. Exact
-numeric zero derivatives stay zero when a tiny cell-width power underflows.
+Numeric faces use the tolerance
+`max(1e-9*max(norm(lhs,'fro'),norm(rhs,'fro')), 64*eps*mag)`, where `mag` is the
+weighted magnitude of the difference-stencil inputs divided by the cell-width
+power. The tolerance is purely relative to the derivative size plus a rounding
+allowance proportional to the stencil inputs. Tiny-scale data therefore keep a
+real discontinuity visible, and a large common offset stays inside the
+rounding allowance. Affine `sdpvar` faces compare their complete bases exactly.
+Finite numeric faces are rescaled together if their norms overflow. Nonfinite
+scaled faces fail the continuity check. Exact numeric zero derivatives stay
+zero when a tiny cell-width power underflows.
 
 **Limitations:** Inputs are assumed structurally valid. The function preserves
-the input coefficients. Constructors own continuity enforcement.
+the input coefficients. Constructors own continuity enforcement. Mismatched
+argument lengths raise `helper:InvalidContinuityInput`.
 
-**See Also:** [`pdmat constructor`](/GriD-LMIA/documents/reference/pdmat/constructor/) · [`pdvar value`](/GriD-LMIA/documents/reference/pdvar/value/)
+**See Also:** [`pdmat constructor`](/GriD-LMIA/documents/reference/pdmat/constructor/) · [`pdvar value`](/GriD-LMIA/documents/reference/pdvar/value/) · [`helper.resolveCont`](#helper-resolvecont) · [`helper.normCont`](#helper-normcont)
 
-## <span id="helper-fitvals"></span>`helper.fitVals`
+## <span id="helper-normcont"></span>`helper.normCont`
 
-**Syntax:** `values = helper.fitVals(info,degree,matrixSize,evalFcn,owner)` or
-`[values,labels] = helper.fitVals(...)`.
+**Syntax:** `continuity = helper.normCont(value,nPar,cellCounts,degree,owner)` or
+`continuity = helper.normCont(value,nPar,[],[],owner)`.
 
-**Arguments:** `info` is normalized grid metadata. `degree` is scalar shorthand
-or one entry per parameter axis. `matrixSize` is the common sample shape.
-`evalFcn` accepts one physical parameter row. `owner` supplies the degree-error
-identifier stem.
+**Arguments:** `value` is a scalar or `1 × nPar` request of nonnegative integers
+or `Inf`. `nPar` is the parameter count. `cellCounts` and `degree` are
+`1 × nPar` rows. Pass `[]` for both to validate the request only. `owner` is
+the class name used in the error identifier.
 
-**Output and shape:** `values` is the nested physical-cell tree. Each leaf is
-a `1 × prod(degree+1)` coefficient row obtained by sampling the tensor
-Bernstein nodes of that cell. Optional `labels` is the corresponding
-`prod(degree+1) × ell` last-axis-fastest label table.
+**Output and shape:** `continuity` is a `1 × nPar` double row. A scalar request
+expands to every direction. When `cellCounts` and `degree` are supplied, an
+order at least the axis degree, or any order on a single-cell axis, is stored
+as `Inf`. With cell counts $N_s$, degrees $m_s$, and requested orders $r_s$, the rule is $r_s\leftarrow\infty$ when $N_s=1$ or $r_s\ge m_s$, and $r_s$ otherwise.
 
-**Validation:** Degree normalization uses `helper.normDeg`. Invalid grid
-metadata, callback output, or matrix shape surfaces through the caller's
-construction and arithmetic checks. A degree component above 64 or basis
-reciprocal condition estimate below `1e-6` raises
-`<owner>:UnstableBernsteinFit`. This degree limit applies only to fitting.
-Direct coefficient storage and evaluation retain their existing degree contract.
+**Validation:** Empty, nonnumeric, complex, `NaN`, fractional, negative, or
+incorrectly sized requests raise `<owner>:InvalidContinuity`.
 
-**Limitations:** The helper fits samples on the tensor Bernstein nodes and
-provides fitted coefficient evidence. Callers own exact representability checks
-and public diagnostics.
+**Limitations:** The helper only normalizes the request. The `pdmat` and
+`pdvar` constructors call it for their `Continuity` option and own the
+`ScalarContinuityExpansion` warning and the verification of the requested lower
+bound.
 
-**See Also:** [`helper.normDeg`](#helper-normdeg) · [`pdmat constructor`](/GriD-LMIA/documents/reference/pdmat/constructor/) · [`helper.mkNest`](#helper-mknest)
+**See Also:** [`pdmat constructor`](/GriD-LMIA/documents/reference/pdmat/constructor/#direction-wise-continuity) · [`pdvar constructor`](/GriD-LMIA/documents/reference/pdvar/constructor/#direction-wise-continuity) · [`helper.resolveCont`](#helper-resolvecont)
 
-## Ordering example
+## <span id="helper-resolvecont"></span>`helper.resolveCont`
+
+**Syntax:** `continuity = helper.resolveCont(values,grid,degree,propagated)`.
+
+**Arguments:** `values` is a nested coefficient tree. `grid` is the cell array of
+physical grid vectors. `degree` is a `1 × ell` row. `propagated` is `[]` for full
+inference, or a lower-bound row that may contain `-1`.
+
+**Output and shape:** `continuity` is a `1 × ell` row. An empty `propagated`
+argument runs full inference through [`helper.chkCont`](#helper-chkcont). A
+propagated `-1` is raised only to order zero, and only where the coefficients
+prove value continuity. Cancellation can restore a seam match while leaving
+higher orders unproven, so the recovery claims at most `C0`. Other entries
+return unchanged.
+
+**Validation:** The helper assumes a structurally valid tree and a grid with one
+vector per parameter.
+
+**Limitations:** `pdmat` and `pdvar` result builders share this one rule, so
+known and decision data classify continuity identically after cancellation or
+selection.
+
+**See Also:** [`helper.chkCont`](#helper-chkcont) · [`pdmat algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/#continuity-and-exact-refinement)
+
+## Ordering Example
 
 ```matlab
 helper.combRows({0:1, 10:10:20})
@@ -279,4 +334,4 @@ ans =
 [`protected pdbase utilities`](/GriD-LMIA/documents/reference/bernstein-utilities/) ·
 [`pdbase storage`](/GriD-LMIA/documents/reference/pdbase/storage-inspection/) ·
 [`pdmat indexing`](/GriD-LMIA/documents/reference/pdmat/indexing-and-inspection/) ·
-[`pdvar indexing`](/GriD-LMIA/documents/reference/pdvar/indexing-and-inspection/)
+[`pdvar indexing`](/GriD-LMIA/documents/reference/pdvar/indexing-and-inspection/) · [Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/) · [Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/)

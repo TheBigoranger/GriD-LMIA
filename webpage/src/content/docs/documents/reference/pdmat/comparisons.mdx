@@ -6,6 +6,8 @@ description: Logical coefficient equality and finite known-data inequality certi
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
   <span>/</span>
   <span>Comparisons</span>
@@ -33,7 +35,9 @@ C = A >= M
 For two `pdmat` operands, `A == B` returns one scalar logical. Subtraction
 performs the normal grid compatibility, common-grid refinement, and exact
 degree elevation. The result is true exactly when the aligned coefficient
-difference is provably zero. This operator returns logical data.
+difference is provably zero. Provably zero means that every aligned coefficient of the difference equals zero exactly in floating point, so a difference of rounding size returns `false`. The predicate `isequal` instead applies a relative tolerance. This operator returns logical data.
+
+Every comparison stores the residual $R=\texttt{lhs}-\texttt{rhs}$ and the relation. Inequalities certify the positive target $S=R$ for `>=` and $S=-R$ for `<=`, equivalently $R\preceq0$, and equality asks that every coefficient of $R$ vanish. The [`pdlmi` constructor](/GriD-LMIA/documents/reference/pdlmi/constructor/#residual-orientation) tabulates the orientation.
 
 <span id="pdmat-le"></span>
 <span id="pdmat-ge"></span>
@@ -41,8 +45,9 @@ difference is provably zero. This operator returns logical data.
 ## Known-Data `le` And `ge`
 
 `<=` and `>=` create a `pdlmi` from compatible coefficient-backed known data.
-Finite real numeric operands follow the ordinary size and scalar-broadcast
-rules. Direct and Pólya assembly scan the complete coefficient family and
+Finite real numeric operands follow the ordinary size rules. A scalar operand
+expands over a nonsquare object, and the ambiguity rule below applies to square
+objects. Direct and Pólya assembly scan the complete coefficient family and
 store one logical certificate cell. `toYalmip` exports that state as one scalar
 logical.
 
@@ -73,9 +78,36 @@ polyaCertificate = logical
 ```
 
 The exported known-data test uses the wrapper’s single global inequality
-classification and inclusive absolute tolerance `1e-10`. Semidefinite mode
+classification and inclusive absolute tolerance `1e-10`. A true verdict therefore certifies the sign condition on the coefficients up to `1e-10` and is a floating-point statement that is exact only up to that tolerance. Semidefinite mode
 symmetrizes each coefficient as `(C + C.')/2` and tests eigenvalues. Only
 entry-wise mode tests individual scalar entries.
+
+## Scalar Operands
+
+A numeric scalar or a `1 × 1` `pdmat` expands over a nonsquare operand, so
+`B >= 1` compares every entry of a `2 × 3` object `B` with one. A square
+`n × n` operand with `n > 1` is ambiguous, because `A >= 1` could mean the LMI
+shift `A >= eye(n)` or an entry-wise bound. A nonzero scalar or nonzero `1 × 1`
+`pdmat` on either side of `<=`, `>=`, or `==` therefore raises
+`pdmat:AmbiguousScalarComparison`. Zero keeps scalar expansion, and an explicit
+matrix states the intended meaning.
+
+```matlab
+A = pdmat({[0 1]}, {eye(2), 2*eye(2)}, Degree=1);
+try
+    A >= 1;
+catch err
+    disp(err.identifier)
+end
+shifted = A >= eye(2);
+class(shifted)
+```
+
+```text
+pdmat:AmbiguousScalarComparison
+
+ans = 'pdlmi'
+```
 
 ## Validation And Limitations
 
@@ -88,6 +120,7 @@ entry-wise mode tests individual scalar entries.
 - A known `pdmat` equality returns a logical result, while a decision-dependent
   equality returns a `pdlmi` residual.
   `pdlmi(A,"==")` raises `pdlmi:UnsupportedPdmatEquality`.
+- Comparing an `n × n` object (`n > 1`) with a nonzero scalar or nonzero `1 × 1` `pdmat` raises `pdmat:AmbiguousScalarComparison`. Write `eye(n)` for an LMI shift, or an explicit numeric matrix.
 - A false Direct or Pólya export warns with
   `pdlmi:InconclusiveCertificate`. Failure of this sufficient coefficient
   test remains inconclusive about a continuous violation or matrix indefiniteness.
@@ -99,4 +132,4 @@ entry-wise mode tests individual scalar entries.
 [`pdmat algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/) ·
 [`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) ·
 [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) ·
-[`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/)
+[`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/) · [Direct](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/#direct) · [Certificate Map](/GriD-LMIA/documents/math/sos-certificates/#certificate-map) · [Residual And Positive Target](/GriD-LMIA/documents/math/notation/#residual-and-positive-target)

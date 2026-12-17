@@ -2,7 +2,7 @@
 // Sources: doc/documentation-inventory.json and doc/support/terminology.json.
 // Do not edit by hand.
 
-export const documentationVersion = "v1.5.2";
+export const documentationVersion = "v1.6.0";
 export const documentationRecords = [
   {
     "id": "pdbase.pdbase",
@@ -17,7 +17,8 @@ export const documentationRecords = [
       "+helper/mkGrid.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+construction/test_constructor.m"
+      "+tests/+pdbase/+construction/test_constructor.m",
+      "+tests/+pdbase/+construction/test_constructor_validation.m"
     ],
     "call_forms_options": [
       "pdbase(gridVectors,matrixSize,degree)",
@@ -28,17 +29,18 @@ export const documentationRecords = [
       "NumRateRows",
       "RateBounds",
       "SourceSummary",
-      "ValidationMode"
+      "ValidationMode (default strict for raw pdbase construction)"
     ],
     "inputs": "Tensor-grid vectors, matrix size, scalar or direction-wise Bernstein degree, optional nested local coefficients, and validated metadata options.",
     "return_type_shape": "A pdbase value object with normalized grid, degree, storage, and rate metadata.",
-    "validation_errors": "Rejects malformed grids, sizes, degrees, local trees, coefficient payloads, rate rows, rate bounds, and validation modes with the documented pdbase identifiers. Integer coefficient payloads and integer nodes that collapse after conversion are rejected.",
-    "supported_scope": "Developer-facing storage backend for coefficient-backed numeric or affine YALMIP payloads. Numeric payloads require double or single; integer grid vectors convert to double with a repeated increasing-order check.",
+    "validation_errors": "Rejects malformed grids, sizes, degrees, local trees, coefficient payloads, rate rows, rate bounds, validation modes, source summaries, logical flags, and unknown option names with the documented pdbase identifiers. Integer coefficient payloads and integer nodes that collapse after conversion are rejected. A degree implying more than 1e6 coefficients per cell raises pdbase:DegreeTooLarge. NumRateRows without explicit LocalValues raises pdbase:InvalidRateBounds. SourceSummary must be scalar text (pdbase:InvalidSourceSummary). ContainsDecision and IsContinuous accept a logical or numeric 0 or 1 (pdbase:InvalidOptions otherwise).",
+    "supported_scope": "Developer-facing storage backend for coefficient-backed numeric or affine YALMIP payloads. Numeric payloads require double or single. Integer and single grid vectors convert to double with a repeated increasing-order check. The default ValidationMode is strict, so every supplied cell is audited, while explicit fast mode checks the repeated structure of the first supplied cell only. An explicitly empty LocalValues ([] or {}) counts as omitted and gives the zero object.",
     "tex_anchor": "sec:pdbase-constructor",
     "tex_index": "pdbase",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-constructor",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-pdbase",
     "web_example_evidence": "/documents/reference/pdbase/#api-pdbase-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#syntax",
     "executable_example": true
   },
   {
@@ -56,17 +58,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.GridInfo"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "scalar structure.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "Grid structure with Vectors, Points, Bounds, and NumNodes fields.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "GridInfo",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-gridinfo",
     "web_example_evidence": "/documents/reference/pdbase/#api-gridinfo-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -84,17 +87,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.MatrixSize"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "1-by-2 double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "Size [rows columns] of the matrix carried by every coefficient.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "MatrixSize",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-matrixsize",
     "web_example_evidence": "/documents/reference/pdbase/#api-matrixsize-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -112,17 +116,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.Degree"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "1-by-npar double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "Direction-wise Bernstein degree.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "Degree",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-degree",
     "web_example_evidence": "/documents/reference/pdbase/#api-degree-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -140,17 +145,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.LocalValues"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "nested cell.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "Nested cell of coefficient leaves in lbls order, with one row per rate vertex when rate rows are active.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "LocalValues",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-localvalues",
     "web_example_evidence": "/documents/reference/pdbase/#api-localvalues-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -168,17 +174,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.Continuity"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "1-by-npar double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "Stored lower bounds on direction-wise continuity. pdbase never infers them.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "Continuity",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-continuity",
     "web_example_evidence": "/documents/reference/pdbase/#api-continuity-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -196,17 +203,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.IsContinuous"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "logical scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "Dependent flag that is true when every continuity bound is nonnegative.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "IsContinuous",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-iscontinuous",
     "web_example_evidence": "/documents/reference/pdbase/#api-iscontinuous-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -224,17 +232,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.ContainsDecision"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "logical scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "True when a coefficient payload holds a YALMIP decision.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "ContainsDecision",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-containsdecision",
     "web_example_evidence": "/documents/reference/pdbase/#api-containsdecision-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -252,17 +261,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.NumRateRows"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "nonnegative double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "Number of rate-vertex rows stored per coefficient leaf.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "NumRateRows",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-numraterows",
     "web_example_evidence": "/documents/reference/pdbase/#api-numraterows-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -280,17 +290,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.RateBounds"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "empty or npar-by-2 double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "Rate box for the time derivative of the parameters, stored apart from LocalValues.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "RateBounds",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-ratebounds",
     "web_example_evidence": "/documents/reference/pdbase/#api-ratebounds-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -308,17 +319,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "value = obj.Property"
+      "value = obj.SourceSummary"
     ],
     "inputs": "One pdbase, pdmat, or pdvar object.",
-    "return_type_shape": "Normalized grid, matrix-size, degree, storage, continuity, decision, rate-row, rate-bound, or source-summary state.",
-    "validation_errors": "Properties use private set access, so callers inspect state and constructors or algebra create replacements.",
-    "supported_scope": "Public inspection of immutable object metadata.",
+    "return_type_shape": "string scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB's private-set error MATLAB:class:SetProhibited.",
+    "supported_scope": "Text that records how the object was created.",
     "tex_anchor": "sec:pdbase-fields",
     "tex_index": "SourceSummary",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-fields",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-sourcesummary",
     "web_example_evidence": "/documents/reference/pdbase/#api-sourcesummary-example",
+    "web_detail": "/documents/reference/pdbase/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -337,19 +349,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+indexing/test_shape_protocols.m"
     ],
     "call_forms_options": [
-      "cells(obj)",
-      "lbls(obj)",
-      "coeffs(obj,cellSubscript)"
+      "subs = cells(A)",
+      "subs = A.cells()"
     ],
-    "inputs": "An object and, for coeffs, one valid one-based physical-cell subscript.",
-    "return_type_shape": "Physical-cell rows, zero-based local labels, or the selected flat coefficient leaf in label order.",
-    "validation_errors": "coeffs rejects malformed or out-of-range cell subscripts.",
-    "supported_scope": "Coefficient-backed storage traversal, including explicit rate rows.",
-    "tex_anchor": "sec:pdbase-inspection",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An ncell-by-npar matrix of one-based cell subscripts.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Lists the physical cells of the grid in traversal order.",
+    "tex_anchor": "sec:pdbase-cells-coeffs",
     "tex_index": "cells",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-inspection",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-cells-coeffs",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-cells",
     "web_example_evidence": "/documents/reference/pdbase/#api-cells-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-cells",
     "executable_example": true
   },
   {
@@ -368,19 +380,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+indexing/test_shape_protocols.m"
     ],
     "call_forms_options": [
-      "cells(obj)",
-      "lbls(obj)",
-      "coeffs(obj,cellSubscript)"
+      "labels = lbls(A)",
+      "labels = A.lbls()"
     ],
-    "inputs": "An object and, for coeffs, one valid one-based physical-cell subscript.",
-    "return_type_shape": "Physical-cell rows, zero-based local labels, or the selected flat coefficient leaf in label order.",
-    "validation_errors": "coeffs rejects malformed or out-of-range cell subscripts.",
-    "supported_scope": "Coefficient-backed storage traversal, including explicit rate rows.",
-    "tex_anchor": "sec:pdbase-inspection",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An ncoeff-by-npar matrix of zero-based local labels.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Lists the local Bernstein labels in coefficient order.",
+    "tex_anchor": "subsec:pdbase-lbls",
     "tex_index": "lbls",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-inspection",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#subsec:pdbase-lbls",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-lbls",
     "web_example_evidence": "/documents/reference/pdbase/#api-lbls-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-lbls",
     "executable_example": true
   },
   {
@@ -399,19 +411,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+indexing/test_shape_protocols.m"
     ],
     "call_forms_options": [
-      "cells(obj)",
-      "lbls(obj)",
-      "coeffs(obj,cellSubscript)"
+      "c = coeffs(A,cellSubs)",
+      "c = A.coeffs(cellSubs)"
     ],
-    "inputs": "An object and, for coeffs, one valid one-based physical-cell subscript.",
-    "return_type_shape": "Physical-cell rows, zero-based local labels, or the selected flat coefficient leaf in label order.",
-    "validation_errors": "coeffs rejects malformed or out-of-range cell subscripts.",
-    "supported_scope": "Coefficient-backed storage traversal, including explicit rate rows.",
-    "tex_anchor": "sec:pdbase-inspection",
+    "inputs": "One gridded object and one cell subscript row or cell array.",
+    "return_type_shape": "A flat cell row of coefficient matrices, with one row per rate vertex when rate rows are active.",
+    "validation_errors": "pdbase:InvalidCellSubs for a malformed or out-of-range cell subscript.",
+    "supported_scope": "Returns the coefficient leaf of one physical cell.",
+    "tex_anchor": "sec:pdbase-cells-coeffs",
     "tex_index": "coeffs",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-inspection",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-cells-coeffs",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-coeffs",
     "web_example_evidence": "/documents/reference/pdbase/#api-coeffs-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-coeffs",
     "executable_example": true
   },
   {
@@ -434,22 +446,23 @@ export const documentationRecords = [
       "+tests/+pdmat/+polynomial/test_rhodiff.m",
       "+tests/+pdvar/+polynomial/test_rhodiff.m",
       "+tests/+pdmat/+polynomial/test_elevate.m",
-      "+tests/+pdvar/+polynomial/test_elevate.m"
+      "+tests/+pdvar/+polynomial/test_elevate.m",
+      "+tests/+pdbase/+construction/test_constructor_validation.m"
     ],
     "call_forms_options": [
-      "evaluate(obj,rho)",
-      "elevate(obj,increment[,ValidationMode])",
-      "rhodiff(obj[,rateBounds])"
+      "val = evaluate(A,point)",
+      "val = A.evaluate(point)"
     ],
-    "inputs": "A coefficient-backed object, parameter point, nonnegative degree increment, or compatible rate box.",
-    "return_type_shape": "An evaluated matrix, an exactly elevated value object, or a derivative object with rate-vertex rows. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects function-only storage at backend evaluation, invalid points or increments, missing or inconsistent rate bounds, and repeated differentiation.",
-    "supported_scope": "Exact Bernstein evaluation, lossless degree elevation, and cell-wise differentiation with affine rate enumeration. Continuity propagates by contributing partial direction and rate row, omitting zero contributions. Risky derivative intermediates use joint coefficient/rate/width scaling; high-degree ratio plans fall back to log-binomial differences. Floating-point range and conditioning still apply.",
+    "inputs": "One gridded object and a finite real point with one entry per parameter inside the grid bounds.",
+    "return_type_shape": "A matrix, or a cell row with one matrix per rate row when NumRateRows is positive.",
+    "validation_errors": "pdbase:InvalidPoint for a missing or malformed point. pdbase:PointOutOfBounds for a point outside the grid. pdbase:UnsupportedRateAffine for rate-affine payloads.",
+    "supported_scope": "Evaluates the stored polynomial at one point of the parameter box.",
     "tex_anchor": "sec:pdbase-evaluate",
     "tex_index": "evaluate",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-evaluate,sec:pdbase-elevate,sec:pdbase-rhodiff",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-evaluate",
     "web_example_evidence": "/documents/reference/pdbase/#api-evaluate-example",
+    "web_detail": "/documents/reference/pdbase/evaluation-and-elevation/#pdbase-evaluate",
     "executable_example": true
   },
   {
@@ -472,22 +485,24 @@ export const documentationRecords = [
       "+tests/+pdmat/+polynomial/test_rhodiff.m",
       "+tests/+pdvar/+polynomial/test_rhodiff.m",
       "+tests/+pdmat/+polynomial/test_elevate.m",
-      "+tests/+pdvar/+polynomial/test_elevate.m"
+      "+tests/+pdvar/+polynomial/test_elevate.m",
+      "+tests/+pdbase/+construction/test_constructor_validation.m"
     ],
     "call_forms_options": [
-      "evaluate(obj,rho)",
-      "elevate(obj,increment[,ValidationMode])",
-      "rhodiff(obj[,rateBounds])"
+      "B = elevate(A,increment)",
+      "B = elevate(A,increment,ValidationMode=mode)",
+      "B = A.elevate(increment)"
     ],
-    "inputs": "A coefficient-backed object, parameter point, nonnegative degree increment, or compatible rate box.",
-    "return_type_shape": "An evaluated matrix, an exactly elevated value object, or a derivative object with rate-vertex rows. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects function-only storage at backend evaluation, invalid points or increments, missing or inconsistent rate bounds, and repeated differentiation.",
-    "supported_scope": "Exact Bernstein evaluation, lossless degree elevation, and cell-wise differentiation with affine rate enumeration. Continuity propagates by contributing partial direction and rate row, omitting zero contributions. Risky derivative intermediates use joint coefficient/rate/width scaling; high-degree ratio plans fall back to log-binomial differences. Floating-point range and conditioning still apply.",
-    "tex_anchor": "sec:pdbase-evaluate",
+    "inputs": "One gridded object, a nonnegative integer increment (scalar or one per parameter), and an optional validation mode.",
+    "return_type_shape": "An object of the same class with degree increased by the increment.",
+    "validation_errors": "pdbase:InvalidDegreeIncrement for a malformed increment. pdbase:MissingCoefficientEvidence for function-only storage. pdbase:UnsupportedRateAffine for rate-affine payloads.",
+    "supported_scope": "Re-expresses every coefficient in a higher-degree Bernstein basis and keeps the represented function.",
+    "tex_anchor": "sec:pdbase-elevate",
     "tex_index": "elevate",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-evaluate,sec:pdbase-elevate,sec:pdbase-rhodiff",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-elevate",
     "web_example_evidence": "/documents/reference/pdbase/#api-elevate-example",
+    "web_detail": "/documents/reference/pdbase/evaluation-and-elevation/#pdbase-elevate",
     "executable_example": true
   },
   {
@@ -510,22 +525,24 @@ export const documentationRecords = [
       "+tests/+pdmat/+polynomial/test_rhodiff.m",
       "+tests/+pdvar/+polynomial/test_rhodiff.m",
       "+tests/+pdmat/+polynomial/test_elevate.m",
-      "+tests/+pdvar/+polynomial/test_elevate.m"
+      "+tests/+pdvar/+polynomial/test_elevate.m",
+      "+tests/+pdbase/+construction/test_constructor_validation.m"
     ],
     "call_forms_options": [
-      "evaluate(obj,rho)",
-      "elevate(obj,increment[,ValidationMode])",
-      "rhodiff(obj[,rateBounds])"
+      "D = rhodiff(A)",
+      "D = rhodiff(A,rateBounds)",
+      "D = A.rhodiff(rateBounds)"
     ],
-    "inputs": "A coefficient-backed object, parameter point, nonnegative degree increment, or compatible rate box.",
-    "return_type_shape": "An evaluated matrix, an exactly elevated value object, or a derivative object with rate-vertex rows. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects function-only storage at backend evaluation, invalid points or increments, missing or inconsistent rate bounds, and repeated differentiation.",
-    "supported_scope": "Exact Bernstein evaluation, lossless degree elevation, and cell-wise differentiation with affine rate enumeration. Continuity propagates by contributing partial direction and rate row, omitting zero contributions. Risky derivative intermediates use joint coefficient/rate/width scaling; high-degree ratio plans fall back to log-binomial differences. Floating-point range and conditioning still apply.",
-    "tex_anchor": "sec:pdbase-evaluate",
+    "inputs": "One gridded object and, when the object stores none, an npar-by-2 rate-bound matrix.",
+    "return_type_shape": "An object of the same class with NumRateRows rate-vertex rows and SourceSummary \"derivative\".",
+    "validation_errors": "pdbase:InvalidDiff for a repeated or malformed call. pdbase:MissingRateBounds, pdbase:InvalidRateBounds, and pdbase:RateBoundsMismatch for rate-box problems. pdbase:FunctionOnlyDiff for function-only data.",
+    "supported_scope": "Differentiates the stored coefficients cell by cell and returns one rate-weighted coefficient row for each vertex of the rate box.",
+    "tex_anchor": "sec:pdbase-rhodiff",
     "tex_index": "rhodiff",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-evaluate,sec:pdbase-elevate,sec:pdbase-rhodiff",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-rhodiff",
     "web_example_evidence": "/documents/reference/pdbase/#api-rhodiff-example",
+    "web_detail": "/documents/reference/pdbase/evaluation-and-elevation/#pdbase-rhodiff",
     "executable_example": true
   },
   {
@@ -549,30 +566,23 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "n = ncell(A)",
+      "n = A.ncell()"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Counts the physical cells of the grid.",
     "tex_anchor": "sec:pdbase-counts",
     "tex_index": "ncell",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-ncell",
     "web_example_evidence": "/documents/reference/pdbase/#api-ncell-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-ncell",
     "executable_example": true
   },
   {
@@ -596,30 +606,23 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "n = ncoeff(A)",
+      "n = A.ncoeff()"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A positive integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Counts the local Bernstein coefficients stored in every cell.",
     "tex_anchor": "sec:pdbase-counts",
     "tex_index": "ncoeff",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-ncoeff",
     "web_example_evidence": "/documents/reference/pdbase/#api-ncoeff-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-ncoeff",
     "executable_example": true
   },
   {
@@ -643,30 +646,23 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "n = npar(A)",
+      "n = A.npar()"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A positive integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Counts the scheduling parameters.",
     "tex_anchor": "sec:pdbase-counts",
     "tex_index": "npar",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-npar",
     "web_example_evidence": "/documents/reference/pdbase/#api-npar-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-npar",
     "executable_example": true
   },
   {
@@ -690,30 +686,26 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "sz = size(A)",
+      "d = size(A,dim)",
+      "sizes = size(A,dims)",
+      "[m,n] = size(A)",
+      "[m,n] = size(A,dim1,dim2)"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
-    "tex_anchor": "sec:pdbase-counts",
+    "inputs": "One gridded object and optional positive integer dimensions.",
+    "return_type_shape": "A size row, selected sizes, or separate outputs.",
+    "validation_errors": "pdbase:InvalidDimension for an empty, nonnumeric, nonpositive, noninteger, or nonfinite dimension.",
+    "supported_scope": "Reports the size of the matrix payload that every coefficient carries.",
+    "tex_anchor": "sec:pdbase-shape",
     "tex_index": "size",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-shape",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-size",
     "web_example_evidence": "/documents/reference/pdbase/#api-size-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-size",
     "executable_example": true
   },
   {
@@ -737,30 +729,22 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "n = height(A)"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
-    "tex_anchor": "sec:pdbase-counts",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the row count of the matrix payload.",
+    "tex_anchor": "sec:pdbase-shape",
     "tex_index": "height",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-shape",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-height",
     "web_example_evidence": "/documents/reference/pdbase/#api-height-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-height",
     "executable_example": true
   },
   {
@@ -784,30 +768,22 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "n = width(A)"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
-    "tex_anchor": "sec:pdbase-counts",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the column count of the matrix payload.",
+    "tex_anchor": "sec:pdbase-shape",
     "tex_index": "width",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-shape",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-width",
     "web_example_evidence": "/documents/reference/pdbase/#api-width-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-width",
     "executable_example": true
   },
   {
@@ -831,30 +807,22 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "n = length(A)"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
-    "tex_anchor": "sec:pdbase-counts",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the larger payload dimension.",
+    "tex_anchor": "sec:pdbase-shape",
     "tex_index": "length",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-shape",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-length",
     "web_example_evidence": "/documents/reference/pdbase/#api-length-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-length",
     "executable_example": true
   },
   {
@@ -878,30 +846,22 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "n = ndims(A)"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
-    "tex_anchor": "sec:pdbase-counts",
+    "inputs": "One gridded object.",
+    "return_type_shape": "The integer 2.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns 2, because every payload is a matrix.",
+    "tex_anchor": "sec:pdbase-shape",
     "tex_index": "ndims",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-shape",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-ndims",
     "web_example_evidence": "/documents/reference/pdbase/#api-ndims-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-ndims",
     "executable_example": true
   },
   {
@@ -925,30 +885,23 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "n = numel(A)",
+      "n = numel(A,idx1,idx2,...)"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
-    "tex_anchor": "sec:pdbase-counts",
+    "inputs": "One gridded object and optional indexing arguments.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the payload element count. With subscript arguments it returns 1, because the object acts as one scalar container.",
+    "tex_anchor": "sec:pdbase-shape",
     "tex_index": "numel",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-shape",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-numel",
     "web_example_evidence": "/documents/reference/pdbase/#api-numel-example",
+    "web_detail": "/documents/reference/pdbase/storage-inspection/#pdbase-numel",
     "executable_example": true
   },
   {
@@ -972,30 +925,23 @@ export const documentationRecords = [
       "@pdbase/numArgumentsFromSubscript.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "B = A(1:end,end)",
+      "idx = feval(\"end\",A,k,n)"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
-    "tex_anchor": "sec:pdbase-counts",
+    "inputs": "One gridded object, the subscript position k, and the subscript count n.",
+    "return_type_shape": "A positive integer.",
+    "validation_errors": "No package-specific error identifier. A single-subscript index reaches the class-owned subscript check.",
+    "supported_scope": "Supplies the last payload subscript for end inside a two-subscript index.",
+    "tex_anchor": "sec:pdbase-index-protocols",
     "tex_index": "end",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-index-protocols",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-end",
     "web_example_evidence": "/documents/reference/pdbase/#api-end-example",
+    "web_detail": "/documents/reference/pdbase/indexing-protocol/#pdbase-end",
     "executable_example": true
   },
   {
@@ -1019,30 +965,22 @@ export const documentationRecords = [
       "@pdbase/end.m"
     ],
     "test_evidence": [
-      "+tests/+pdbase/+indexing/test_shape_protocols.m"
+      "+tests/+pdbase/+indexing/test_shape_protocols.m",
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
     ],
     "call_forms_options": [
-      "ncell(obj)",
-      "ncoeff(obj)",
-      "npar(obj)",
-      "size(obj[,dim])",
-      "height(obj)",
-      "width(obj)",
-      "length(obj)",
-      "ndims(obj)",
-      "numel(obj)",
-      "end(obj,k,n)",
-      "numArgumentsFromSubscript(obj,s,indexingContext)"
+      "n = numArgumentsFromSubscript(A,S,ctx)"
     ],
-    "inputs": "One object plus standard MATLAB dimension or indexing metadata when applicable.",
-    "return_type_shape": "Scalar counts, matrix dimensions, indexing endpoints, or protocol output counts.",
-    "validation_errors": "Rejects unsupported dimensions and linear or higher-dimensional indexing contexts through the class-specific subscript boundary.",
-    "supported_scope": "Matrix-payload shape, one scalar value object, and two-subscript matrix indexing.",
-    "tex_anchor": "sec:pdbase-counts",
+    "inputs": "One gridded object, an index structure, and an indexing context.",
+    "return_type_shape": "The integer 1.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Reports one output for every subscripted reference so dot access and indexing return one value.",
+    "tex_anchor": "sec:pdbase-index-protocols",
     "tex_index": "numArgumentsFromSubscript",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-counts",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-index-protocols",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-numargumentsfromsubscript",
     "web_example_evidence": "/documents/reference/pdbase/#api-numargumentsfromsubscript-example",
+    "web_detail": "/documents/reference/pdbase/indexing-protocol/#pdbase-numArgumentsFromSubscript",
     "executable_example": true
   },
   {
@@ -1078,17 +1016,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "B = +A",
+      "B = uplus(A)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same class and shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Unary plus returns an equal object.",
+    "tex_anchor": "sec:pdbase-unary-matrix-ops",
     "tex_index": "uplus",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unary-matrix-ops",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-uplus",
     "web_example_evidence": "/documents/reference/pdbase/#api-uplus-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-uplus",
     "executable_example": true
   },
   {
@@ -1124,17 +1064,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "B = -A",
+      "B = uminus(A)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same class with negated coefficients.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Unary minus negates every coefficient matrix and every stored rate row.",
+    "tex_anchor": "sec:pdbase-unary-matrix-ops",
     "tex_index": "uminus",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unary-matrix-ops",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-uminus",
     "web_example_evidence": "/documents/reference/pdbase/#api-uminus-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-uminus",
     "executable_example": true
   },
   {
@@ -1170,17 +1112,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "T = A.'",
+      "T = transpose(A)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object whose MatrixSize is the reverse of the input.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Transposes every coefficient matrix and keeps grid, degree, and rate rows.",
+    "tex_anchor": "sec:pdbase-unary-matrix-ops",
     "tex_index": "transpose",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unary-matrix-ops",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-transpose",
     "web_example_evidence": "/documents/reference/pdbase/#api-transpose-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-transpose",
     "executable_example": true
   },
   {
@@ -1216,17 +1160,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "H = A'",
+      "H = ctranspose(A)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object whose MatrixSize is the reverse of the input.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Conjugate transpose. Coefficient payloads are real, so it equals transpose.",
+    "tex_anchor": "sec:pdbase-unary-matrix-ops",
     "tex_index": "ctranspose",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unary-matrix-ops",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-ctranspose",
     "web_example_evidence": "/documents/reference/pdbase/#api-ctranspose-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-ctranspose",
     "executable_example": true
   },
   {
@@ -1262,17 +1208,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "v = vec(A)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object with MatrixSize [numel 1].",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Stacks the columns of every coefficient matrix into one column.",
+    "tex_anchor": "sec:pdbase-unary-matrix-ops",
     "tex_index": "vec",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unary-matrix-ops",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-vec",
     "web_example_evidence": "/documents/reference/pdbase/#api-vec-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-vec",
     "executable_example": true
   },
   {
@@ -1308,17 +1255,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "R = reshape(A,m,n)",
+      "R = reshape(A,[m n])"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One object and positive integer sizes whose product equals the payload element count.",
+    "return_type_shape": "An object with MatrixSize [m n].",
+    "validation_errors": "pdbase:InvalidReshape for a nonpositive, noninteger, or element-count-changing size.",
+    "supported_scope": "Reshapes every coefficient matrix to m-by-n in MATLAB column order.",
+    "tex_anchor": "sec:pdbase-unary-matrix-ops",
     "tex_index": "reshape",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unary-matrix-ops",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-reshape",
     "web_example_evidence": "/documents/reference/pdbase/#api-reshape-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-reshape",
     "executable_example": true
   },
   {
@@ -1354,17 +1303,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "S = squeeze(A)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Matrix payloads are two-dimensional, so squeeze returns an equal object.",
+    "tex_anchor": "sec:pdbase-unary-matrix-ops",
     "tex_index": "squeeze",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unary-matrix-ops",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-squeeze",
     "web_example_evidence": "/documents/reference/pdbase/#api-squeeze-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-squeeze",
     "executable_example": true
   },
   {
@@ -1400,17 +1350,21 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "d = diag(A)",
+      "d = diag(A,k)",
+      "D = diag(v)",
+      "D = diag(v,k)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object and an optional integer diagonal offset k.",
+    "return_type_shape": "A column payload object, or a square diagonal-matrix payload object.",
+    "validation_errors": "pdbase:InvalidDiag for a malformed offset.",
+    "supported_scope": "Extracts a diagonal from a matrix payload or builds a diagonal payload from a vector payload.",
+    "tex_anchor": "sec:pdbase-unary-matrix-ops",
     "tex_index": "diag",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unary-matrix-ops",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-diag",
     "web_example_evidence": "/documents/reference/pdbase/#api-diag-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-diag",
     "executable_example": true
   },
   {
@@ -1446,17 +1400,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "t = trace(A)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object with a square payload.",
+    "return_type_shape": "An object with MatrixSize [1 1].",
+    "validation_errors": "pdbase:InvalidTrace for a rectangular or vector payload.",
+    "supported_scope": "Sums the main diagonal of every square coefficient matrix.",
+    "tex_anchor": "sec:pdbase-unary-matrix-ops",
     "tex_index": "trace",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unary-matrix-ops",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-trace",
     "web_example_evidence": "/documents/reference/pdbase/#api-trace-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-trace",
     "executable_example": true
   },
   {
@@ -1492,17 +1447,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "L = tril(A)",
+      "L = tril(A,k)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object and an optional integer offset k (default 0).",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdbase:InvalidTriangularPart for a malformed offset.",
+    "supported_scope": "Zeroes the entries of every coefficient matrix above diagonal k.",
+    "tex_anchor": "sec:pdbase-matrix-triangular",
     "tex_index": "tril",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-triangular",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-tril",
     "web_example_evidence": "/documents/reference/pdbase/#api-tril-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-tril",
     "executable_example": true
   },
   {
@@ -1538,17 +1495,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "U = triu(A)",
+      "U = triu(A,k)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object and an optional integer offset k (default 0).",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdbase:InvalidTriangularPart for a malformed offset.",
+    "supported_scope": "Zeroes the entries of every coefficient matrix below diagonal k.",
+    "tex_anchor": "sec:pdbase-matrix-triangular",
     "tex_index": "triu",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-triangular",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-triu",
     "web_example_evidence": "/documents/reference/pdbase/#api-triu-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-triu",
     "executable_example": true
   },
   {
@@ -1584,17 +1543,21 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "S = sum(A)",
+      "S = sum(A,dim)",
+      "S = sum(A,vecdim)",
+      "S = sum(A,\"all\")"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object and an optional dimension, dimension vector, or \"all\".",
+    "return_type_shape": "An object whose MatrixSize is reduced along the chosen dimensions.",
+    "validation_errors": "pdbase:InvalidSum for an unsupported dimension argument.",
+    "supported_scope": "Sums every coefficient matrix along matrix dimensions.",
+    "tex_anchor": "sec:pdbase-matrix-reductions",
     "tex_index": "sum",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-sum",
     "web_example_evidence": "/documents/reference/pdbase/#api-sum-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-sum",
     "executable_example": true
   },
   {
@@ -1630,17 +1593,21 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "M = mean(A)",
+      "M = mean(A,dim)",
+      "M = mean(A,vecdim)",
+      "M = mean(A,\"all\")"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object and an optional dimension, dimension vector, or \"all\".",
+    "return_type_shape": "An object whose MatrixSize is reduced along the chosen dimensions.",
+    "validation_errors": "pdbase:InvalidMean for an unsupported dimension argument.",
+    "supported_scope": "Averages every coefficient matrix along matrix dimensions.",
+    "tex_anchor": "sec:pdbase-matrix-reductions",
     "tex_index": "mean",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-mean",
     "web_example_evidence": "/documents/reference/pdbase/#api-mean-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-mean",
     "executable_example": true
   },
   {
@@ -1676,17 +1643,21 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "C = cumsum(A)",
+      "C = cumsum(A,dim)",
+      "C = cumsum(A,direction)",
+      "C = cumsum(A,dim,direction)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object, an optional dimension, and an optional direction.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdbase:InvalidCumsum for an unsupported dimension or direction.",
+    "supported_scope": "Accumulates the entries of every coefficient matrix along one matrix dimension.",
+    "tex_anchor": "sec:pdbase-matrix-reductions",
     "tex_index": "cumsum",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-cumsum",
     "web_example_evidence": "/documents/reference/pdbase/#api-cumsum-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-cumsum",
     "executable_example": true
   },
   {
@@ -1722,17 +1693,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "F = flip(A)",
+      "F = flip(A,dim)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object and an optional positive integer dimension.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdbase:InvalidFlip for a malformed dimension.",
+    "supported_scope": "Reverses the entries of every coefficient matrix along a matrix dimension. The grid stays unchanged.",
+    "tex_anchor": "sec:pdbase-matrix-reordering",
     "tex_index": "flip",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-reordering",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-flip",
     "web_example_evidence": "/documents/reference/pdbase/#api-flip-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-flip",
     "executable_example": true
   },
   {
@@ -1768,17 +1741,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "F = fliplr(A)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Reverses the column order of every coefficient matrix.",
+    "tex_anchor": "sec:pdbase-matrix-reordering",
     "tex_index": "fliplr",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-reordering",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-fliplr",
     "web_example_evidence": "/documents/reference/pdbase/#api-fliplr-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-fliplr",
     "executable_example": true
   },
   {
@@ -1814,17 +1788,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "F = flipud(A)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Reverses the row order of every coefficient matrix.",
+    "tex_anchor": "sec:pdbase-matrix-reordering",
     "tex_index": "flipud",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-reordering",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-flipud",
     "web_example_evidence": "/documents/reference/pdbase/#api-flipud-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-flipud",
     "executable_example": true
   },
   {
@@ -1860,17 +1835,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "R = rot90(A)",
+      "R = rot90(A,k)"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object and an optional integer k (default 1).",
+    "return_type_shape": "An object with the rotated shape.",
+    "validation_errors": "pdbase:InvalidRot90 for a nonscalar or noninteger k.",
+    "supported_scope": "Rotates every coefficient matrix by k counterclockwise quarter turns.",
+    "tex_anchor": "sec:pdbase-matrix-reordering",
     "tex_index": "rot90",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-reordering",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-rot90",
     "web_example_evidence": "/documents/reference/pdbase/#api-rot90-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-rot90",
     "executable_example": true
   },
   {
@@ -1906,17 +1883,20 @@ export const documentationRecords = [
       "+tests/+pdbase/+matrix/test_repmat.m"
     ],
     "call_forms_options": [
-      "MATLAB unary, transpose, shape, diagonal, triangular, reduction, reordering, rotation, and repetition forms documented at the anchor"
+      "Q = repmat(A,m)",
+      "Q = repmat(A,m,n)",
+      "Q = repmat(A,[m n])"
     ],
-    "inputs": "One pdbase-family object plus supported dimensions, offsets, sizes, or direction flags.",
-    "return_type_shape": "A value-class object of the same concrete family with transformed matrix payloads and preserved grid/rate structure, or a scalar shape result where MATLAB requires it.",
-    "validation_errors": "Rejects unsupported dimensions, offsets, flags, reshape sizes, and repetition factors with operation-specific pdbase identifiers.",
-    "supported_scope": "Operations applied independently to every coefficient payload while preserving label, cell, and rate-row order.",
-    "tex_anchor": "sec:pdbase-matrix-ops",
+    "inputs": "One gridded object and positive integer repetition counts.",
+    "return_type_shape": "An object with MatrixSize scaled by the counts.",
+    "validation_errors": "pdbase:InvalidRepmat for nonpositive or malformed counts.",
+    "supported_scope": "Tiles every coefficient matrix. The physical grid stays unchanged.",
+    "tex_anchor": "sec:pdbase-matrix-reordering",
     "tex_index": "repmat",
-    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-matrix-reordering",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-repmat",
     "web_example_evidence": "/documents/reference/pdbase/#api-repmat-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-repmat",
     "executable_example": true
   },
   {
@@ -1935,19 +1915,18 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "cat(dim,A,...)",
-      "[A,B,...]",
-      "[A;B;...]"
+      "C = cat(dim,A,B,...)"
     ],
-    "inputs": "Compatible value objects or class-supported numeric and known operands.",
-    "return_type_shape": "A class-specific block object when the concrete class implements compatible concatenation.",
-    "validation_errors": "Raw pdbase rejects ambiguous object-array concatenation, while pdmat and pdvar own compatible block assembly and mixed-grid checks.",
-    "supported_scope": "Two-dimensional matrix block assembly only.",
+    "inputs": "A dimension (1 or 2) and compatible gridded or numeric operands.",
+    "return_type_shape": "A block object of the derived class.",
+    "validation_errors": "pdbase:UnsupportedConcatenation for a raw pdbase operand. Derived classes raise pdbase:InvalidConcatenation, pdbase:UnsupportedCatDimension, pdbase:MixedGrid, or pdbase:InvalidCoefficientRows.",
+    "supported_scope": "Joins gridded operands along matrix dimension dim through the class-owned block assembly.",
     "tex_anchor": "sec:pdbase-concatenation-dispatch",
     "tex_index": "cat",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-concatenation-dispatch",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-cat",
     "web_example_evidence": "/documents/reference/pdbase/#api-cat-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-cat",
     "executable_example": true
   },
   {
@@ -1966,19 +1945,19 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "cat(dim,A,...)",
-      "[A,B,...]",
-      "[A;B;...]"
+      "C = horzcat(A,B,...)",
+      "C = [A,B,...]"
     ],
-    "inputs": "Compatible value objects or class-supported numeric and known operands.",
-    "return_type_shape": "A class-specific block object when the concrete class implements compatible concatenation.",
-    "validation_errors": "Raw pdbase rejects ambiguous object-array concatenation, while pdmat and pdvar own compatible block assembly and mixed-grid checks.",
-    "supported_scope": "Two-dimensional matrix block assembly only.",
+    "inputs": "Compatible gridded or numeric operands with equal row counts.",
+    "return_type_shape": "A block object of the derived class.",
+    "validation_errors": "pdbase:UnsupportedConcatenation for a raw pdbase operand. Derived classes raise pdbase:InvalidConcatenation, pdbase:MixedGrid, or pdbase:InvalidCoefficientRows.",
+    "supported_scope": "Joins operands left to right through the class-owned block assembly.",
     "tex_anchor": "sec:pdbase-concatenation-dispatch",
     "tex_index": "horzcat",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-concatenation-dispatch",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-horzcat",
     "web_example_evidence": "/documents/reference/pdbase/#api-horzcat-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-horzcat",
     "executable_example": true
   },
   {
@@ -1997,19 +1976,514 @@ export const documentationRecords = [
       "+tests/+pdbase/+construction/test_constructor.m"
     ],
     "call_forms_options": [
-      "cat(dim,A,...)",
-      "[A,B,...]",
-      "[A;B;...]"
+      "C = vertcat(A,B,...)",
+      "C = [A;B;...]"
     ],
-    "inputs": "Compatible value objects or class-supported numeric and known operands.",
-    "return_type_shape": "A class-specific block object when the concrete class implements compatible concatenation.",
-    "validation_errors": "Raw pdbase rejects ambiguous object-array concatenation, while pdmat and pdvar own compatible block assembly and mixed-grid checks.",
-    "supported_scope": "Two-dimensional matrix block assembly only.",
+    "inputs": "Compatible gridded or numeric operands with equal column counts.",
+    "return_type_shape": "A block object of the derived class.",
+    "validation_errors": "pdbase:UnsupportedConcatenation for a raw pdbase operand. Derived classes raise pdbase:InvalidConcatenation, pdbase:MixedGrid, or pdbase:InvalidCoefficientRows.",
+    "supported_scope": "Joins operands top to bottom through the class-owned block assembly.",
     "tex_anchor": "sec:pdbase-concatenation-dispatch",
     "tex_index": "vertcat",
     "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-concatenation-dispatch",
     "web_route_or_anchor": "/documents/reference/pdbase/#api-vertcat",
     "web_example_evidence": "/documents/reference/pdbase/#api-vertcat-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-vertcat",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.times",
+    "owner": "pdbase",
+    "symbol": "times",
+    "kind": "overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = A .* s",
+      "B = s .* A"
+    ],
+    "inputs": "One gridded object and a numeric scalar.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdbase:UnsupportedOperator for an object-by-object or nonscalar product. pdbase:InvalidMultiplication when mtimes rejects the scalar.",
+    "supported_scope": "Element-wise product with a finite real numeric scalar. It equals A*s.",
+    "tex_anchor": "sec:pdbase-scalar-ops",
+    "tex_index": "times",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-times",
+    "web_example_evidence": "/documents/reference/pdbase/#api-times-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-times",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.rdivide",
+    "owner": "pdbase",
+    "symbol": "rdivide",
+    "kind": "overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/rdivide.m",
+      "@pdbase/times.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = A ./ s"
+    ],
+    "inputs": "One gridded object and a numeric scalar on the right.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdbase:InvalidDivisor for a zero, nonfinite, or complex divisor. pdbase:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Divides by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdbase-scalar-ops",
+    "tex_index": "rdivide",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-rdivide",
+    "web_example_evidence": "/documents/reference/pdbase/#api-rdivide-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-rdivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.ldivide",
+    "owner": "pdbase",
+    "symbol": "ldivide",
+    "kind": "overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/ldivide.m",
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/mldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = s .\\ A"
+    ],
+    "inputs": "A numeric scalar on the left and one gridded object.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdbase:InvalidDivisor for a zero, nonfinite, or complex divisor. pdbase:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Left division by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdbase-scalar-ops",
+    "tex_index": "ldivide",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-ldivide",
+    "web_example_evidence": "/documents/reference/pdbase/#api-ldivide-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-ldivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.mldivide",
+    "owner": "pdbase",
+    "symbol": "mldivide",
+    "kind": "overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/mldivide.m",
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = s \\ A"
+    ],
+    "inputs": "A numeric scalar on the left and one gridded object.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdbase:InvalidDivisor for a zero, nonfinite, or complex divisor. pdbase:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Left division by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdbase-scalar-ops",
+    "tex_index": "mldivide",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-mldivide",
+    "web_example_evidence": "/documents/reference/pdbase/#api-mldivide-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-mldivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.mrdivide",
+    "owner": "pdbase",
+    "symbol": "mrdivide",
+    "kind": "overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/mrdivide.m",
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mldivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = A / s"
+    ],
+    "inputs": "One gridded object and a numeric scalar on the right.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdbase:InvalidDivisor for a zero, nonfinite, or complex divisor. pdbase:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Divides by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdbase-scalar-ops",
+    "tex_index": "mrdivide",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-mrdivide",
+    "web_example_evidence": "/documents/reference/pdbase/#api-mrdivide-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-mrdivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.gt",
+    "owner": "pdbase",
+    "symbol": "gt",
+    "kind": "overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
+    ],
+    "call_forms_options": [
+      "A > B"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdbase:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects the strict or inequality operator >. Build comparisons with <=, >=, or ==.",
+    "tex_anchor": "sec:pdbase-unsupported",
+    "tex_index": "gt",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-gt",
+    "web_example_evidence": "/documents/reference/pdbase/#api-gt-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-gt",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.lt",
+    "owner": "pdbase",
+    "symbol": "lt",
+    "kind": "overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/lt.m",
+      "@pdbase/gt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
+    ],
+    "call_forms_options": [
+      "A < B"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdbase:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects the strict or inequality operator <. Build comparisons with <=, >=, or ==.",
+    "tex_anchor": "sec:pdbase-unsupported",
+    "tex_index": "lt",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-lt",
+    "web_example_evidence": "/documents/reference/pdbase/#api-lt-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-lt",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.ne",
+    "owner": "pdbase",
+    "symbol": "ne",
+    "kind": "overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/ne.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
+    ],
+    "call_forms_options": [
+      "A ~= B"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdbase:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects the strict or inequality operator ~=. Build comparisons with <=, >=, or ==.",
+    "tex_anchor": "sec:pdbase-unsupported",
+    "tex_index": "ne",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-ne",
+    "web_example_evidence": "/documents/reference/pdbase/#api-ne-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-ne",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.power",
+    "owner": "pdbase",
+    "symbol": "power",
+    "kind": "overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/power.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
+    ],
+    "call_forms_options": [
+      "A .^ p"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdbase:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects element-wise powers because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdbase-unsupported",
+    "tex_index": "power",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-power",
+    "web_example_evidence": "/documents/reference/pdbase/#api-power-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-power",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.mpower",
+    "owner": "pdbase",
+    "symbol": "mpower",
+    "kind": "overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/mpower.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
+    ],
+    "call_forms_options": [
+      "A ^ p"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdbase:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects matrix powers because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdbase-unsupported",
+    "tex_index": "mpower",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-mpower",
+    "web_example_evidence": "/documents/reference/pdbase/#api-mpower-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-mpower",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.kron",
+    "owner": "pdbase",
+    "symbol": "kron",
+    "kind": "overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/kron.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
+    ],
+    "call_forms_options": [
+      "kron(A,B)"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdbase:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects Kronecker products because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdbase-unsupported",
+    "tex_index": "kron",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-kron",
+    "web_example_evidence": "/documents/reference/pdbase/#api-kron-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-kron",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.circshift",
+    "owner": "pdbase",
+    "symbol": "circshift",
+    "kind": "overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/circshift.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
+    ],
+    "call_forms_options": [
+      "circshift(A,k)"
+    ],
+    "inputs": "A gridded operand and a shift.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdbase:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects circular shifts because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdbase-unsupported",
+    "tex_index": "circshift",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-circshift",
+    "web_example_evidence": "/documents/reference/pdbase/#api-circshift-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-circshift",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.permute",
+    "owner": "pdbase",
+    "symbol": "permute",
+    "kind": "overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/permute.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
+    ],
+    "call_forms_options": [
+      "permute(A,order)"
+    ],
+    "inputs": "A gridded operand and a permutation.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdbase:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects dimension permutation because matrix payloads are two-dimensional. Use transpose.",
+    "tex_anchor": "sec:pdbase-unsupported",
+    "tex_index": "permute",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-permute",
+    "web_example_evidence": "/documents/reference/pdbase/#api-permute-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-permute",
+    "executable_example": true
+  },
+  {
+    "id": "pdbase.ipermute",
+    "owner": "pdbase",
+    "symbol": "ipermute",
+    "kind": "overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdbase/ipermute.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdbase/+matrix/test_unsupported_operations.m"
+    ],
+    "call_forms_options": [
+      "ipermute(A,order)"
+    ],
+    "inputs": "A gridded operand and a permutation.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdbase:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects inverse dimension permutation because matrix payloads are two-dimensional. Use transpose.",
+    "tex_anchor": "sec:pdbase-unsupported",
+    "tex_index": "ipermute",
+    "tex_example_evidence": "doc/chapters/pdbase.tex#sec:pdbase-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdbase/#api-ipermute",
+    "web_example_evidence": "/documents/reference/pdbase/#api-ipermute-example",
+    "web_detail": "/documents/reference/pdbase/matrix-operations/#pdbase-ipermute",
     "executable_example": true
   },
   {
@@ -2027,7 +2501,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2050,25 +2528,30 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "A = pdmat(grid,source)",
+      "A = pdmat(grid,source,Degree=d)",
+      "A = pdmat(grid,source,Continuity=orders)",
+      "A = pdmat(grid,source,RateBounds=rb)",
+      "A = pdmat(grid,source,ValidationMode=mode)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "A grid, a source (function handle, global array, or nested local values), and optional name-value options.",
+    "return_type_shape": "A pdmat with cell-wise Bernstein coefficients, an exact function handle, or both.",
+    "validation_errors": "pdmat:InvalidInput for too few inputs. pdmat:InvalidSource and pdmat:InvalidLocalValues for malformed sources. pdmat:InvalidFunctionOutput for malformed samples. pdmat:DuplicateOption, pdmat:UnknownOption, and pdmat:InvalidValidationMode for option errors.",
+    "supported_scope": "Creates known matrix data on a tensor grid from a function handle, a global coefficient array, or nested local coefficients.",
+    "tex_anchor": "sec:pdmat-construction",
     "tex_index": "pdmat",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-construction",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-pdmat",
     "web_example_evidence": "/documents/reference/pdmat/#api-pdmat-example",
+    "web_detail": "/documents/reference/pdmat/constructor/#syntax",
     "executable_example": true
   },
   {
@@ -2086,7 +2569,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2109,25 +2596,26 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "f = A.FunctionHandle"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "One pdmat object.",
+    "return_type_shape": "A function handle or an empty array.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Exact function handle of a function-backed object, or empty for coefficient-only data.",
+    "tex_anchor": "sec:pdmat-properties",
     "tex_index": "FunctionHandle",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-properties",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-functionhandle",
     "web_example_evidence": "/documents/reference/pdmat/#api-functionhandle-example",
+    "web_detail": "/documents/reference/pdmat/constructor/#returned-object",
     "executable_example": true
   },
   {
@@ -2145,7 +2633,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2168,25 +2660,29 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "T = bernTable(A)",
+      "T = bernTable(A,cellSubs)",
+      "T = bernTable(A,\"oneLine\")",
+      "T = bernTable(A,cellSubs,\"oneLine\")"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "One pdmat object, an optional cell selector, and an optional \"oneLine\" mode.",
+    "return_type_shape": "A table with one row per coefficient and rate vertex, or one row per cell in oneLine mode.",
+    "validation_errors": "pdmat:FunctionOnlyBernsteinTable for function-only data. pdmat:InvalidBernsteinTableInput for unknown options. pdbase:InvalidCellSubs for malformed cell selectors.",
+    "supported_scope": "Lists every Bernstein coefficient with its cell, label, basis expression, and value.",
+    "tex_anchor": "sec:pdmat-table",
     "tex_index": "bernTable",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-table",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-berntable",
     "web_example_evidence": "/documents/reference/pdmat/#api-berntable-example",
+    "web_detail": "/documents/reference/pdmat/berntable/",
     "executable_example": true
   },
   {
@@ -2204,7 +2700,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2227,25 +2727,26 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "disp(A)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "One pdmat object.",
+    "return_type_shape": "Console output only.",
+    "validation_errors": "No package-specific error identifier.",
+    "supported_scope": "Prints a compact one-line summary of the object.",
+    "tex_anchor": "sec:pdmat-display",
     "tex_index": "disp",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-display",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-disp",
     "web_example_evidence": "/documents/reference/pdmat/#api-disp-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-disp",
     "executable_example": true
   },
   {
@@ -2263,7 +2764,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2286,25 +2791,27 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "A",
+      "display(A)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "One pdmat object.",
+    "return_type_shape": "Console output only.",
+    "validation_errors": "No package-specific error identifier.",
+    "supported_scope": "Prints the named metadata listing that MATLAB shows when a statement lacks a semicolon.",
+    "tex_anchor": "sec:pdmat-display",
     "tex_index": "display",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-display",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-display",
     "web_example_evidence": "/documents/reference/pdmat/#api-display-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-display",
     "executable_example": true
   },
   {
@@ -2322,7 +2829,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2345,25 +2856,29 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "plot(A)",
+      "plot(A,dims)",
+      "plot(A,Name=Value)",
+      "h = plot(A,...)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "One pdmat object with coefficient evidence and optional dimensions and name-value options such as SamplesPerCell and RateVertex.",
+    "return_type_shape": "Graphics handles.",
+    "validation_errors": "pdmat:InvalidPlotDimensions, pdmat:InvalidPlotOptions, and pdmat:InvalidRateVertex for malformed arguments.",
+    "supported_scope": "Draws every matrix entry over one or two parameters.",
+    "tex_anchor": "sec:pdmat-plot",
     "tex_index": "plot",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-plot",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-plot",
     "web_example_evidence": "/documents/reference/pdmat/#api-plot-example",
+    "web_detail": "/documents/reference/pdmat/plot/",
     "executable_example": true
   },
   {
@@ -2381,7 +2896,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2404,25 +2923,27 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "val = evaluate(A,point)",
+      "val = A.evaluate(point)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "One pdmat object and a finite real point inside the grid bounds.",
+    "return_type_shape": "A numeric matrix, or a cell row with one matrix per rate row.",
+    "validation_errors": "pdmat:InvalidPoint, pdmat:PointOutOfBounds, and pdmat:InvalidFunctionValue.",
+    "supported_scope": "Returns the known matrix value at one point, using the exact handle when one is stored.",
+    "tex_anchor": "sec:pdmat-evaluate",
     "tex_index": "evaluate",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-evaluate",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-evaluate",
     "web_example_evidence": "/documents/reference/pdmat/#api-evaluate-example",
+    "web_detail": "/documents/reference/pdmat/evaluate/",
     "executable_example": true
   },
   {
@@ -2440,7 +2961,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2463,25 +2988,27 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "C = A + B",
+      "C = plus(A,B)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "Two pdmat operands, or a pdmat and a numeric or compatible sdpvar operand.",
+    "return_type_shape": "A pdmat, or a pdvar when an operand is an affine sdpvar.",
+    "validation_errors": "pdmat:InvalidAddition, pdmat:MixedGrid, and pdmat:FunctionOnlyAlgebra.",
+    "supported_scope": "Adds known data. Grids and degrees are aligned exactly before the coefficients add.",
+    "tex_anchor": "sec:pdmat-signs",
     "tex_index": "plus",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-signs",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-plus",
     "web_example_evidence": "/documents/reference/pdmat/#api-plus-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-plus",
     "executable_example": true
   },
   {
@@ -2499,7 +3026,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2522,25 +3053,27 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "C = A - B",
+      "C = minus(A,B)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "Two pdmat operands, or a pdmat and a numeric or compatible sdpvar operand.",
+    "return_type_shape": "A pdmat, or a pdvar when an operand is an affine sdpvar.",
+    "validation_errors": "pdmat:InvalidSubtraction, pdmat:MixedGrid, and pdmat:FunctionOnlyAlgebra.",
+    "supported_scope": "Subtracts known data. Grids and degrees are aligned exactly before the coefficients subtract.",
+    "tex_anchor": "sec:pdmat-signs",
     "tex_index": "minus",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-signs",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-minus",
     "web_example_evidence": "/documents/reference/pdmat/#api-minus-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-minus",
     "executable_example": true
   },
   {
@@ -2558,7 +3091,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2581,25 +3118,29 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "C = A * B",
+      "C = mtimes(A,B)",
+      "C = A * X",
+      "C = X * A"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "A pdmat and a pdmat, numeric matrix, or affine sdpvar in a conforming order.",
+    "return_type_shape": "A pdmat, or a pdvar for a mixed pdmat and sdpvar product.",
+    "validation_errors": "pdmat:InvalidMultiplication, pdmat:MixedGrid, and pdmat:FunctionOnlyAlgebra.",
+    "supported_scope": "Multiplies in the Bernstein coefficient space. X is a compatible affine sdpvar.",
+    "tex_anchor": "sec:pdmat-operator-entries",
     "tex_index": "mtimes",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-operator-entries",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-mtimes",
     "web_example_evidence": "/documents/reference/pdmat/#api-mtimes-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-mtimes",
     "executable_example": true
   },
   {
@@ -2617,7 +3158,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2640,25 +3185,27 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "tf = (A == B)",
+      "tf = eq(A,B)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "A pdmat and a pdmat or numeric operand.",
+    "return_type_shape": "A logical scalar.",
+    "validation_errors": "pdmat:InvalidEquality and pdmat:AmbiguousScalarComparison.",
+    "supported_scope": "Tests equality of known data and returns a logical verdict.",
+    "tex_anchor": "sec:pdmat-comparison",
     "tex_index": "eq",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-comparison",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-eq",
     "web_example_evidence": "/documents/reference/pdmat/#api-eq-example",
+    "web_detail": "/documents/reference/pdmat/comparisons/#pdmat-eq",
     "executable_example": true
   },
   {
@@ -2676,7 +3223,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2699,25 +3250,27 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "C = (A >= B)",
+      "C = ge(A,B)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "A pdmat and a pdmat or numeric operand.",
+    "return_type_shape": "A pdlmi wrapper in Direct state.",
+    "validation_errors": "pdmat:AmbiguousScalarComparison for a nonzero scalar against an n-by-n object with n > 1.",
+    "supported_scope": "Compares known data and returns a pdlmi wrapper for the inequality A - B >= 0.",
+    "tex_anchor": "sec:pdmat-comparison",
     "tex_index": "ge",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-comparison",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-ge",
     "web_example_evidence": "/documents/reference/pdmat/#api-ge-example",
+    "web_detail": "/documents/reference/pdmat/comparisons/#pdmat-ge",
     "executable_example": true
   },
   {
@@ -2735,7 +3288,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2758,25 +3315,27 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "C = (A <= B)",
+      "C = le(A,B)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "A pdmat and a pdmat or numeric operand.",
+    "return_type_shape": "A pdlmi wrapper in Direct state.",
+    "validation_errors": "pdmat:AmbiguousScalarComparison for a nonzero scalar against an n-by-n object with n > 1.",
+    "supported_scope": "Compares known data and returns a pdlmi wrapper for the inequality A - B <= 0.",
+    "tex_anchor": "sec:pdmat-comparison",
     "tex_index": "le",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-comparison",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-le",
     "web_example_evidence": "/documents/reference/pdmat/#api-le-example",
+    "web_detail": "/documents/reference/pdmat/comparisons/#pdmat-le",
     "executable_example": true
   },
   {
@@ -2794,7 +3353,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2817,25 +3380,26 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "tf = isequal(A,B,...)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "Two or more pdmat operands.",
+    "return_type_shape": "A logical scalar.",
+    "validation_errors": "pdmat:InvalidEquality for malformed operands.",
+    "supported_scope": "Compares grids, degrees, metadata, and coefficients at a purely relative tolerance.",
+    "tex_anchor": "sec:pdmat-matrix-shape",
     "tex_index": "isequal",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-isequal",
     "web_example_evidence": "/documents/reference/pdmat/#api-isequal-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-isequal",
     "executable_example": true
   },
   {
@@ -2853,7 +3417,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2876,25 +3444,26 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "C = blkdiag(A,B,...)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "Two or more pdmat or numeric operands.",
+    "return_type_shape": "A pdmat block-diagonal object.",
+    "validation_errors": "pdmat:InvalidBlkdiag, pdmat:MixedGrid, and pdmat:InvalidCoefficientRows.",
+    "supported_scope": "Builds a block-diagonal object with zero blocks off the diagonal.",
+    "tex_anchor": "sec:pdmat-matrix-assembly",
     "tex_index": "blkdiag",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-assembly",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-blkdiag",
     "web_example_evidence": "/documents/reference/pdmat/#api-blkdiag-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-blkdiag",
     "executable_example": true
   },
   {
@@ -2912,7 +3481,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2935,25 +3508,26 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "C = cat(dim,A,B,...)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "A dimension and compatible pdmat or numeric operands.",
+    "return_type_shape": "A pdmat block object.",
+    "validation_errors": "pdmat:InvalidConcatenation, pdmat:UnsupportedCatDimension, pdmat:MixedGrid, and pdmat:InvalidCoefficientRows.",
+    "supported_scope": "Joins known operands along matrix dimension 1 or 2.",
+    "tex_anchor": "sec:pdmat-matrix-assembly",
     "tex_index": "cat",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-assembly",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-cat",
     "web_example_evidence": "/documents/reference/pdmat/#api-cat-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-cat",
     "executable_example": true
   },
   {
@@ -2971,7 +3545,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -2994,25 +3572,28 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "B = A(rows,cols)",
+      "B = A(rows,cols).Property",
+      "B = A(1:end,end)"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "Exactly two subscripts, each a colon, an in-range integer vector, or a logical vector of the indexed length.",
+    "return_type_shape": "A pdmat with the selected block, or a property value.",
+    "validation_errors": "pdmat:InvalidSubscript for linear indexing or a malformed selector. pdmat:FunctionOnlyAlgebra for function-only data.",
+    "supported_scope": "Reads a block of every coefficient matrix with two subscripts.",
+    "tex_anchor": "sec:pdmat-indexing",
     "tex_index": "subsref",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-indexing",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-subsref",
     "web_example_evidence": "/documents/reference/pdmat/#api-subsref-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-subsref",
     "executable_example": true
   },
   {
@@ -3030,7 +3611,11 @@ export const documentationRecords = [
       "+helper/mkGrid.m",
       "+helper/chkCont.m",
       "@pdlmi/private/coeffCons.m",
-      "+helper/fitVals.m"
+      "@pdmat/private/fitVals.m",
+      "@pdmat/private/chkBernstein.m",
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "@pdbase/chkScalarCmp.m"
     ],
     "test_evidence": [
       "+tests/+pdmat/+construction/test_constructor.m",
@@ -3053,25 +3638,27 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_cat.m",
       "+tests/+pdmat/+indexing/test_subsref.m",
       "+tests/+pdmat/+indexing/test_subsasgn.m",
-      "+tests/+helper/test_fit_vals.m"
+      "+tests/+pdmat/+construction/test_function_fit.m",
+      "+tests/+pdmat/+construction/test_double_entry.m",
+      "+tests/+pdmat/+construction/test_error_messages.m",
+      "+tests/+pdmat/+indexing/test_assignment_and_inputs.m",
+      "+tests/+pdmat/+algebra/test_scalar_comparison.m",
+      "+tests/+pdmat/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdmat(grid,source[,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(A[,cell][,oneLine])",
-      "evaluate(A,rho)",
-      "plot(A,name=value)",
-      "documented algebra, comparison, block, and two-subscript forms",
-      "A*X and X*A for compatible affine sdpvar X"
+      "A(rows,cols) = numericValue",
+      "A(rows,cols) = B"
     ],
-    "inputs": "Function, global Bernstein-grid, or nested local known data plus compatible numeric, pdmat, or real affine two-dimensional sdpvar operands. Numeric coefficient payloads, function outputs, and algebra or assignment constants require finite real double or single matrices. Integer grid vectors normalize to double.",
-    "return_type_shape": "Known matrix values, coefficient tables, figures, logical comparison results, coefficient-backed pdmat objects, or pdvar for a mixed pdmat/sdpvar product. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed sources, function-only coefficient algebra, incompatible shapes or grids, nonlinear or complex symbolic products, unsupported comparisons, plotting requests, and indexing forms with documented pdmat identifiers. The isequal overload instead returns false for incompatible grid, rate-bound, or operand normalization checks and ignores Continuity lower-bound metadata. Integer numeric payloads and constants, including zero operands, are rejected before arithmetic shortcuts. Converted integer grid nodes must remain distinct. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Exact handle evaluation and finite coefficient evidence remain distinct. Coefficient-backed construction infers continuity or verifies explicit lower bounds, while function-only sources report unknown continuity and reject explicit requests. Coefficient algebra requires coefficient-backed sources, and a mixed affine sdpvar product maps the known coefficient tree into pdvar and reuses only the existing symbolic decisions. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Subtraction preserves small nonzero differences independently of the approximate isequal predicate. Continuity checks scale large finite faces and decline to certify nonfinite scaled faces. Known semidefinite certificate symmetrization halves each operand before addition.",
-    "tex_anchor": "sec:pdmat-lookup",
+    "inputs": "Two subscripts and a size-compatible numeric block or pdmat.",
+    "return_type_shape": "The updated pdmat.",
+    "validation_errors": "pdmat:InvalidAssignment for linear subscripts or incompatible values. pdmat:UnsupportedAssignment for deletion, chained assignment, or a pdvar or sdpvar right side.",
+    "supported_scope": "Assigns a block of every coefficient matrix with two subscripts.",
+    "tex_anchor": "sec:pdmat-indexing",
     "tex_index": "subsasgn",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-lookup",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-indexing",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-subsasgn",
     "web_example_evidence": "/documents/reference/pdmat/#api-subsasgn-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-subsasgn",
     "executable_example": true
   },
   {
@@ -3116,17 +3703,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "subs = cells(A)",
+      "subs = A.cells()"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An ncell-by-npar matrix of one-based cell subscripts.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Lists the physical cells of the grid in traversal order.",
     "tex_anchor": "sec:pdmat-backend-inheritance",
     "tex_index": "pdmat!cells",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-cells",
     "web_example_evidence": "/documents/reference/pdmat/#api-cells-example",
+    "web_detail": "/documents/reference/pdmat/storage-and-elevation/#pdmat-cells",
     "executable_example": true
   },
   {
@@ -3171,17 +3760,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "c = coeffs(A,cellSubs)",
+      "c = A.coeffs(cellSubs)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
+    "inputs": "One gridded object and one cell subscript row or cell array.",
+    "return_type_shape": "A flat cell row of coefficient matrices, with one row per rate vertex when rate rows are active.",
+    "validation_errors": "pdbase:InvalidCellSubs for a malformed or out-of-range cell subscript.",
+    "supported_scope": "Returns the coefficient leaf of one physical cell.",
     "tex_anchor": "sec:pdmat-backend-inheritance",
     "tex_index": "pdmat!coeffs",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-coeffs",
     "web_example_evidence": "/documents/reference/pdmat/#api-coeffs-example",
+    "web_detail": "/documents/reference/pdmat/storage-and-elevation/#pdmat-coeffs",
     "executable_example": true
   },
   {
@@ -3226,17 +3817,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "H = A'",
+      "H = ctranspose(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object whose MatrixSize is the reverse of the input.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Conjugate transpose. Coefficient payloads are real, so it equals transpose.",
+    "tex_anchor": "sec:pdmat-matrix-transform",
     "tex_index": "pdmat!ctranspose",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-transform",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-ctranspose",
     "web_example_evidence": "/documents/reference/pdmat/#api-ctranspose-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-ctranspose",
     "executable_example": true
   },
   {
@@ -3281,17 +3874,21 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "C = cumsum(A)",
+      "C = cumsum(A,dim)",
+      "C = cumsum(A,direction)",
+      "C = cumsum(A,dim,direction)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object, an optional dimension, and an optional direction.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdmat:InvalidCumsum for an unsupported dimension or direction.",
+    "supported_scope": "Accumulates the entries of every coefficient matrix along one matrix dimension.",
+    "tex_anchor": "sec:pdmat-matrix-reductions",
     "tex_index": "pdmat!cumsum",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-cumsum",
     "web_example_evidence": "/documents/reference/pdmat/#api-cumsum-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-cumsum",
     "executable_example": true
   },
   {
@@ -3336,17 +3933,21 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "d = diag(A)",
+      "d = diag(A,k)",
+      "D = diag(v)",
+      "D = diag(v,k)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and an optional integer diagonal offset k.",
+    "return_type_shape": "A column payload object, or a square diagonal-matrix payload object.",
+    "validation_errors": "pdmat:InvalidDiag for a malformed offset.",
+    "supported_scope": "Extracts a diagonal from a matrix payload or builds a diagonal payload from a vector payload.",
+    "tex_anchor": "sec:pdmat-matrix-diag",
     "tex_index": "pdmat!diag",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-diag",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-diag",
     "web_example_evidence": "/documents/reference/pdmat/#api-diag-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-diag",
     "executable_example": true
   },
   {
@@ -3391,17 +3992,20 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "B = elevate(A,increment)",
+      "B = elevate(A,increment,ValidationMode=mode)",
+      "B = A.elevate(increment)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object, a nonnegative integer increment (scalar or one per parameter), and an optional validation mode.",
+    "return_type_shape": "An object of the same class with degree increased by the increment.",
+    "validation_errors": "pdbase:InvalidDegreeIncrement for a malformed increment. pdbase:MissingCoefficientEvidence for function-only storage. pdbase:UnsupportedRateAffine for rate-affine payloads.",
+    "supported_scope": "Re-expresses every coefficient in a higher-degree Bernstein basis and keeps the represented function.",
+    "tex_anchor": "sec:pdmat-elevate",
     "tex_index": "pdmat!elevate",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-elevate",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-elevate",
     "web_example_evidence": "/documents/reference/pdmat/#api-elevate-example",
+    "web_detail": "/documents/reference/pdmat/elevate/#pdmat-elevate",
     "executable_example": true
   },
   {
@@ -3446,17 +4050,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "B = A(1:end,end)",
+      "idx = feval(\"end\",A,k,n)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object, the subscript position k, and the subscript count n.",
+    "return_type_shape": "A positive integer.",
+    "validation_errors": "No package-specific error identifier. A single-subscript index reaches the class-owned subscript check.",
+    "supported_scope": "Supplies the last payload subscript for end inside a two-subscript index.",
+    "tex_anchor": "sec:pdmat-indexing",
     "tex_index": "pdmat!end",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-indexing",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-end",
     "web_example_evidence": "/documents/reference/pdmat/#api-end-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-end",
     "executable_example": true
   },
   {
@@ -3501,17 +4107,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "F = flip(A)",
+      "F = flip(A,dim)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and an optional positive integer dimension.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdmat:InvalidFlip for a malformed dimension.",
+    "supported_scope": "Reverses the entries of every coefficient matrix along a matrix dimension. The grid stays unchanged.",
+    "tex_anchor": "sec:pdmat-matrix-reorder",
     "tex_index": "pdmat!flip",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-reorder",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-flip",
     "web_example_evidence": "/documents/reference/pdmat/#api-flip-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-flip",
     "executable_example": true
   },
   {
@@ -3556,17 +4164,18 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "F = fliplr(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Reverses the column order of every coefficient matrix.",
+    "tex_anchor": "sec:pdmat-matrix-reorder",
     "tex_index": "pdmat!fliplr",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-reorder",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-fliplr",
     "web_example_evidence": "/documents/reference/pdmat/#api-fliplr-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-fliplr",
     "executable_example": true
   },
   {
@@ -3611,17 +4220,18 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "F = flipud(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Reverses the row order of every coefficient matrix.",
+    "tex_anchor": "sec:pdmat-matrix-reorder",
     "tex_index": "pdmat!flipud",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-reorder",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-flipud",
     "web_example_evidence": "/documents/reference/pdmat/#api-flipud-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-flipud",
     "executable_example": true
   },
   {
@@ -3666,17 +4276,18 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "n = height(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the row count of the matrix payload.",
+    "tex_anchor": "sec:pdmat-matrix-shape",
     "tex_index": "pdmat!height",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-height",
     "web_example_evidence": "/documents/reference/pdmat/#api-height-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-height",
     "executable_example": true
   },
   {
@@ -3721,17 +4332,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "C = horzcat(A,B,...)",
+      "C = [A,B,...]"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "Compatible gridded or numeric operands with equal row counts.",
+    "return_type_shape": "A block object of the derived class.",
+    "validation_errors": "pdbase:UnsupportedConcatenation for a raw pdbase operand. Derived classes raise pdmat:InvalidConcatenation, pdmat:MixedGrid, or pdmat:InvalidCoefficientRows.",
+    "supported_scope": "Joins operands left to right through the class-owned block assembly.",
+    "tex_anchor": "sec:pdmat-matrix-assembly",
     "tex_index": "pdmat!horzcat",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-assembly",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-horzcat",
     "web_example_evidence": "/documents/reference/pdmat/#api-horzcat-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-horzcat",
     "executable_example": true
   },
   {
@@ -3776,17 +4389,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "labels = lbls(A)",
+      "labels = A.lbls()"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An ncoeff-by-npar matrix of zero-based local labels.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Lists the local Bernstein labels in coefficient order.",
     "tex_anchor": "sec:pdmat-backend-inheritance",
     "tex_index": "pdmat!lbls",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-lbls",
     "web_example_evidence": "/documents/reference/pdmat/#api-lbls-example",
+    "web_detail": "/documents/reference/pdmat/storage-and-elevation/#pdmat-lbls",
     "executable_example": true
   },
   {
@@ -3831,17 +4446,18 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "n = length(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the larger payload dimension.",
+    "tex_anchor": "sec:pdmat-matrix-shape",
     "tex_index": "pdmat!length",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-length",
     "web_example_evidence": "/documents/reference/pdmat/#api-length-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-length",
     "executable_example": true
   },
   {
@@ -3886,17 +4502,21 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "M = mean(A)",
+      "M = mean(A,dim)",
+      "M = mean(A,vecdim)",
+      "M = mean(A,\"all\")"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and an optional dimension, dimension vector, or \"all\".",
+    "return_type_shape": "An object whose MatrixSize is reduced along the chosen dimensions.",
+    "validation_errors": "pdmat:InvalidMean for an unsupported dimension argument.",
+    "supported_scope": "Averages every coefficient matrix along matrix dimensions.",
+    "tex_anchor": "sec:pdmat-matrix-reductions",
     "tex_index": "pdmat!mean",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-mean",
     "web_example_evidence": "/documents/reference/pdmat/#api-mean-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-mean",
     "executable_example": true
   },
   {
@@ -3941,17 +4561,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "n = ncell(A)",
+      "n = A.ncell()"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Counts the physical cells of the grid.",
     "tex_anchor": "sec:pdmat-backend-inheritance",
     "tex_index": "pdmat!ncell",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-ncell",
     "web_example_evidence": "/documents/reference/pdmat/#api-ncell-example",
+    "web_detail": "/documents/reference/pdmat/storage-and-elevation/#pdmat-ncell",
     "executable_example": true
   },
   {
@@ -3996,17 +4618,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "n = ncoeff(A)",
+      "n = A.ncoeff()"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A positive integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Counts the local Bernstein coefficients stored in every cell.",
     "tex_anchor": "sec:pdmat-backend-inheritance",
     "tex_index": "pdmat!ncoeff",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-ncoeff",
     "web_example_evidence": "/documents/reference/pdmat/#api-ncoeff-example",
+    "web_detail": "/documents/reference/pdmat/storage-and-elevation/#pdmat-ncoeff",
     "executable_example": true
   },
   {
@@ -4051,17 +4675,18 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "n = ndims(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "The integer 2.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns 2, because every payload is a matrix.",
+    "tex_anchor": "sec:pdmat-matrix-shape",
     "tex_index": "pdmat!ndims",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-ndims",
     "web_example_evidence": "/documents/reference/pdmat/#api-ndims-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-ndims",
     "executable_example": true
   },
   {
@@ -4106,17 +4731,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "n = npar(A)",
+      "n = A.npar()"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A positive integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Counts the scheduling parameters.",
     "tex_anchor": "sec:pdmat-backend-inheritance",
     "tex_index": "pdmat!npar",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-npar",
     "web_example_evidence": "/documents/reference/pdmat/#api-npar-example",
+    "web_detail": "/documents/reference/pdmat/storage-and-elevation/#pdmat-npar",
     "executable_example": true
   },
   {
@@ -4161,17 +4788,18 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "n = numArgumentsFromSubscript(A,S,ctx)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object, an index structure, and an indexing context.",
+    "return_type_shape": "The integer 1.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Reports one output for every subscripted reference so dot access and indexing return one value.",
+    "tex_anchor": "sec:pdmat-indexing",
     "tex_index": "pdmat!numArgumentsFromSubscript",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-indexing",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-numargumentsfromsubscript",
     "web_example_evidence": "/documents/reference/pdmat/#api-numargumentsfromsubscript-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-numArgumentsFromSubscript",
     "executable_example": true
   },
   {
@@ -4216,17 +4844,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "n = numel(A)",
+      "n = numel(A,idx1,idx2,...)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and optional indexing arguments.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the payload element count. With subscript arguments it returns 1, because the object acts as one scalar container.",
+    "tex_anchor": "sec:pdmat-matrix-shape",
     "tex_index": "pdmat!numel",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-numel",
     "web_example_evidence": "/documents/reference/pdmat/#api-numel-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-numel",
     "executable_example": true
   },
   {
@@ -4271,17 +4901,20 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "Q = repmat(A,m)",
+      "Q = repmat(A,m,n)",
+      "Q = repmat(A,[m n])"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and positive integer repetition counts.",
+    "return_type_shape": "An object with MatrixSize scaled by the counts.",
+    "validation_errors": "pdmat:InvalidRepmat for nonpositive or malformed counts.",
+    "supported_scope": "Tiles every coefficient matrix. The physical grid stays unchanged.",
+    "tex_anchor": "sec:pdmat-matrix-repeat",
     "tex_index": "pdmat!repmat",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-repeat",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-repmat",
     "web_example_evidence": "/documents/reference/pdmat/#api-repmat-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-repmat",
     "executable_example": true
   },
   {
@@ -4326,17 +4959,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "R = reshape(A,m,n)",
+      "R = reshape(A,[m n])"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One object and positive integer sizes whose product equals the payload element count.",
+    "return_type_shape": "An object with MatrixSize [m n].",
+    "validation_errors": "pdmat:InvalidReshape for a nonpositive, noninteger, or element-count-changing size.",
+    "supported_scope": "Reshapes every coefficient matrix to m-by-n in MATLAB column order.",
+    "tex_anchor": "sec:pdmat-matrix-vec",
     "tex_index": "pdmat!reshape",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-vec",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-reshape",
     "web_example_evidence": "/documents/reference/pdmat/#api-reshape-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-reshape",
     "executable_example": true
   },
   {
@@ -4381,17 +5016,20 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "D = rhodiff(A)",
+      "D = rhodiff(A,rateBounds)",
+      "D = A.rhodiff(rateBounds)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and, when the object stores none, an npar-by-2 rate-bound matrix.",
+    "return_type_shape": "An object of the same class with NumRateRows rate-vertex rows and SourceSummary \"derivative\".",
+    "validation_errors": "pdmat:InvalidDiff for a repeated or malformed call. pdmat:MissingRateBounds, pdmat:InvalidRateBounds, and pdmat:RateBoundsMismatch for rate-box problems. pdmat:FunctionOnlyDiff for function-only data.",
+    "supported_scope": "Differentiates the stored coefficients cell by cell and returns one rate-weighted coefficient row for each vertex of the rate box.",
+    "tex_anchor": "sec:pdmat-rhodiff",
     "tex_index": "pdmat!rhodiff",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-rhodiff",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-rhodiff",
     "web_example_evidence": "/documents/reference/pdmat/#api-rhodiff-example",
+    "web_detail": "/documents/reference/pdmat/rhodiff/",
     "executable_example": true
   },
   {
@@ -4436,17 +5074,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "R = rot90(A)",
+      "R = rot90(A,k)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and an optional integer k (default 1).",
+    "return_type_shape": "An object with the rotated shape.",
+    "validation_errors": "pdmat:InvalidRot90 for a nonscalar or noninteger k.",
+    "supported_scope": "Rotates every coefficient matrix by k counterclockwise quarter turns.",
+    "tex_anchor": "sec:pdmat-matrix-reorder",
     "tex_index": "pdmat!rot90",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-reorder",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-rot90",
     "web_example_evidence": "/documents/reference/pdmat/#api-rot90-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-rot90",
     "executable_example": true
   },
   {
@@ -4491,17 +5131,22 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "sz = size(A)",
+      "d = size(A,dim)",
+      "sizes = size(A,dims)",
+      "[m,n] = size(A)",
+      "[m,n] = size(A,dim1,dim2)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and optional positive integer dimensions.",
+    "return_type_shape": "A size row, selected sizes, or separate outputs.",
+    "validation_errors": "pdbase:InvalidDimension for an empty, nonnumeric, nonpositive, noninteger, or nonfinite dimension.",
+    "supported_scope": "Reports the size of the matrix payload that every coefficient carries.",
+    "tex_anchor": "sec:pdmat-matrix-shape",
     "tex_index": "pdmat!size",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-size",
     "web_example_evidence": "/documents/reference/pdmat/#api-size-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-size",
     "executable_example": true
   },
   {
@@ -4546,17 +5191,18 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "S = squeeze(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Matrix payloads are two-dimensional, so squeeze returns an equal object.",
+    "tex_anchor": "sec:pdmat-matrix-vec",
     "tex_index": "pdmat!squeeze",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-vec",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-squeeze",
     "web_example_evidence": "/documents/reference/pdmat/#api-squeeze-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-squeeze",
     "executable_example": true
   },
   {
@@ -4601,17 +5247,21 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "S = sum(A)",
+      "S = sum(A,dim)",
+      "S = sum(A,vecdim)",
+      "S = sum(A,\"all\")"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and an optional dimension, dimension vector, or \"all\".",
+    "return_type_shape": "An object whose MatrixSize is reduced along the chosen dimensions.",
+    "validation_errors": "pdmat:InvalidSum for an unsupported dimension argument.",
+    "supported_scope": "Sums every coefficient matrix along matrix dimensions.",
+    "tex_anchor": "sec:pdmat-matrix-reductions",
     "tex_index": "pdmat!sum",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-sum",
     "web_example_evidence": "/documents/reference/pdmat/#api-sum-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-sum",
     "executable_example": true
   },
   {
@@ -4656,17 +5306,18 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "t = trace(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object with a square payload.",
+    "return_type_shape": "An object with MatrixSize [1 1].",
+    "validation_errors": "pdmat:InvalidTrace for a rectangular or vector payload.",
+    "supported_scope": "Sums the main diagonal of every square coefficient matrix.",
+    "tex_anchor": "sec:pdmat-matrix-diag",
     "tex_index": "pdmat!trace",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-diag",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-trace",
     "web_example_evidence": "/documents/reference/pdmat/#api-trace-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-trace",
     "executable_example": true
   },
   {
@@ -4711,17 +5362,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "T = A.'",
+      "T = transpose(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object whose MatrixSize is the reverse of the input.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Transposes every coefficient matrix and keeps grid, degree, and rate rows.",
+    "tex_anchor": "sec:pdmat-matrix-transform",
     "tex_index": "pdmat!transpose",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-transform",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-transpose",
     "web_example_evidence": "/documents/reference/pdmat/#api-transpose-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-transpose",
     "executable_example": true
   },
   {
@@ -4766,17 +5419,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "L = tril(A)",
+      "L = tril(A,k)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and an optional integer offset k (default 0).",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdmat:InvalidTriangularPart for a malformed offset.",
+    "supported_scope": "Zeroes the entries of every coefficient matrix above diagonal k.",
+    "tex_anchor": "sec:pdmat-matrix-reductions",
     "tex_index": "pdmat!tril",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-tril",
     "web_example_evidence": "/documents/reference/pdmat/#api-tril-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-tril",
     "executable_example": true
   },
   {
@@ -4821,17 +5476,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "U = triu(A)",
+      "U = triu(A,k)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object and an optional integer offset k (default 0).",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdmat:InvalidTriangularPart for a malformed offset.",
+    "supported_scope": "Zeroes the entries of every coefficient matrix below diagonal k.",
+    "tex_anchor": "sec:pdmat-matrix-reductions",
     "tex_index": "pdmat!triu",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-triu",
     "web_example_evidence": "/documents/reference/pdmat/#api-triu-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-triu",
     "executable_example": true
   },
   {
@@ -4876,17 +5533,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "B = -A",
+      "B = uminus(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same class with negated coefficients.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Unary minus negates every coefficient matrix and every stored rate row.",
+    "tex_anchor": "sec:pdmat-signs",
     "tex_index": "pdmat!uminus",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-signs",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-uminus",
     "web_example_evidence": "/documents/reference/pdmat/#api-uminus-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-uminus",
     "executable_example": true
   },
   {
@@ -4931,17 +5590,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "B = +A",
+      "B = uplus(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same class and shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Unary plus returns an equal object.",
+    "tex_anchor": "sec:pdmat-signs",
     "tex_index": "pdmat!uplus",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-signs",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-uplus",
     "web_example_evidence": "/documents/reference/pdmat/#api-uplus-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-uplus",
     "executable_example": true
   },
   {
@@ -4986,17 +5647,18 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "v = vec(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object with MatrixSize [numel 1].",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Stacks the columns of every coefficient matrix into one column.",
+    "tex_anchor": "sec:pdmat-matrix-vec",
     "tex_index": "pdmat!vec",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-vec",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-vec",
     "web_example_evidence": "/documents/reference/pdmat/#api-vec-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-vec",
     "executable_example": true
   },
   {
@@ -5041,17 +5703,19 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "C = vertcat(A,B,...)",
+      "C = [A;B;...]"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "Compatible gridded or numeric operands with equal column counts.",
+    "return_type_shape": "A block object of the derived class.",
+    "validation_errors": "pdbase:UnsupportedConcatenation for a raw pdbase operand. Derived classes raise pdmat:InvalidConcatenation, pdmat:MixedGrid, or pdmat:InvalidCoefficientRows.",
+    "supported_scope": "Joins operands top to bottom through the class-owned block assembly.",
+    "tex_anchor": "sec:pdmat-matrix-assembly",
     "tex_index": "pdmat!vertcat",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-assembly",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-vertcat",
     "web_example_evidence": "/documents/reference/pdmat/#api-vertcat-example",
+    "web_detail": "/documents/reference/pdmat/structural-operations/#pdmat-vertcat",
     "executable_example": true
   },
   {
@@ -5096,17 +5760,512 @@ export const documentationRecords = [
       "+tests/+pdmat/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdmat syntax is documented in the pdmat inherited-storage and matrix-operation sections"
+      "n = width(A)"
     ],
-    "inputs": "A pdmat object plus the same supported dimensions, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdmat objects or pdmat-specific evaluation and inspection results.",
-    "validation_errors": "Uses pdmat-facing error identifiers where concrete reconstruction or indexing owns the boundary and pdbase identifiers for shared argument validation.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdmat, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdmat-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the column count of the matrix payload.",
+    "tex_anchor": "sec:pdmat-matrix-shape",
     "tex_index": "pdmat!width",
-    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-backend-inheritance,sec:pdmat-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdmat/#api-width",
     "web_example_evidence": "/documents/reference/pdmat/#api-width-example",
+    "web_detail": "/documents/reference/pdmat/indexing-and-inspection/#pdmat-width",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.times",
+    "owner": "pdmat",
+    "symbol": "times",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = A .* s",
+      "B = s .* A"
+    ],
+    "inputs": "One gridded object and a numeric scalar.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdmat:UnsupportedOperator for an object-by-object or nonscalar product. pdmat:InvalidMultiplication when mtimes rejects the scalar.",
+    "supported_scope": "Element-wise product with a finite real numeric scalar. It equals A*s.",
+    "tex_anchor": "sec:pdmat-scalar-ops",
+    "tex_index": "pdmat!times",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-times",
+    "web_example_evidence": "/documents/reference/pdmat/#api-times-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-times",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.rdivide",
+    "owner": "pdmat",
+    "symbol": "rdivide",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/rdivide.m",
+      "@pdbase/times.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = A ./ s"
+    ],
+    "inputs": "One gridded object and a numeric scalar on the right.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdmat:InvalidDivisor for a zero, nonfinite, or complex divisor. pdmat:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Divides by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdmat-scalar-ops",
+    "tex_index": "pdmat!rdivide",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-rdivide",
+    "web_example_evidence": "/documents/reference/pdmat/#api-rdivide-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-rdivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.ldivide",
+    "owner": "pdmat",
+    "symbol": "ldivide",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/ldivide.m",
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/mldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = s .\\ A"
+    ],
+    "inputs": "A numeric scalar on the left and one gridded object.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdmat:InvalidDivisor for a zero, nonfinite, or complex divisor. pdmat:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Left division by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdmat-scalar-ops",
+    "tex_index": "pdmat!ldivide",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-ldivide",
+    "web_example_evidence": "/documents/reference/pdmat/#api-ldivide-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-ldivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.mldivide",
+    "owner": "pdmat",
+    "symbol": "mldivide",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/mldivide.m",
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = s \\ A"
+    ],
+    "inputs": "A numeric scalar on the left and one gridded object.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdmat:InvalidDivisor for a zero, nonfinite, or complex divisor. pdmat:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Left division by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdmat-scalar-ops",
+    "tex_index": "pdmat!mldivide",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-mldivide",
+    "web_example_evidence": "/documents/reference/pdmat/#api-mldivide-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-mldivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.mrdivide",
+    "owner": "pdmat",
+    "symbol": "mrdivide",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/mrdivide.m",
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mldivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = A / s"
+    ],
+    "inputs": "One gridded object and a numeric scalar on the right.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdmat:InvalidDivisor for a zero, nonfinite, or complex divisor. pdmat:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Divides by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdmat-scalar-ops",
+    "tex_index": "pdmat!mrdivide",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-mrdivide",
+    "web_example_evidence": "/documents/reference/pdmat/#api-mrdivide-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-mrdivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.gt",
+    "owner": "pdmat",
+    "symbol": "gt",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "A > B"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdmat:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects the strict or inequality operator >. Build comparisons with <=, >=, or ==.",
+    "tex_anchor": "sec:pdmat-unsupported",
+    "tex_index": "pdmat!gt",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-gt",
+    "web_example_evidence": "/documents/reference/pdmat/#api-gt-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-gt",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.lt",
+    "owner": "pdmat",
+    "symbol": "lt",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/lt.m",
+      "@pdbase/gt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "A < B"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdmat:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects the strict or inequality operator <. Build comparisons with <=, >=, or ==.",
+    "tex_anchor": "sec:pdmat-unsupported",
+    "tex_index": "pdmat!lt",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-lt",
+    "web_example_evidence": "/documents/reference/pdmat/#api-lt-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-lt",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.ne",
+    "owner": "pdmat",
+    "symbol": "ne",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/ne.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "A ~= B"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdmat:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects the strict or inequality operator ~=. Build comparisons with <=, >=, or ==.",
+    "tex_anchor": "sec:pdmat-unsupported",
+    "tex_index": "pdmat!ne",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-ne",
+    "web_example_evidence": "/documents/reference/pdmat/#api-ne-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-ne",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.power",
+    "owner": "pdmat",
+    "symbol": "power",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/power.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "A .^ p"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdmat:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects element-wise powers because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdmat-unsupported",
+    "tex_index": "pdmat!power",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-power",
+    "web_example_evidence": "/documents/reference/pdmat/#api-power-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-power",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.mpower",
+    "owner": "pdmat",
+    "symbol": "mpower",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/mpower.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "A ^ p"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdmat:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects matrix powers because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdmat-unsupported",
+    "tex_index": "pdmat!mpower",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-mpower",
+    "web_example_evidence": "/documents/reference/pdmat/#api-mpower-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-mpower",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.kron",
+    "owner": "pdmat",
+    "symbol": "kron",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/kron.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "kron(A,B)"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdmat:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects Kronecker products because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdmat-unsupported",
+    "tex_index": "pdmat!kron",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-kron",
+    "web_example_evidence": "/documents/reference/pdmat/#api-kron-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-kron",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.circshift",
+    "owner": "pdmat",
+    "symbol": "circshift",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/circshift.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "circshift(A,k)"
+    ],
+    "inputs": "A gridded operand and a shift.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdmat:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects circular shifts because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdmat-unsupported",
+    "tex_index": "pdmat!circshift",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-circshift",
+    "web_example_evidence": "/documents/reference/pdmat/#api-circshift-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-circshift",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.permute",
+    "owner": "pdmat",
+    "symbol": "permute",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/permute.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "permute(A,order)"
+    ],
+    "inputs": "A gridded operand and a permutation.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdmat:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects dimension permutation because matrix payloads are two-dimensional. Use transpose.",
+    "tex_anchor": "sec:pdmat-unsupported",
+    "tex_index": "pdmat!permute",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-permute",
+    "web_example_evidence": "/documents/reference/pdmat/#api-permute-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-permute",
+    "executable_example": true
+  },
+  {
+    "id": "pdmat.ipermute",
+    "owner": "pdmat",
+    "symbol": "ipermute",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/ipermute.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdmat/+matrix/test_unsupported_operations.m",
+      "+tests/+pdmat/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "ipermute(A,order)"
+    ],
+    "inputs": "A gridded operand and a permutation.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdmat:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects inverse dimension permutation because matrix payloads are two-dimensional. Use transpose.",
+    "tex_anchor": "sec:pdmat-unsupported",
+    "tex_index": "pdmat!ipermute",
+    "tex_example_evidence": "doc/chapters/pdmat.tex#sec:pdmat-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdmat/#api-ipermute",
+    "web_example_evidence": "/documents/reference/pdmat/#api-ipermute-example",
+    "web_detail": "/documents/reference/pdmat/algebra/#pdmat-ipermute",
     "executable_example": true
   },
   {
@@ -5143,22 +6302,30 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "P = pdvar(n,grid)",
+      "P = pdvar(n,p,grid)",
+      "P = pdvar(n,grid,\"symmetric\")",
+      "P = pdvar(n,p,grid,\"full\")",
+      "P = pdvar(...,Degree=d)",
+      "P = pdvar(...,Continuity=orders)",
+      "P = pdvar(...,RateBounds=rb)",
+      "P = pdvar(...,ValidationMode=mode)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "A matrix size, a tensor grid, an optional structure flag, and optional name-value options.",
+    "return_type_shape": "A pdvar with a symmetric or full coefficient structure.",
+    "validation_errors": "pdvar:InvalidInput, pdvar:InvalidMatrixSize, pdvar:InvalidStructure, pdvar:InvalidDegree for malformed arguments. pdvar:DuplicateOption for a repeated Degree or RateBounds.",
+    "supported_scope": "Creates an n-by-p decision matrix whose entries are piecewise Bernstein polynomials with fresh YALMIP coefficients.",
+    "tex_anchor": "sec:pdvar-construction",
     "tex_index": "pdvar",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-construction",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-pdvar",
     "web_example_evidence": "/documents/reference/pdvar/#api-pdvar-example",
+    "web_detail": "/documents/reference/pdvar/constructor/#syntax",
     "executable_example": true
   },
   {
@@ -5195,22 +6362,26 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "T = bernTable(P)",
+      "T = bernTable(P,cellSubs)",
+      "T = bernTable(P,\"oneLine\")",
+      "T = bernTable(P,cellSubs,\"oneLine\")"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "One pdvar object, an optional cell selector, and an optional \"oneLine\" mode.",
+    "return_type_shape": "A table with one row per coefficient and rate vertex.",
+    "validation_errors": "pdvar:InvalidBernsteinTableInput for unknown options. pdbase:InvalidCellSubs for malformed cell selectors.",
+    "supported_scope": "Lists every symbolic Bernstein coefficient with its cell, label, and basis expression.",
+    "tex_anchor": "sec:pdvar-table",
     "tex_index": "bernTable",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-table",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-berntable",
     "web_example_evidence": "/documents/reference/pdvar/#api-berntable-example",
+    "web_detail": "/documents/reference/pdvar/berntable/",
     "executable_example": true
   },
   {
@@ -5247,22 +6418,23 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "C = blkdiag(P,Q,...)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "Two or more pdvar, pdmat, or numeric operands.",
+    "return_type_shape": "A pdvar block-diagonal object.",
+    "validation_errors": "pdvar:InvalidBlkdiag, pdvar:MixedGrid, and pdvar:InvalidCoefficientRows.",
+    "supported_scope": "Builds a block-diagonal decision expression with zero blocks off the diagonal.",
+    "tex_anchor": "sec:pdvar-matrix-assembly",
     "tex_index": "blkdiag",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-assembly",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-blkdiag",
     "web_example_evidence": "/documents/reference/pdvar/#api-blkdiag-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-blkdiag",
     "executable_example": true
   },
   {
@@ -5299,22 +6471,23 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "C = cat(dim,P,Q,...)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "A dimension and compatible pdvar, pdmat, or numeric operands.",
+    "return_type_shape": "A pdvar block object.",
+    "validation_errors": "pdvar:InvalidConcatenation, pdvar:UnsupportedCatDimension, pdvar:MixedGrid, and pdvar:InvalidCoefficientRows.",
+    "supported_scope": "Joins operands along matrix dimension 1 or 2.",
+    "tex_anchor": "sec:pdvar-matrix-assembly",
     "tex_index": "cat",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-assembly",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-cat",
     "web_example_evidence": "/documents/reference/pdvar/#api-cat-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-cat",
     "executable_example": true
   },
   {
@@ -5351,22 +6524,24 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "C = (P == Q)",
+      "C = eq(P,Q)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "A pdvar and a pdvar, pdmat, numeric, or affine sdpvar operand.",
+    "return_type_shape": "A pdlmi wrapper in Direct state.",
+    "validation_errors": "pdvar:InvalidEqualityRows for mismatched rate rows. pdvar:AmbiguousScalarComparison for a nonzero scalar against an n-by-n object with n > 1.",
+    "supported_scope": "Builds a pdlmi wrapper for the equality P - Q == 0, one entry per coefficient not proved zero.",
+    "tex_anchor": "sec:pdvar-comparison",
     "tex_index": "eq",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-comparison",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-eq",
     "web_example_evidence": "/documents/reference/pdvar/#api-eq-example",
+    "web_detail": "/documents/reference/pdvar/comparisons/#pdvar-comparison-eq",
     "executable_example": true
   },
   {
@@ -5403,22 +6578,24 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "C = (P >= Q)",
+      "C = ge(P,Q)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "A pdvar and a pdvar, pdmat, numeric, or affine sdpvar operand.",
+    "return_type_shape": "A pdlmi wrapper in Direct state.",
+    "validation_errors": "pdvar:AmbiguousScalarComparison for a nonzero scalar against an n-by-n object with n > 1.",
+    "supported_scope": "Builds a pdlmi wrapper for the inequality P - Q >= 0.",
+    "tex_anchor": "sec:pdvar-comparison",
     "tex_index": "ge",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-comparison",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-ge",
     "web_example_evidence": "/documents/reference/pdvar/#api-ge-example",
+    "web_detail": "/documents/reference/pdvar/comparisons/#pdvar-comparison-ge",
     "executable_example": true
   },
   {
@@ -5455,22 +6632,24 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "C = (P <= Q)",
+      "C = le(P,Q)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "A pdvar and a pdvar, pdmat, numeric, or affine sdpvar operand.",
+    "return_type_shape": "A pdlmi wrapper in Direct state.",
+    "validation_errors": "pdvar:AmbiguousScalarComparison for a nonzero scalar against an n-by-n object with n > 1.",
+    "supported_scope": "Builds a pdlmi wrapper for the inequality P - Q <= 0.",
+    "tex_anchor": "sec:pdvar-comparison",
     "tex_index": "le",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-comparison",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-le",
     "web_example_evidence": "/documents/reference/pdvar/#api-le-example",
+    "web_detail": "/documents/reference/pdvar/comparisons/#pdvar-comparison-le",
     "executable_example": true
   },
   {
@@ -5507,22 +6686,23 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "tf = isequal(P,Q,...)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "Two or more pdvar operands.",
+    "return_type_shape": "A logical scalar.",
+    "validation_errors": "No package-specific error identifier.",
+    "supported_scope": "Compares grids, degrees, metadata, and coefficient expressions. It also compares SourceSummary, ContainsDecision, NumRateRows, and RateBounds.",
+    "tex_anchor": "sec:pdvar-matrix-shape",
     "tex_index": "isequal",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-isequal",
     "web_example_evidence": "/documents/reference/pdvar/#api-isequal-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-isequal",
     "executable_example": true
   },
   {
@@ -5559,22 +6739,24 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "C = P - Q",
+      "C = minus(P,Q)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "A pdvar with a pdvar, pdmat, numeric, or affine sdpvar operand.",
+    "return_type_shape": "A pdvar.",
+    "validation_errors": "pdvar:InvalidSubtraction and pdvar:MixedGrid.",
+    "supported_scope": "Subtracts affine decision expressions and known data after exact grid and degree alignment.",
+    "tex_anchor": "sec:pdvar-signs",
     "tex_index": "minus",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-signs",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-minus",
     "web_example_evidence": "/documents/reference/pdvar/#api-minus-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-minus",
     "executable_example": true
   },
   {
@@ -5611,22 +6793,25 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "C = P * K",
+      "C = K * P",
+      "C = mtimes(P,K)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "A pdvar and a pdmat or numeric matrix in a conforming order.",
+    "return_type_shape": "A pdvar.",
+    "validation_errors": "pdvar:InvalidMultiplication, pdvar:MixedGrid, and pdvar:FunctionOnlyAlgebra.",
+    "supported_scope": "Multiplies a decision expression by known data. Products of two decision expressions are nonlinear and rejected.",
+    "tex_anchor": "sec:pdvar-operator-entries",
     "tex_index": "mtimes",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-operator-entries",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-mtimes",
     "web_example_evidence": "/documents/reference/pdvar/#api-mtimes-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-mtimes",
     "executable_example": true
   },
   {
@@ -5663,22 +6848,24 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "C = P + Q",
+      "C = plus(P,Q)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "A pdvar with a pdvar, pdmat, numeric, or affine sdpvar operand.",
+    "return_type_shape": "A pdvar.",
+    "validation_errors": "pdvar:InvalidAddition and pdvar:MixedGrid.",
+    "supported_scope": "Adds affine decision expressions and known data after exact grid and degree alignment.",
+    "tex_anchor": "sec:pdvar-signs",
     "tex_index": "plus",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-signs",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-plus",
     "web_example_evidence": "/documents/reference/pdvar/#api-plus-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-plus",
     "executable_example": true
   },
   {
@@ -5715,22 +6902,24 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "P(rows,cols) = numericValue",
+      "P(rows,cols) = Q"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "Two subscripts and a size-compatible numeric block, pdmat, pdvar, or affine sdpvar.",
+    "return_type_shape": "The updated pdvar.",
+    "validation_errors": "pdvar:InvalidAssignment for linear subscripts or incompatible values. pdvar:UnsupportedAssignment for deletion or chained assignment.",
+    "supported_scope": "Assigns a block of every coefficient expression with two subscripts.",
+    "tex_anchor": "sec:pdvar-indexing",
     "tex_index": "subsasgn",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-indexing",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-subsasgn",
     "web_example_evidence": "/documents/reference/pdvar/#api-subsasgn-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-subsasgn",
     "executable_example": true
   },
   {
@@ -5767,22 +6956,25 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "Q = P(rows,cols)",
+      "Q = P(rows,cols).Property",
+      "Q = P(1:end,end)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "Exactly two subscripts, each a colon, an in-range integer vector, or a logical vector of the indexed length.",
+    "return_type_shape": "A pdvar with the selected block, or a property value.",
+    "validation_errors": "pdvar:InvalidSubscript for linear indexing or a malformed selector.",
+    "supported_scope": "Reads a block of every coefficient expression with two subscripts.",
+    "tex_anchor": "sec:pdvar-indexing",
     "tex_index": "subsref",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-indexing",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-subsref",
     "web_example_evidence": "/documents/reference/pdvar/#api-subsref-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-subsref",
     "executable_example": true
   },
   {
@@ -5819,22 +7011,23 @@ export const documentationRecords = [
       "+tests/+pdvar/+indexing/test_subsasgn.m",
       "+tests/+pdvar/+indexing/test_indexing.m",
       "+tests/+pdvar/+indexing/test_subsref.m",
-      "+tests/+pdvar/+polynomial/test_value.m"
+      "+tests/+pdvar/+polynomial/test_value.m",
+      "+tests/+pdvar/+algebra/test_scalar_comparison.m",
+      "+tests/+pdvar/+algebra/test_scalar_object_expansion.m"
     ],
     "call_forms_options": [
-      "pdvar(n[,p],grid[,structure][,Degree,Continuity,RateBounds,ValidationMode])",
-      "bernTable(P[,cell][,oneLine])",
-      "documented affine, comparison, block, indexing, and value forms"
+      "K = value(P)"
     ],
-    "inputs": "Matrix size, tensor grid, coefficient structure, degree and rate options, plus affine pdvar, numeric, sdpvar, or coefficient-backed pdmat operands within the documented boundaries. Numeric algebra or assignment constants require finite real double or single values; integer grid vectors normalize to double.",
-    "return_type_shape": "Continuous decision objects, affine expression objects, symbolic coefficient tables, pdlmi comparisons, or numeric pdmat values after solver-status validation by the caller. Evaluation of one explicit fixed rate row returns a 1-by-1 cell; ordinary RateBounds metadata alone retains a matrix output.",
-    "validation_errors": "Rejects malformed construction, nonlinear decision products, function-only known operands, incompatible shapes, grids, rates, assignments, and unsupported indexing with documented pdvar identifiers. Integer numeric constants are rejected, including zeros. Converted integer grid nodes must remain distinct.",
-    "supported_scope": "Degree-zero or direction-wise continuous arbitrary-degree cell-wise decisions and affine expressions. Continuity selects C0 shared faces or higher-order spline extraction without auxiliary equalities. Numeric value recovery reinfers seam orders. The isequal overload compares exact representation metadata including Continuity. Multiplication permits one decision-bearing factor and compatible known data, including a direct pdmat/bare affine sdpvar product in either order. bernTable accepts numeric or cell-array multi-cell selector rows in stable requested order with duplicate rows removed; coeffs selects one cell. Function-only unary plus and squeeze preserve exact evaluation; coefficient arithmetic rejects zero/cancellation shortcuts. Two active rate tables cannot multiply even if zero; one known active-rate factor may multiply an ordinary decision factor in either order. Slicing and assignment inspect actual affine bases across all cells and rate rows, so removal of the last decision contribution clears ContainsDecision while preserving pdvar class. Known-only pdvar factors can participate in supported affine products. Higher-order spline extraction rescales overflowing full-axis spans.",
-    "tex_anchor": "sec:pdvar-lookup",
+    "inputs": "A pdvar whose YALMIP coefficients carry values after a successful solve.",
+    "return_type_shape": "A coefficient-backed pdmat.",
+    "validation_errors": "pdvar:UnassignedValue when a coefficient has no solved value.",
+    "supported_scope": "Converts solved decision coefficients to known pdmat data.",
+    "tex_anchor": "sec:pdvar-value",
     "tex_index": "value",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-lookup",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-value",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-value",
     "web_example_evidence": "/documents/reference/pdvar/#api-value-example",
+    "web_detail": "/documents/reference/pdvar/value/",
     "executable_example": true
   },
   {
@@ -5878,17 +7071,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "subs = cells(P)",
+      "subs = P.cells()"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An ncell-by-npar matrix of one-based cell subscripts.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Lists the physical cells of the grid in traversal order.",
     "tex_anchor": "sec:pdvar-backend-inheritance",
     "tex_index": "pdvar!cells",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-cells",
     "web_example_evidence": "/documents/reference/pdvar/#api-cells-example",
+    "web_detail": "/documents/reference/pdvar/storage-and-evaluation/#pdvar-cells",
     "executable_example": true
   },
   {
@@ -5932,17 +7127,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "c = coeffs(P,cellSubs)",
+      "c = P.coeffs(cellSubs)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
+    "inputs": "One gridded object and one cell subscript row or cell array.",
+    "return_type_shape": "A flat cell row of coefficient matrices, with one row per rate vertex when rate rows are active.",
+    "validation_errors": "pdbase:InvalidCellSubs for a malformed or out-of-range cell subscript.",
+    "supported_scope": "Returns the coefficient leaf of one physical cell.",
     "tex_anchor": "sec:pdvar-backend-inheritance",
     "tex_index": "pdvar!coeffs",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-coeffs",
     "web_example_evidence": "/documents/reference/pdvar/#api-coeffs-example",
+    "web_detail": "/documents/reference/pdvar/storage-and-evaluation/#pdvar-coeffs",
     "executable_example": true
   },
   {
@@ -5986,17 +7183,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "H = P'",
+      "H = ctranspose(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object whose MatrixSize is the reverse of the input.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Conjugate transpose. Coefficient payloads are real, so it equals transpose.",
+    "tex_anchor": "sec:pdvar-matrix-transform",
     "tex_index": "pdvar!ctranspose",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-transform",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-ctranspose",
     "web_example_evidence": "/documents/reference/pdvar/#api-ctranspose-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-ctranspose",
     "executable_example": true
   },
   {
@@ -6040,17 +7239,21 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "C = cumsum(P)",
+      "C = cumsum(P,dim)",
+      "C = cumsum(P,direction)",
+      "C = cumsum(P,dim,direction)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object, an optional dimension, and an optional direction.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdvar:InvalidCumsum for an unsupported dimension or direction.",
+    "supported_scope": "Accumulates the entries of every coefficient matrix along one matrix dimension.",
+    "tex_anchor": "sec:pdvar-matrix-reductions",
     "tex_index": "pdvar!cumsum",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-cumsum",
     "web_example_evidence": "/documents/reference/pdvar/#api-cumsum-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-cumsum",
     "executable_example": true
   },
   {
@@ -6094,17 +7297,21 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "d = diag(P)",
+      "d = diag(P,k)",
+      "D = diag(v)",
+      "D = diag(v,k)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and an optional integer diagonal offset k.",
+    "return_type_shape": "A column payload object, or a square diagonal-matrix payload object.",
+    "validation_errors": "pdvar:InvalidDiag for a malformed offset.",
+    "supported_scope": "Extracts a diagonal from a matrix payload or builds a diagonal payload from a vector payload.",
+    "tex_anchor": "sec:pdvar-matrix-diag",
     "tex_index": "pdvar!diag",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-diag",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-diag",
     "web_example_evidence": "/documents/reference/pdvar/#api-diag-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-diag",
     "executable_example": true
   },
   {
@@ -6148,17 +7355,20 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "B = elevate(P,increment)",
+      "B = elevate(P,increment,ValidationMode=mode)",
+      "B = P.elevate(increment)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object, a nonnegative integer increment (scalar or one per parameter), and an optional validation mode.",
+    "return_type_shape": "An object of the same class with degree increased by the increment.",
+    "validation_errors": "pdbase:InvalidDegreeIncrement for a malformed increment. pdbase:MissingCoefficientEvidence for function-only storage. pdbase:UnsupportedRateAffine for rate-affine payloads.",
+    "supported_scope": "Re-expresses every coefficient in a higher-degree Bernstein basis and keeps the represented function.",
+    "tex_anchor": "sec:pdvar-elevate",
     "tex_index": "pdvar!elevate",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-elevate",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-elevate",
     "web_example_evidence": "/documents/reference/pdvar/#api-elevate-example",
+    "web_detail": "/documents/reference/pdvar/storage-and-evaluation/#pdvar-elevate",
     "executable_example": true
   },
   {
@@ -6202,17 +7412,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "B = P(1:end,end)",
+      "idx = feval(\"end\",P,k,n)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object, the subscript position k, and the subscript count n.",
+    "return_type_shape": "A positive integer.",
+    "validation_errors": "No package-specific error identifier. A single-subscript index reaches the class-owned subscript check.",
+    "supported_scope": "Supplies the last payload subscript for end inside a two-subscript index.",
+    "tex_anchor": "sec:pdvar-indexing",
     "tex_index": "pdvar!end",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-indexing",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-end",
     "web_example_evidence": "/documents/reference/pdvar/#api-end-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-end",
     "executable_example": true
   },
   {
@@ -6256,17 +7468,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "val = evaluate(P,point)",
+      "val = P.evaluate(point)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and a finite real point with one entry per parameter inside the grid bounds.",
+    "return_type_shape": "A matrix, or a cell row with one matrix per rate row when NumRateRows is positive.",
+    "validation_errors": "pdvar:InvalidPoint for a missing or malformed point. pdvar:PointOutOfBounds for a point outside the grid. pdbase:UnsupportedRateAffine for rate-affine payloads.",
+    "supported_scope": "Evaluates the stored polynomial at one point of the parameter box.",
+    "tex_anchor": "sec:pdvar-evaluate",
     "tex_index": "pdvar!evaluate",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-evaluate",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-evaluate",
     "web_example_evidence": "/documents/reference/pdvar/#api-evaluate-example",
+    "web_detail": "/documents/reference/pdvar/storage-and-evaluation/#pdvar-evaluate",
     "executable_example": true
   },
   {
@@ -6310,17 +7524,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "F = flip(P)",
+      "F = flip(P,dim)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and an optional positive integer dimension.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdvar:InvalidFlip for a malformed dimension.",
+    "supported_scope": "Reverses the entries of every coefficient matrix along a matrix dimension. The grid stays unchanged.",
+    "tex_anchor": "sec:pdvar-matrix-reorder",
     "tex_index": "pdvar!flip",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-reorder",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-flip",
     "web_example_evidence": "/documents/reference/pdvar/#api-flip-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-flip",
     "executable_example": true
   },
   {
@@ -6364,17 +7580,18 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "F = fliplr(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Reverses the column order of every coefficient matrix.",
+    "tex_anchor": "sec:pdvar-matrix-reorder",
     "tex_index": "pdvar!fliplr",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-reorder",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-fliplr",
     "web_example_evidence": "/documents/reference/pdvar/#api-fliplr-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-fliplr",
     "executable_example": true
   },
   {
@@ -6418,17 +7635,18 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "F = flipud(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Reverses the row order of every coefficient matrix.",
+    "tex_anchor": "sec:pdvar-matrix-reorder",
     "tex_index": "pdvar!flipud",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-reorder",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-flipud",
     "web_example_evidence": "/documents/reference/pdvar/#api-flipud-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-flipud",
     "executable_example": true
   },
   {
@@ -6472,17 +7690,18 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "n = height(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the row count of the matrix payload.",
+    "tex_anchor": "sec:pdvar-matrix-shape",
     "tex_index": "pdvar!height",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-height",
     "web_example_evidence": "/documents/reference/pdvar/#api-height-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-height",
     "executable_example": true
   },
   {
@@ -6526,17 +7745,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "C = horzcat(P,B,...)",
+      "C = [P,B,...]"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "Compatible gridded or numeric operands with equal row counts.",
+    "return_type_shape": "A block object of the derived class.",
+    "validation_errors": "pdbase:UnsupportedConcatenation for a raw pdbase operand. Derived classes raise pdvar:InvalidConcatenation, pdvar:MixedGrid, or pdvar:InvalidCoefficientRows.",
+    "supported_scope": "Joins operands left to right through the class-owned block assembly.",
+    "tex_anchor": "sec:pdvar-matrix-assembly",
     "tex_index": "pdvar!horzcat",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-assembly",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-horzcat",
     "web_example_evidence": "/documents/reference/pdvar/#api-horzcat-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-horzcat",
     "executable_example": true
   },
   {
@@ -6580,17 +7801,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "labels = lbls(P)",
+      "labels = P.lbls()"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An ncoeff-by-npar matrix of zero-based local labels.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Lists the local Bernstein labels in coefficient order.",
     "tex_anchor": "sec:pdvar-backend-inheritance",
     "tex_index": "pdvar!lbls",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-lbls",
     "web_example_evidence": "/documents/reference/pdvar/#api-lbls-example",
+    "web_detail": "/documents/reference/pdvar/storage-and-evaluation/#pdvar-lbls",
     "executable_example": true
   },
   {
@@ -6634,17 +7857,18 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "n = length(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the larger payload dimension.",
+    "tex_anchor": "sec:pdvar-matrix-shape",
     "tex_index": "pdvar!length",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-length",
     "web_example_evidence": "/documents/reference/pdvar/#api-length-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-length",
     "executable_example": true
   },
   {
@@ -6688,17 +7912,21 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "M = mean(P)",
+      "M = mean(P,dim)",
+      "M = mean(P,vecdim)",
+      "M = mean(P,\"all\")"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and an optional dimension, dimension vector, or \"all\".",
+    "return_type_shape": "An object whose MatrixSize is reduced along the chosen dimensions.",
+    "validation_errors": "pdvar:InvalidMean for an unsupported dimension argument.",
+    "supported_scope": "Averages every coefficient matrix along matrix dimensions.",
+    "tex_anchor": "sec:pdvar-matrix-reductions",
     "tex_index": "pdvar!mean",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-mean",
     "web_example_evidence": "/documents/reference/pdvar/#api-mean-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-mean",
     "executable_example": true
   },
   {
@@ -6742,17 +7970,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "n = ncell(P)",
+      "n = P.ncell()"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Counts the physical cells of the grid.",
     "tex_anchor": "sec:pdvar-backend-inheritance",
     "tex_index": "pdvar!ncell",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-ncell",
     "web_example_evidence": "/documents/reference/pdvar/#api-ncell-example",
+    "web_detail": "/documents/reference/pdvar/storage-and-evaluation/#pdvar-ncell",
     "executable_example": true
   },
   {
@@ -6796,17 +8026,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "n = ncoeff(P)",
+      "n = P.ncoeff()"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A positive integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Counts the local Bernstein coefficients stored in every cell.",
     "tex_anchor": "sec:pdvar-backend-inheritance",
     "tex_index": "pdvar!ncoeff",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-ncoeff",
     "web_example_evidence": "/documents/reference/pdvar/#api-ncoeff-example",
+    "web_detail": "/documents/reference/pdvar/storage-and-evaluation/#pdvar-ncoeff",
     "executable_example": true
   },
   {
@@ -6850,17 +8082,18 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "n = ndims(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "The integer 2.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns 2, because every payload is a matrix.",
+    "tex_anchor": "sec:pdvar-matrix-shape",
     "tex_index": "pdvar!ndims",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-ndims",
     "web_example_evidence": "/documents/reference/pdvar/#api-ndims-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-ndims",
     "executable_example": true
   },
   {
@@ -6904,17 +8137,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "n = npar(P)",
+      "n = P.npar()"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A positive integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Counts the scheduling parameters.",
     "tex_anchor": "sec:pdvar-backend-inheritance",
     "tex_index": "pdvar!npar",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-npar",
     "web_example_evidence": "/documents/reference/pdvar/#api-npar-example",
+    "web_detail": "/documents/reference/pdvar/storage-and-evaluation/#pdvar-npar",
     "executable_example": true
   },
   {
@@ -6958,17 +8193,18 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "n = numArgumentsFromSubscript(P,S,ctx)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object, an index structure, and an indexing context.",
+    "return_type_shape": "The integer 1.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Reports one output for every subscripted reference so dot access and indexing return one value.",
+    "tex_anchor": "sec:pdvar-indexing",
     "tex_index": "pdvar!numArgumentsFromSubscript",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-indexing",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-numargumentsfromsubscript",
     "web_example_evidence": "/documents/reference/pdvar/#api-numargumentsfromsubscript-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-numArgumentsFromSubscript",
     "executable_example": true
   },
   {
@@ -7012,17 +8248,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "n = numel(P)",
+      "n = numel(P,idx1,idx2,...)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and optional indexing arguments.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the payload element count. With subscript arguments it returns 1, because the object acts as one scalar container.",
+    "tex_anchor": "sec:pdvar-matrix-shape",
     "tex_index": "pdvar!numel",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-numel",
     "web_example_evidence": "/documents/reference/pdvar/#api-numel-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-numel",
     "executable_example": true
   },
   {
@@ -7066,17 +8304,20 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "Q = repmat(P,m)",
+      "Q = repmat(P,m,n)",
+      "Q = repmat(P,[m n])"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and positive integer repetition counts.",
+    "return_type_shape": "An object with MatrixSize scaled by the counts.",
+    "validation_errors": "pdvar:InvalidRepmat for nonpositive or malformed counts.",
+    "supported_scope": "Tiles every coefficient matrix. The physical grid stays unchanged.",
+    "tex_anchor": "sec:pdvar-matrix-repeat",
     "tex_index": "pdvar!repmat",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-repeat",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-repmat",
     "web_example_evidence": "/documents/reference/pdvar/#api-repmat-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-repmat",
     "executable_example": true
   },
   {
@@ -7120,17 +8361,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "R = reshape(P,m,n)",
+      "R = reshape(P,[m n])"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One object and positive integer sizes whose product equals the payload element count.",
+    "return_type_shape": "An object with MatrixSize [m n].",
+    "validation_errors": "pdvar:InvalidReshape for a nonpositive, noninteger, or element-count-changing size.",
+    "supported_scope": "Reshapes every coefficient matrix to m-by-n in MATLAB column order.",
+    "tex_anchor": "sec:pdvar-matrix-vec",
     "tex_index": "pdvar!reshape",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-vec",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-reshape",
     "web_example_evidence": "/documents/reference/pdvar/#api-reshape-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-reshape",
     "executable_example": true
   },
   {
@@ -7174,17 +8417,20 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "D = rhodiff(P)",
+      "D = rhodiff(P,rateBounds)",
+      "D = P.rhodiff(rateBounds)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and, when the object stores none, an npar-by-2 rate-bound matrix.",
+    "return_type_shape": "An object of the same class with NumRateRows rate-vertex rows and SourceSummary \"derivative\".",
+    "validation_errors": "pdvar:InvalidDiff for a repeated or malformed call. pdvar:MissingRateBounds, pdvar:InvalidRateBounds, and pdvar:RateBoundsMismatch for rate-box problems. pdvar:FunctionOnlyDiff for function-only data.",
+    "supported_scope": "Differentiates the stored coefficients cell by cell and returns one rate-weighted coefficient row for each vertex of the rate box.",
+    "tex_anchor": "sec:pdvar-rhodiff",
     "tex_index": "pdvar!rhodiff",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-rhodiff",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-rhodiff",
     "web_example_evidence": "/documents/reference/pdvar/#api-rhodiff-example",
+    "web_detail": "/documents/reference/pdvar/rhodiff/",
     "executable_example": true
   },
   {
@@ -7228,17 +8474,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "R = rot90(P)",
+      "R = rot90(P,k)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and an optional integer k (default 1).",
+    "return_type_shape": "An object with the rotated shape.",
+    "validation_errors": "pdvar:InvalidRot90 for a nonscalar or noninteger k.",
+    "supported_scope": "Rotates every coefficient matrix by k counterclockwise quarter turns.",
+    "tex_anchor": "sec:pdvar-matrix-reorder",
     "tex_index": "pdvar!rot90",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-reorder",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-rot90",
     "web_example_evidence": "/documents/reference/pdvar/#api-rot90-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-rot90",
     "executable_example": true
   },
   {
@@ -7282,17 +8530,22 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "sz = size(P)",
+      "d = size(P,dim)",
+      "sizes = size(P,dims)",
+      "[m,n] = size(P)",
+      "[m,n] = size(P,dim1,dim2)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and optional positive integer dimensions.",
+    "return_type_shape": "A size row, selected sizes, or separate outputs.",
+    "validation_errors": "pdbase:InvalidDimension for an empty, nonnumeric, nonpositive, noninteger, or nonfinite dimension.",
+    "supported_scope": "Reports the size of the matrix payload that every coefficient carries.",
+    "tex_anchor": "sec:pdvar-matrix-shape",
     "tex_index": "pdvar!size",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-size",
     "web_example_evidence": "/documents/reference/pdvar/#api-size-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-size",
     "executable_example": true
   },
   {
@@ -7336,17 +8589,18 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "S = squeeze(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Matrix payloads are two-dimensional, so squeeze returns an equal object.",
+    "tex_anchor": "sec:pdvar-matrix-vec",
     "tex_index": "pdvar!squeeze",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-vec",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-squeeze",
     "web_example_evidence": "/documents/reference/pdvar/#api-squeeze-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-squeeze",
     "executable_example": true
   },
   {
@@ -7390,17 +8644,21 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "S = sum(P)",
+      "S = sum(P,dim)",
+      "S = sum(P,vecdim)",
+      "S = sum(P,\"all\")"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and an optional dimension, dimension vector, or \"all\".",
+    "return_type_shape": "An object whose MatrixSize is reduced along the chosen dimensions.",
+    "validation_errors": "pdvar:InvalidSum for an unsupported dimension argument.",
+    "supported_scope": "Sums every coefficient matrix along matrix dimensions.",
+    "tex_anchor": "sec:pdvar-matrix-reductions",
     "tex_index": "pdvar!sum",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-sum",
     "web_example_evidence": "/documents/reference/pdvar/#api-sum-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-sum",
     "executable_example": true
   },
   {
@@ -7444,17 +8702,18 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "t = trace(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object with a square payload.",
+    "return_type_shape": "An object with MatrixSize [1 1].",
+    "validation_errors": "pdvar:InvalidTrace for a rectangular or vector payload.",
+    "supported_scope": "Sums the main diagonal of every square coefficient matrix.",
+    "tex_anchor": "sec:pdvar-matrix-diag",
     "tex_index": "pdvar!trace",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-diag",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-trace",
     "web_example_evidence": "/documents/reference/pdvar/#api-trace-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-trace",
     "executable_example": true
   },
   {
@@ -7498,17 +8757,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "T = P.'",
+      "T = transpose(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object whose MatrixSize is the reverse of the input.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Transposes every coefficient matrix and keeps grid, degree, and rate rows.",
+    "tex_anchor": "sec:pdvar-matrix-transform",
     "tex_index": "pdvar!transpose",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-transform",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-transpose",
     "web_example_evidence": "/documents/reference/pdvar/#api-transpose-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-transpose",
     "executable_example": true
   },
   {
@@ -7552,17 +8813,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "L = tril(P)",
+      "L = tril(P,k)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and an optional integer offset k (default 0).",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdvar:InvalidTriangularPart for a malformed offset.",
+    "supported_scope": "Zeroes the entries of every coefficient matrix above diagonal k.",
+    "tex_anchor": "sec:pdvar-matrix-reductions",
     "tex_index": "pdvar!tril",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-tril",
     "web_example_evidence": "/documents/reference/pdvar/#api-tril-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-tril",
     "executable_example": true
   },
   {
@@ -7606,17 +8869,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "U = triu(P)",
+      "U = triu(P,k)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object and an optional integer offset k (default 0).",
+    "return_type_shape": "An object of the same shape.",
+    "validation_errors": "pdvar:InvalidTriangularPart for a malformed offset.",
+    "supported_scope": "Zeroes the entries of every coefficient matrix below diagonal k.",
+    "tex_anchor": "sec:pdvar-matrix-reductions",
     "tex_index": "pdvar!triu",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-reductions",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-triu",
     "web_example_evidence": "/documents/reference/pdvar/#api-triu-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-triu",
     "executable_example": true
   },
   {
@@ -7660,17 +8925,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "B = -P",
+      "B = uminus(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same class with negated coefficients.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Unary minus negates every coefficient matrix and every stored rate row.",
+    "tex_anchor": "sec:pdvar-signs",
     "tex_index": "pdvar!uminus",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-signs",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-uminus",
     "web_example_evidence": "/documents/reference/pdvar/#api-uminus-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-uminus",
     "executable_example": true
   },
   {
@@ -7714,17 +8981,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "B = +P",
+      "B = uplus(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object of the same class and shape.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Unary plus returns an equal object.",
+    "tex_anchor": "sec:pdvar-signs",
     "tex_index": "pdvar!uplus",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-signs",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-uplus",
     "web_example_evidence": "/documents/reference/pdvar/#api-uplus-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-uplus",
     "executable_example": true
   },
   {
@@ -7768,17 +9037,18 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "v = vec(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "An object with MatrixSize [numel 1].",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Stacks the columns of every coefficient matrix into one column.",
+    "tex_anchor": "sec:pdvar-matrix-vec",
     "tex_index": "pdvar!vec",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-vec",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-vec",
     "web_example_evidence": "/documents/reference/pdvar/#api-vec-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-vec",
     "executable_example": true
   },
   {
@@ -7822,17 +9092,19 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "C = vertcat(P,B,...)",
+      "C = [P;B;...]"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "Compatible gridded or numeric operands with equal column counts.",
+    "return_type_shape": "A block object of the derived class.",
+    "validation_errors": "pdbase:UnsupportedConcatenation for a raw pdbase operand. Derived classes raise pdvar:InvalidConcatenation, pdvar:MixedGrid, or pdvar:InvalidCoefficientRows.",
+    "supported_scope": "Joins operands top to bottom through the class-owned block assembly.",
+    "tex_anchor": "sec:pdvar-matrix-assembly",
     "tex_index": "pdvar!vertcat",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-assembly",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-vertcat",
     "web_example_evidence": "/documents/reference/pdvar/#api-vertcat-example",
+    "web_detail": "/documents/reference/pdvar/structural-operations/#pdvar-vertcat",
     "executable_example": true
   },
   {
@@ -7876,17 +9148,559 @@ export const documentationRecords = [
       "+tests/+pdvar/+matrix/test_vertcat.m"
     ],
     "call_forms_options": [
-      "Complete pdvar syntax is documented in the pdvar inherited-storage and matrix-operation sections"
+      "n = width(P)"
     ],
-    "inputs": "A pdvar object plus the same supported dimensions, points, rate bounds, and operation arguments as the owning pdbase implementation.",
-    "return_type_shape": "Concrete pdvar objects, evaluated affine matrices, or protocol results.",
-    "validation_errors": "Uses pdvar-facing reconstruction and indexing identifiers plus shared pdbase argument identifiers.",
-    "supported_scope": "All inherited public behavior remains directly discoverable under pdvar, while protected kernels remain implementation context.",
-    "tex_anchor": "sec:pdvar-backend-inheritance",
+    "inputs": "One gridded object.",
+    "return_type_shape": "A nonnegative integer scalar.",
+    "validation_errors": "No package-specific error identifier. The result follows from the stored coefficient matrices.",
+    "supported_scope": "Returns the column count of the matrix payload.",
+    "tex_anchor": "sec:pdvar-matrix-shape",
     "tex_index": "pdvar!width",
-    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-backend-inheritance,sec:pdvar-matrix-ops",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-matrix-shape",
     "web_route_or_anchor": "/documents/reference/pdvar/#api-width",
     "web_example_evidence": "/documents/reference/pdvar/#api-width-example",
+    "web_detail": "/documents/reference/pdvar/indexing-and-inspection/#pdvar-width",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.times",
+    "owner": "pdvar",
+    "symbol": "times",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = P .* s",
+      "B = s .* P"
+    ],
+    "inputs": "One gridded object and a numeric scalar.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdvar:UnsupportedOperator for an object-by-object or nonscalar product. pdvar:InvalidMultiplication when mtimes rejects the scalar.",
+    "supported_scope": "Element-wise product with a finite real numeric scalar. It equals A*s.",
+    "tex_anchor": "sec:pdvar-scalar-ops",
+    "tex_index": "pdvar!times",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-times",
+    "web_example_evidence": "/documents/reference/pdvar/#api-times-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-times",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.rdivide",
+    "owner": "pdvar",
+    "symbol": "rdivide",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/rdivide.m",
+      "@pdbase/times.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = P ./ s"
+    ],
+    "inputs": "One gridded object and a numeric scalar on the right.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdvar:InvalidDivisor for a zero, nonfinite, or complex divisor. pdvar:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Divides by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdvar-scalar-ops",
+    "tex_index": "pdvar!rdivide",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-rdivide",
+    "web_example_evidence": "/documents/reference/pdvar/#api-rdivide-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-rdivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.ldivide",
+    "owner": "pdvar",
+    "symbol": "ldivide",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/ldivide.m",
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/mldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = s .\\ P"
+    ],
+    "inputs": "A numeric scalar on the left and one gridded object.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdvar:InvalidDivisor for a zero, nonfinite, or complex divisor. pdvar:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Left division by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdvar-scalar-ops",
+    "tex_index": "pdvar!ldivide",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-ldivide",
+    "web_example_evidence": "/documents/reference/pdvar/#api-ldivide-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-ldivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.mldivide",
+    "owner": "pdvar",
+    "symbol": "mldivide",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/mldivide.m",
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mrdivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = s \\ P"
+    ],
+    "inputs": "A numeric scalar on the left and one gridded object.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdvar:InvalidDivisor for a zero, nonfinite, or complex divisor. pdvar:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Left division by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdvar-scalar-ops",
+    "tex_index": "pdvar!mldivide",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-mldivide",
+    "web_example_evidence": "/documents/reference/pdvar/#api-mldivide-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-mldivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.mrdivide",
+    "owner": "pdvar",
+    "symbol": "mrdivide",
+    "kind": "inherited overload",
+    "category": "scalar scaling overload family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/mrdivide.m",
+      "@pdbase/times.m",
+      "@pdbase/rdivide.m",
+      "@pdbase/ldivide.m",
+      "@pdbase/mldivide.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "B = P / s"
+    ],
+    "inputs": "One gridded object and a numeric scalar on the right.",
+    "return_type_shape": "An object of the same class.",
+    "validation_errors": "pdvar:InvalidDivisor for a zero, nonfinite, or complex divisor. pdvar:UnsupportedOperator for any other divisor.",
+    "supported_scope": "Divides by a finite real nonzero numeric scalar. It equals A*(1/s).",
+    "tex_anchor": "sec:pdvar-scalar-ops",
+    "tex_index": "pdvar!mrdivide",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-scalar-ops",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-mrdivide",
+    "web_example_evidence": "/documents/reference/pdvar/#api-mrdivide-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-mrdivide",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.gt",
+    "owner": "pdvar",
+    "symbol": "gt",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m",
+      "@pdvar/plot.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "P > B"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects the strict or inequality operator >. Build comparisons with <=, >=, or ==.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!gt",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-gt",
+    "web_example_evidence": "/documents/reference/pdvar/#api-gt-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-gt",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.lt",
+    "owner": "pdvar",
+    "symbol": "lt",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/lt.m",
+      "@pdbase/gt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m",
+      "@pdvar/plot.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "P < B"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects the strict or inequality operator <. Build comparisons with <=, >=, or ==.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!lt",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-lt",
+    "web_example_evidence": "/documents/reference/pdvar/#api-lt-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-lt",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.ne",
+    "owner": "pdvar",
+    "symbol": "ne",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/ne.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m",
+      "@pdvar/plot.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "P ~= B"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects the strict or inequality operator ~=. Build comparisons with <=, >=, or ==.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!ne",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-ne",
+    "web_example_evidence": "/documents/reference/pdvar/#api-ne-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-ne",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.power",
+    "owner": "pdvar",
+    "symbol": "power",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/power.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m",
+      "@pdvar/plot.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "P .^ p"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects element-wise powers because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!power",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-power",
+    "web_example_evidence": "/documents/reference/pdvar/#api-power-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-power",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.mpower",
+    "owner": "pdvar",
+    "symbol": "mpower",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/mpower.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m",
+      "@pdvar/plot.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "P ^ p"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedOperator on every call.",
+    "supported_scope": "Rejects matrix powers because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!mpower",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-mpower",
+    "web_example_evidence": "/documents/reference/pdvar/#api-mpower-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-mpower",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.kron",
+    "owner": "pdvar",
+    "symbol": "kron",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/kron.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m",
+      "@pdvar/plot.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "kron(P,B)"
+    ],
+    "inputs": "At least one gridded operand.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects Kronecker products because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!kron",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-kron",
+    "web_example_evidence": "/documents/reference/pdvar/#api-kron-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-kron",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.circshift",
+    "owner": "pdvar",
+    "symbol": "circshift",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/circshift.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m",
+      "@pdvar/plot.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "circshift(P,k)"
+    ],
+    "inputs": "A gridded operand and a shift.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects circular shifts because they have no cell-wise Bernstein meaning.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!circshift",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-circshift",
+    "web_example_evidence": "/documents/reference/pdvar/#api-circshift-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-circshift",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.permute",
+    "owner": "pdvar",
+    "symbol": "permute",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/permute.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/ipermute.m",
+      "@pdvar/plot.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "permute(P,order)"
+    ],
+    "inputs": "A gridded operand and a permutation.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects dimension permutation because matrix payloads are two-dimensional. Use transpose.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!permute",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-permute",
+    "web_example_evidence": "/documents/reference/pdvar/#api-permute-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-permute",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.ipermute",
+    "owner": "pdvar",
+    "symbol": "ipermute",
+    "kind": "inherited overload (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": "pdbase",
+    "source_evidence": [
+      "@pdbase/ipermute.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdvar/plot.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "ipermute(P,order)"
+    ],
+    "inputs": "A gridded operand and a permutation.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedOperation on every call.",
+    "supported_scope": "Rejects inverse dimension permutation because matrix payloads are two-dimensional. Use transpose.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!ipermute",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-ipermute",
+    "web_example_evidence": "/documents/reference/pdvar/#api-ipermute-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-ipermute",
+    "executable_example": true
+  },
+  {
+    "id": "pdvar.plot",
+    "owner": "pdvar",
+    "symbol": "plot",
+    "kind": "method (rejected)",
+    "category": "unsupported operator and operation family",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdvar/plot.m",
+      "@pdbase/gt.m",
+      "@pdbase/lt.m",
+      "@pdbase/ne.m",
+      "@pdbase/power.m",
+      "@pdbase/mpower.m",
+      "@pdbase/kron.m",
+      "@pdbase/circshift.m",
+      "@pdbase/permute.m",
+      "@pdbase/ipermute.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdvar/+matrix/test_unsupported_operations.m",
+      "+tests/+pdvar/+algebra/test_scalar_division.m"
+    ],
+    "call_forms_options": [
+      "plot(P)"
+    ],
+    "inputs": "One pdvar object.",
+    "return_type_shape": "No successful output.",
+    "validation_errors": "pdvar:UnsupportedPlot on every call.",
+    "supported_scope": "Rejects plotting of a decision expression. Plot value(P) after a solve instead.",
+    "tex_anchor": "sec:pdvar-unsupported",
+    "tex_index": "pdvar!plot",
+    "tex_example_evidence": "doc/chapters/pdvar.tex#sec:pdvar-unsupported",
+    "web_route_or_anchor": "/documents/reference/pdvar/#api-plot",
+    "web_example_evidence": "/documents/reference/pdvar/#api-plot-example",
+    "web_detail": "/documents/reference/pdvar/algebra/#pdvar-plot",
     "executable_example": true
   },
   {
@@ -7897,27 +9711,38 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "C = pdlmi(expr,relation)",
+      "C = pdlmi(expr,relation,\"UsePolya\")",
+      "C = pdlmi(expr,relation,PolyaDegree=d)",
+      "C = pdlmi(expr,relation,UsePutinar=tf,PutinarOrder=r)",
+      "C = pdlmi(expr,relation,UseSparsePutinar=tf,CliqueSize=b,SparsePutinarOrder=r)",
+      "C = pdlmi(expr,relation,UseSparseFullBoxPreorder=tf,BandWidth=w,SparseFullBoxOrder=r)",
+      "C = pdlmi(expr,relation,UseFullBoxPreorder=tf,FullBoxOrder=r)",
+      "C = pdlmi(...,ValidationMode=mode)",
+      "C = (P >= Q)",
+      "C = (P <= Q)",
+      "C = (P == Q)"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
+    "inputs": "A pdvar residual or a coefficient-backed pdmat residual, a relation, and optional certificate-selection options.",
+    "return_type_shape": "A value-semantic pdlmi wrapper with the original residual, the selected family state, and the finite constraints.",
+    "validation_errors": "pdlmi:InvalidInput for too few arguments. pdlmi:InvalidExpression and pdlmi:InvalidRelation for malformed arguments. pdlmi:InvalidUsePolya, pdlmi:InvalidUsePutinar, pdlmi:InvalidUseSparsePutinar, pdlmi:InvalidUseSparseFullBoxPreorder, and pdlmi:InvalidUseFullBoxPreorder for nonlogical selectors. pdlmi:ConflictingRelaxations and the family-specific conflict identifiers for contradictory options. Order-only or size-only options warn with pdlmi:ImplicitUsePolya, pdlmi:ImplicitUsePutinar, pdlmi:ImplicitUseSparsePutinar, pdlmi:ImplicitUseSparseFullBox, or pdlmi:ImplicitUseFullBoxPreorder.",
+    "supported_scope": "Turns a residual comparison into finite YALMIP constraints and records the selected certificate family.",
     "tex_anchor": "sec:pdlmi-construction",
     "tex_index": "pdlmi",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-pdlmi",
     "web_example_evidence": "/documents/reference/pdlmi/#api-pdlmi-example",
+    "web_detail": "/documents/reference/pdlmi/constructor/#syntax",
     "executable_example": true
   },
   {
@@ -7928,27 +9753,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.Constraints"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "cell array.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Stored YALMIP constraints and logical verdicts in cell, rate-row, and label order.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "Constraints",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-constraints",
     "web_example_evidence": "/documents/reference/pdlmi/#api-constraints-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -7959,27 +9785,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.Residual"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "pdvar or pdmat.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Original pdvar or pdmat residual used by every rebuild.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "Residual",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-residual",
     "web_example_evidence": "/documents/reference/pdlmi/#api-residual-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -7990,27 +9817,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.Relation"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "string scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Comparison relation \"<=\", \">=\", or \"==\".",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "Relation",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-relation",
     "web_example_evidence": "/documents/reference/pdlmi/#api-relation-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8021,27 +9849,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.UsePolya"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "logical scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "True only after a Pólya selection.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "UsePolya",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-usepolya-property",
     "web_example_evidence": "/documents/reference/pdlmi/#api-usepolya-property-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8052,27 +9881,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.PolyaDegree"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "1-by-npar double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Pólya degree increment, one entry per parameter.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "PolyaDegree",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-polyadegree",
     "web_example_evidence": "/documents/reference/pdlmi/#api-polyadegree-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8083,27 +9913,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.UseFullBoxPreorder"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "logical scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "True for dense FullBox, including a sparse request that reached its dense endpoint.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "UseFullBoxPreorder",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-usefullboxpreorder",
     "web_example_evidence": "/documents/reference/pdlmi/#api-usefullboxpreorder-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8114,27 +9945,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.FullBoxOrder"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "1-by-npar double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Absolute FullBox Gram order, one entry per parameter.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "FullBoxOrder",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-fullboxorder",
     "web_example_evidence": "/documents/reference/pdlmi/#api-fullboxorder-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8145,27 +9977,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.UsePutinar"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "logical scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "True for dense Putinar, including a sparse request that reached its dense endpoint.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "UsePutinar",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-useputinar-property",
     "web_example_evidence": "/documents/reference/pdlmi/#api-useputinar-property-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8176,27 +10009,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.PutinarOrder"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "1-by-npar double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Absolute Putinar Gram order, one entry per parameter.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "PutinarOrder",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-putinarorder",
     "web_example_evidence": "/documents/reference/pdlmi/#api-putinarorder-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8207,27 +10041,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.UseSparsePutinar"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "logical scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "True only for an intermediate clique size.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "UseSparsePutinar",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-usesparseputinar",
     "web_example_evidence": "/documents/reference/pdlmi/#api-usesparseputinar-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8238,27 +10073,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.SparsePutinarOrder"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "1-by-npar double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Absolute Gram order of the SparsePutinar state.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "SparsePutinarOrder",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-sparseputinarorder",
     "web_example_evidence": "/documents/reference/pdlmi/#api-sparseputinarorder-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8269,27 +10105,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.CliqueSize"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "double scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Window side length of the SparsePutinar state.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "CliqueSize",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-cliquesize",
     "web_example_evidence": "/documents/reference/pdlmi/#api-cliquesize-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8300,27 +10137,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.UseSparseFullBoxPreorder"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "logical scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "True only for an intermediate window width.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "UseSparseFullBoxPreorder",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-usesparsefullboxpreorder",
     "web_example_evidence": "/documents/reference/pdlmi/#api-usesparsefullboxpreorder-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8331,27 +10169,28 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.SparseFullBoxOrder"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "1-by-npar double.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Absolute Gram order of the SparseFullBox state.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "SparseFullBoxOrder",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-sparsefullboxorder",
     "web_example_evidence": "/documents/reference/pdlmi/#api-sparsefullboxorder-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
     "executable_example": true
   },
   {
@@ -8362,27 +10201,59 @@ export const documentationRecords = [
     "category": "constructor and read-only property",
     "inherited_from": null,
     "source_evidence": [
-      "@pdlmi/pdlmi.m"
+      "@pdlmi/pdlmi.m",
+      "@pdlmi/private/parseOpts.m"
     ],
     "test_evidence": [
       "+tests/+pdlmi/+construction/test_constructor.m",
       "+tests/+pdlmi/+assembly/test_equalities.m",
-      "+tests/+pdlmi/+assembly/test_known_pdmat.m"
+      "+tests/+pdlmi/+assembly/test_known_pdmat.m",
+      "+tests/+pdlmi/+certificates/test_gram_equiv.m"
     ],
     "call_forms_options": [
-      "pdlmi(expr,relation,name=value)",
-      "comparison overloads P>=Q, P<=Q, P==Q",
-      "value = wrapper.Property"
+      "value = C.BandWidth"
     ],
-    "inputs": "A compatible pdvar residual, relation, and optional certificate-selection state.",
-    "return_type_shape": "A value-semantic certificate wrapper with the original residual, selected family state, and finite YALMIP constraints.",
-    "validation_errors": "Rejects incompatible residuals, relations, rates, modes, certificate combinations, and equality/Gram combinations with documented pdlmi identifiers.",
-    "supported_scope": "Direct is the default. Opt-in selectors rebuild one implemented Pólya or box Gram family from the original residual.",
-    "tex_anchor": "sec:pdlmi-construction",
+    "inputs": "One scalar pdlmi wrapper.",
+    "return_type_shape": "double scalar.",
+    "validation_errors": "Read-only. Assignment raises MATLAB:class:SetProhibited.",
+    "supported_scope": "Window side length of the SparseFullBox state. The name is historical.",
+    "tex_anchor": "sec:pdlmi-state",
     "tex_index": "BandWidth",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-construction,sec:pdlmi-lookup",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-state",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-bandwidth",
     "web_example_evidence": "/documents/reference/pdlmi/#api-bandwidth-example",
+    "web_detail": "/documents/reference/pdlmi/#properties",
+    "executable_example": true
+  },
+  {
+    "id": "pdlmi.useDirect",
+    "owner": "pdlmi",
+    "symbol": "useDirect",
+    "kind": "method",
+    "category": "method",
+    "inherited_from": null,
+    "source_evidence": [
+      "@pdlmi/useDirect.m",
+      "@pdlmi/private/applyArgs.m"
+    ],
+    "test_evidence": [
+      "+tests/+pdlmi/+certificates/test_use_direct.m"
+    ],
+    "call_forms_options": [
+      "useDirect(C)",
+      "C.useDirect()",
+      "C.useDirect(ValidationMode=mode)"
+    ],
+    "inputs": "A scalar pdlmi wrapper in any certificate state, including an equality wrapper, and an optional trailing ValidationMode.",
+    "return_type_shape": "A new pdlmi equal to pdlmi(C.Residual, C.Relation) with every selector false and every order, increment, clique size, and width zero. The source wrapper is unchanged.",
+    "validation_errors": "Rejects positional inputs with pdlmi:InvalidApplyOptions and malformed or misplaced ValidationMode with pdlmi:InvalidValidationMode.",
+    "supported_scope": "Rebuilds the default Direct coefficient assembly from the stored residual and relation. It is idempotent and clears Polya, Putinar, SparsePutinar, SparseFullBox, and FullBox state.",
+    "tex_anchor": "sec:pdlmi-use-direct",
+    "tex_index": "useDirect",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-use-direct",
+    "web_route_or_anchor": "/documents/reference/pdlmi/#api-usedirect",
+    "web_example_evidence": "/documents/reference/pdlmi/#api-usedirect-example",
+    "web_detail": "/documents/reference/pdlmi/usedirect/",
     "executable_example": true
   },
   {
@@ -8414,22 +10285,21 @@ export const documentationRecords = [
       "+tests/+pdlmi/+assembly/test_known_pdmat.m"
     ],
     "call_forms_options": [
-      "usePolya(C[,increment])",
-      "usePutinar(C[,order])",
-      "useSpPut(C,cliqueSize[,order])",
-      "useSpBox(C,bandWidth[,order])",
-      "useFullBox(C[,order])",
-      "toYalmip(C)"
+      "Cpolya = C.usePolya()",
+      "Cpolya = C.usePolya(d)",
+      "Cpolya = usePolya(C,d)",
+      "Cpolya = C.usePolya(...,ValidationMode=mode)"
     ],
-    "inputs": "A pdlmi wrapper and the selector's scalar shorthand or direction-wise increment, absolute order, clique size, or width.",
-    "return_type_shape": "A rebuilt value wrapper in canonical selected state, or the stored YALMIP constraint array.",
-    "validation_errors": "Rejects equality wrappers for Gram families, invalid increments, orders, clique sizes, widths, unsupported degree/rate states, and incompatible relations.",
-    "supported_scope": "Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+C-transpose/2 before eigenvalue testing to avoid an overflowing intermediate sum; the absolute tolerance remains 1e-10.",
-    "tex_anchor": "sec:pdlmi-lookup",
+    "inputs": "An inequality pdlmi wrapper, an optional increment d (scalar or one per parameter, default one in every direction), and an optional trailing ValidationMode.",
+    "return_type_shape": "A new pdlmi with UsePolya true and PolyaDegree set.",
+    "validation_errors": "pdlmi:UnsupportedEqualityCertificate for an equality wrapper, checked first. pdlmi:InvalidPolyaDegree for a malformed increment. pdlmi:InvalidApplyOptions for more than one positional input. pdlmi:InvalidValidationMode for a misplaced or malformed mode.",
+    "supported_scope": "Rebuilds the wrapper so every coefficient constraint acts on the residual after exact degree elevation by a nonnegative increment.",
+    "tex_anchor": "sec:pdlmi-polya",
     "tex_index": "usePolya",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-polya,sec:pdlmi-putinar,sec:pdlmi-sparse-putinar,sec:pdlmi-sparse-full-box,sec:pdlmi-full-box,sec:pdlmi-toyalmip",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-polya",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-usepolya",
     "web_example_evidence": "/documents/reference/pdlmi/#api-usepolya-example",
+    "web_detail": "/documents/reference/pdlmi/usepolya/",
     "executable_example": true
   },
   {
@@ -8461,22 +10331,21 @@ export const documentationRecords = [
       "+tests/+pdlmi/+assembly/test_known_pdmat.m"
     ],
     "call_forms_options": [
-      "usePolya(C[,increment])",
-      "usePutinar(C[,order])",
-      "useSpPut(C,cliqueSize[,order])",
-      "useSpBox(C,bandWidth[,order])",
-      "useFullBox(C[,order])",
-      "toYalmip(C)"
+      "Cputinar = C.usePutinar()",
+      "Cputinar = C.usePutinar(r)",
+      "Cputinar = usePutinar(C,r)",
+      "Cputinar = C.usePutinar(...,ValidationMode=mode)"
     ],
-    "inputs": "A pdlmi wrapper and the selector's scalar shorthand or direction-wise increment, absolute order, clique size, or width.",
-    "return_type_shape": "A rebuilt value wrapper in canonical selected state, or the stored YALMIP constraint array.",
-    "validation_errors": "Rejects equality wrappers for Gram families, invalid increments, orders, clique sizes, widths, unsupported degree/rate states, and incompatible relations.",
-    "supported_scope": "Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+C-transpose/2 before eigenvalue testing to avoid an overflowing intermediate sum; the absolute tolerance remains 1e-10.",
-    "tex_anchor": "sec:pdlmi-lookup",
+    "inputs": "An inequality pdlmi wrapper, an optional absolute Gram order r (scalar or one per parameter, default the minimum admissible order), and an optional trailing ValidationMode.",
+    "return_type_shape": "A new pdlmi with UsePutinar true and PutinarOrder set.",
+    "validation_errors": "pdlmi:UnsupportedEqualityCertificate for an equality wrapper. pdlmi:InvalidPutinarOrder and pdlmi:PutinarOrderTooLow for a malformed or too small order. pdlmi:InvalidApplyOptions and pdlmi:InvalidValidationMode for argument errors.",
+    "supported_scope": "Rebuilds the wrapper with a fixed-order Putinar box Bernstein-Gram certificate.",
+    "tex_anchor": "sec:pdlmi-putinar",
     "tex_index": "usePutinar",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-polya,sec:pdlmi-putinar,sec:pdlmi-sparse-putinar,sec:pdlmi-sparse-full-box,sec:pdlmi-full-box,sec:pdlmi-toyalmip",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-putinar",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-useputinar",
     "web_example_evidence": "/documents/reference/pdlmi/#api-useputinar-example",
+    "web_detail": "/documents/reference/pdlmi/useputinar/",
     "executable_example": true
   },
   {
@@ -8508,22 +10377,22 @@ export const documentationRecords = [
       "+tests/+pdlmi/+assembly/test_known_pdmat.m"
     ],
     "call_forms_options": [
-      "usePolya(C[,increment])",
-      "usePutinar(C[,order])",
-      "useSpPut(C,cliqueSize[,order])",
-      "useSpBox(C,bandWidth[,order])",
-      "useFullBox(C[,order])",
-      "toYalmip(C)"
+      "Csp = C.useSpPut()",
+      "Csp = C.useSpPut(b)",
+      "Csp = C.useSpPut(b,r)",
+      "Csp = useSpPut(C,b,r)",
+      "Csp = C.useSpPut(...,ValidationMode=mode)"
     ],
-    "inputs": "A pdlmi wrapper and the selector's scalar shorthand or direction-wise increment, absolute order, clique size, or width.",
-    "return_type_shape": "A rebuilt value wrapper in canonical selected state, or the stored YALMIP constraint array.",
-    "validation_errors": "Rejects equality wrappers for Gram families, invalid increments, orders, clique sizes, widths, unsupported degree/rate states, and incompatible relations.",
-    "supported_scope": "Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+C-transpose/2 before eigenvalue testing to avoid an overflowing intermediate sum; the absolute tolerance remains 1e-10.",
-    "tex_anchor": "sec:pdlmi-lookup",
+    "inputs": "An inequality pdlmi wrapper, an optional window side b (default 2), an optional absolute order r (default the minimum admissible order), and an optional trailing ValidationMode.",
+    "return_type_shape": "A new pdlmi in Direct, SparsePutinar, or dense Putinar state, depending on b.",
+    "validation_errors": "pdlmi:UnsupportedEqualityCertificate for an equality wrapper. pdlmi:InvalidCliqueSize, pdlmi:InvalidSparsePutinarOrder, and pdlmi:SparsePutinarOrderTooLow for size and order errors. pdlmi:InvalidApplyOptions for more than two positional inputs. pdlmi:InvalidValidationMode for a malformed mode.",
+    "supported_scope": "Rebuilds the wrapper with Putinar terms whose Gram bases split into overlapping tensor windows of side b.",
+    "tex_anchor": "sec:pdlmi-sparse-putinar",
     "tex_index": "useSpPut",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-polya,sec:pdlmi-putinar,sec:pdlmi-sparse-putinar,sec:pdlmi-sparse-full-box,sec:pdlmi-full-box,sec:pdlmi-toyalmip",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-sparse-putinar",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-usespput",
     "web_example_evidence": "/documents/reference/pdlmi/#api-usespput-example",
+    "web_detail": "/documents/reference/pdlmi/usespput/",
     "executable_example": true
   },
   {
@@ -8555,22 +10424,22 @@ export const documentationRecords = [
       "+tests/+pdlmi/+assembly/test_known_pdmat.m"
     ],
     "call_forms_options": [
-      "usePolya(C[,increment])",
-      "usePutinar(C[,order])",
-      "useSpPut(C,cliqueSize[,order])",
-      "useSpBox(C,bandWidth[,order])",
-      "useFullBox(C[,order])",
-      "toYalmip(C)"
+      "Csp = C.useSpBox()",
+      "Csp = C.useSpBox(w)",
+      "Csp = C.useSpBox(w,r)",
+      "Csp = useSpBox(C,w,r)",
+      "Csp = C.useSpBox(...,ValidationMode=mode)"
     ],
-    "inputs": "A pdlmi wrapper and the selector's scalar shorthand or direction-wise increment, absolute order, clique size, or width.",
-    "return_type_shape": "A rebuilt value wrapper in canonical selected state, or the stored YALMIP constraint array.",
-    "validation_errors": "Rejects equality wrappers for Gram families, invalid increments, orders, clique sizes, widths, unsupported degree/rate states, and incompatible relations.",
-    "supported_scope": "Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+C-transpose/2 before eigenvalue testing to avoid an overflowing intermediate sum; the absolute tolerance remains 1e-10.",
-    "tex_anchor": "sec:pdlmi-lookup",
+    "inputs": "An inequality pdlmi wrapper, an optional window side w (default 2), an optional absolute order r (default the minimum admissible order), and an optional trailing ValidationMode.",
+    "return_type_shape": "A new pdlmi in Direct, SparseFullBox, or dense FullBox state, depending on w.",
+    "validation_errors": "pdlmi:UnsupportedEqualityCertificate for an equality wrapper. pdlmi:InvalidBandWidth, pdlmi:InvalidSparseFullBoxOrder, and pdlmi:SparseFullBoxOrderTooLow for width and order errors. pdlmi:InvalidApplyOptions for more than two positional inputs. pdlmi:InvalidValidationMode for a malformed mode.",
+    "supported_scope": "Rebuilds the wrapper with FullBox terms whose Gram bases split into overlapping tensor windows of side w.",
+    "tex_anchor": "sec:pdlmi-sparse-full-box",
     "tex_index": "useSpBox",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-polya,sec:pdlmi-putinar,sec:pdlmi-sparse-putinar,sec:pdlmi-sparse-full-box,sec:pdlmi-full-box,sec:pdlmi-toyalmip",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-sparse-full-box",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-usespbox",
     "web_example_evidence": "/documents/reference/pdlmi/#api-usespbox-example",
+    "web_detail": "/documents/reference/pdlmi/usespbox/",
     "executable_example": true
   },
   {
@@ -8602,22 +10471,21 @@ export const documentationRecords = [
       "+tests/+pdlmi/+assembly/test_known_pdmat.m"
     ],
     "call_forms_options": [
-      "usePolya(C[,increment])",
-      "usePutinar(C[,order])",
-      "useSpPut(C,cliqueSize[,order])",
-      "useSpBox(C,bandWidth[,order])",
-      "useFullBox(C[,order])",
-      "toYalmip(C)"
+      "Cbox = C.useFullBox()",
+      "Cbox = C.useFullBox(r)",
+      "Cbox = useFullBox(C,r)",
+      "Cbox = C.useFullBox(...,ValidationMode=mode)"
     ],
-    "inputs": "A pdlmi wrapper and the selector's scalar shorthand or direction-wise increment, absolute order, clique size, or width.",
-    "return_type_shape": "A rebuilt value wrapper in canonical selected state, or the stored YALMIP constraint array.",
-    "validation_errors": "Rejects equality wrappers for Gram families, invalid increments, orders, clique sizes, widths, unsupported degree/rate states, and incompatible relations.",
-    "supported_scope": "Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+C-transpose/2 before eigenvalue testing to avoid an overflowing intermediate sum; the absolute tolerance remains 1e-10.",
-    "tex_anchor": "sec:pdlmi-lookup",
+    "inputs": "An inequality pdlmi wrapper, an optional absolute order r (default the minimum admissible order), and an optional trailing ValidationMode.",
+    "return_type_shape": "A new pdlmi with UseFullBoxPreorder true and FullBoxOrder set.",
+    "validation_errors": "pdlmi:UnsupportedEqualityCertificate for an equality wrapper. pdlmi:InvalidFullBoxOrder and pdlmi:FullBoxOrderTooLow for a malformed or too small order. pdlmi:InvalidApplyOptions and pdlmi:InvalidValidationMode for argument errors.",
+    "supported_scope": "Rebuilds the wrapper with a fixed-order full-box preordering on each local parameter box.",
+    "tex_anchor": "sec:pdlmi-full-box",
     "tex_index": "useFullBox",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-polya,sec:pdlmi-putinar,sec:pdlmi-sparse-putinar,sec:pdlmi-sparse-full-box,sec:pdlmi-full-box,sec:pdlmi-toyalmip",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-full-box",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-usefullbox",
     "web_example_evidence": "/documents/reference/pdlmi/#api-usefullbox-example",
+    "web_detail": "/documents/reference/pdlmi/usefullbox/",
     "executable_example": true
   },
   {
@@ -8649,22 +10517,19 @@ export const documentationRecords = [
       "+tests/+pdlmi/+assembly/test_known_pdmat.m"
     ],
     "call_forms_options": [
-      "usePolya(C[,increment])",
-      "usePutinar(C[,order])",
-      "useSpPut(C,cliqueSize[,order])",
-      "useSpBox(C,bandWidth[,order])",
-      "useFullBox(C[,order])",
-      "toYalmip(C)"
+      "F = C.toYalmip()",
+      "F = toYalmip(C)"
     ],
-    "inputs": "A pdlmi wrapper and the selector's scalar shorthand or direction-wise increment, absolute order, clique size, or width.",
-    "return_type_shape": "A rebuilt value wrapper in canonical selected state, or the stored YALMIP constraint array.",
-    "validation_errors": "Rejects equality wrappers for Gram families, invalid increments, orders, clique sizes, widths, unsupported degree/rate states, and incompatible relations.",
-    "supported_scope": "Implemented Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox finite assemblies. Selectors replace earlier selections. Known semidefinite certificates symmetrize as C/2+C-transpose/2 before eigenvalue testing to avoid an overflowing intermediate sum; the absolute tolerance remains 1e-10.",
-    "tex_anchor": "sec:pdlmi-lookup",
+    "inputs": "One scalar pdlmi wrapper in any certificate state. The method takes no option.",
+    "return_type_shape": "A YALMIP constraint list, or a logical scalar for known data.",
+    "validation_errors": "No package error. A false known-data or Gram certificate returns false with the warning pdlmi:InconclusiveCertificate.",
+    "supported_scope": "Converts the stored entries of a wrapper into a YALMIP constraint list, or into one logical verdict when the data are known.",
+    "tex_anchor": "sec:pdlmi-toyalmip",
     "tex_index": "toYalmip",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-polya,sec:pdlmi-putinar,sec:pdlmi-sparse-putinar,sec:pdlmi-sparse-full-box,sec:pdlmi-full-box,sec:pdlmi-toyalmip",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-toyalmip",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-toyalmip",
     "web_example_evidence": "/documents/reference/pdlmi/#api-toyalmip-example",
+    "web_detail": "/documents/reference/pdlmi/toyalmip/",
     "executable_example": true
   },
   {
@@ -8682,17 +10547,19 @@ export const documentationRecords = [
       "+tests/+pdlmi/+assembly/test_concatenation.m"
     ],
     "call_forms_options": [
-      "F = [C1,C2,...]"
+      "F = [C1,C2,...]",
+      "F = horzcat(C1,C2,...)"
     ],
     "inputs": "Scalar pdlmi wrappers, YALMIP constraint objects, or YALMIP lmi lists in the requested horizontal order.",
-    "return_type_shape": "A terminal YALMIP constraint or lmi list after every pdlmi operand has been exported with toYalmip.",
-    "validation_errors": "Rejects logical known-data certificates, unsupported operand classes, and nonscalar pdlmi arrays with pdlmi:InvalidConcatenation.",
-    "supported_scope": "Preserves operand order and YALMIP empty-list identity. Certificate selectors must be applied before concatenation.",
-    "tex_anchor": "sec: pdlmi-concatenation",
+    "return_type_shape": "A terminal YALMIP constraint or lmi list.",
+    "validation_errors": "pdlmi:InvalidConcatenation for a logical known-data certificate, an unsupported operand class, or a nonscalar pdlmi array.",
+    "supported_scope": "Concatenates scalar pdlmi wrappers, YALMIP constraints, and lmi lists from left to right after exporting each wrapper with toYalmip.",
+    "tex_anchor": "sec:pdlmi-concatenation",
     "tex_index": "pdlmi!horzcat",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec: pdlmi-concatenation",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-concatenation",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-horzcat",
     "web_example_evidence": "/documents/reference/pdlmi/#api-horzcat-example",
+    "web_detail": "/documents/reference/pdlmi/#pdlmi-concatenation",
     "executable_example": true
   },
   {
@@ -8710,17 +10577,19 @@ export const documentationRecords = [
       "+tests/+pdlmi/+assembly/test_concatenation.m"
     ],
     "call_forms_options": [
-      "F = [C1;C2;...]"
+      "F = [C1;C2;...]",
+      "F = vertcat(C1,C2,...)"
     ],
     "inputs": "Scalar pdlmi wrappers, YALMIP constraint objects, or YALMIP lmi lists in the requested vertical order.",
-    "return_type_shape": "A terminal YALMIP constraint or lmi list with the same list semantics as horizontal concatenation.",
-    "validation_errors": "Rejects logical known-data certificates, unsupported operand classes, and nonscalar pdlmi arrays with pdlmi:InvalidConcatenation.",
-    "supported_scope": "Preserves operand order and YALMIP empty-list identity. Certificate selectors must be applied before concatenation.",
-    "tex_anchor": "sec: pdlmi-concatenation",
+    "return_type_shape": "A terminal YALMIP constraint or lmi list.",
+    "validation_errors": "pdlmi:InvalidConcatenation for a logical known-data certificate, an unsupported operand class, or a nonscalar pdlmi array.",
+    "supported_scope": "Concatenates scalar pdlmi wrappers, YALMIP constraints, and lmi lists from top to bottom after exporting each wrapper with toYalmip.",
+    "tex_anchor": "sec:pdlmi-concatenation",
     "tex_index": "pdlmi!vertcat",
-    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec: pdlmi-concatenation",
+    "tex_example_evidence": "doc/chapters/pdlmi.tex#sec:pdlmi-concatenation",
     "web_route_or_anchor": "/documents/reference/pdlmi/#api-vertcat",
     "web_example_evidence": "/documents/reference/pdlmi/#api-vertcat-example",
+    "web_detail": "/documents/reference/pdlmi/#pdlmi-concatenation",
     "executable_example": true
   },
   {
@@ -8733,8 +10602,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/bernConvRatios.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -8742,7 +10610,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -8753,20 +10620,23 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "ratios = helper.bernConvRatios(lhsLabels,lhsDegree,rhsLabels,rhsDegree)",
+      "ratios = helper.bernConvRatios(lhsLabels,lhsDegree,rhsLabels,rhsDegree,outputLabels,outputDegree)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "Label tables and degree rows of the two factors and, in the six-input form, explicit output labels and degree.",
+    "return_type_shape": "A numeric ratio array.",
+    "validation_errors": "helper:InvalidBernConvRatios for malformed arguments.",
+    "supported_scope": "Returns the row-aligned ratios used by Bernstein products, elevation, and Gram maps, with a log-binomial fallback when normalized masses underflow.",
+    "tex_anchor": "sec:helper-bern-conv",
     "tex_index": "helper.bernConvRatios",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-bern-conv",
     "web_route_or_anchor": "/documents/reference/helpers/#api-bernconvratios",
     "web_example_evidence": "/documents/reference/helpers/#api-bernconvratios-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-bernconvratios",
     "executable_example": true
   },
   {
@@ -8779,8 +10649,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/bernConvWeights.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -8788,7 +10657,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -8799,20 +10667,22 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "weights = helper.bernConvWeights(labels,degree)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "A label matrix and a nonnegative integer degree.",
+    "return_type_shape": "A numeric weight array.",
+    "validation_errors": "helper:InvalidBernConvWeights for malformed arguments.",
+    "supported_scope": "Returns the weights of the Bernstein convolution for a label set and degree.",
+    "tex_anchor": "sec:helper-bern-conv",
     "tex_index": "helper.bernConvWeights",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-bern-conv",
     "web_route_or_anchor": "/documents/reference/helpers/#api-bernconvweights",
     "web_example_evidence": "/documents/reference/helpers/#api-bernconvweights-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-bernconvweights",
     "executable_example": true
   },
   {
@@ -8825,8 +10695,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/cellGet.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -8834,7 +10703,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -8845,20 +10713,22 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "leaf = helper.cellGet(vals,subs)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "A nested cell and a subscript vector.",
+    "return_type_shape": "The leaf at the end of the path.",
+    "validation_errors": "No package-specific error identifier. MATLAB indexing errors propagate.",
+    "supported_scope": "Follows one subscript path through a nested cell and returns the leaf.",
+    "tex_anchor": "sec:helper-cell-get",
     "tex_index": "helper.cellGet",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-cell-get",
     "web_route_or_anchor": "/documents/reference/helpers/#api-cellget",
     "web_example_evidence": "/documents/reference/helpers/#api-cellget-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-cellget",
     "executable_example": true
   },
   {
@@ -8871,8 +10741,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/chk.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -8880,7 +10749,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -8891,20 +10759,23 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "val = helper.chk(val,errId,label,tags...)",
+      "val = helper.chk(val,errId,label,tags...,Name,Value)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "A value, a caller-owned error identifier, a label for the message, predicate tags, and optional Size, Numel, MinNumel, Min, or Max tests.",
+    "return_type_shape": "The input value.",
+    "validation_errors": "The caller-owned errId for a failed predicate. helper:InvalidValidatorCall for an unknown tag or a named test without a value.",
+    "supported_scope": "Validates a value against named predicate tags and returns it unchanged.",
+    "tex_anchor": "sec:helper-chk",
     "tex_index": "helper.chk",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-chk",
     "web_route_or_anchor": "/documents/reference/helpers/#api-chk",
     "web_example_evidence": "/documents/reference/helpers/#api-chk-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-chk",
     "executable_example": true
   },
   {
@@ -8917,8 +10788,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/chkCont.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -8926,7 +10796,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -8937,20 +10806,25 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "tf = helper.chkCont(vals,nCell,degree)",
+      "[tf,orders] = helper.chkCont(vals,nCell,degree,grids)",
+      "[tf,orders] = helper.chkCont(vals,nCell,degree,grids,maxOrders)",
+      "tf = helper.chkCont(vals,nCell,degree,[],0)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "A coefficient tree, cell counts, degree, grid vectors, and an optional cap on the orders to check.",
+    "return_type_shape": "A logical flag and a 1-by-npar row of proven orders.",
+    "validation_errors": "helper:InvalidContinuityInput for malformed arguments.",
+    "supported_scope": "Proves the direction-wise continuity of a coefficient tree at shared faces.",
+    "tex_anchor": "sec:helper-chk-cont",
     "tex_index": "helper.chkCont",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-chk-cont",
     "web_route_or_anchor": "/documents/reference/helpers/#api-chkcont",
     "web_example_evidence": "/documents/reference/helpers/#api-chkcont-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-chkcont",
     "executable_example": true
   },
   {
@@ -8963,52 +10837,6 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/combRows.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
-    ],
-    "test_evidence": [
-      "+tests/+helper/test_bern_conv.m",
-      "+tests/+helper/test_cell_get.m",
-      "+tests/+helper/test_chk.m",
-      "+tests/+helper/test_chk_cont.m",
-      "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
-      "+tests/+helper/test_is_zero.m",
-      "+tests/+helper/test_mk_grid.m",
-      "+tests/+helper/test_mk_nest.m",
-      "+tests/+helper/test_norm_deg.m",
-      "+tests/+helper/test_norm_mode.m",
-      "+tests/+helper/test_rate_verts.m",
-      "+tests/+pdmat/+algebra/test_plus.m",
-      "+tests/+pdmat/+algebra/test_minus.m",
-      "+tests/+pdvar/+algebra/test_plus.m",
-      "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
-    ],
-    "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
-    ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
-    "tex_index": "helper.combRows",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
-    "web_route_or_anchor": "/documents/reference/helpers/#api-combrows",
-    "web_example_evidence": "/documents/reference/helpers/#api-combrows-example",
-    "executable_example": true
-  },
-  {
-    "id": "helper.fitVals",
-    "owner": "helper",
-    "symbol": "fitVals",
-    "kind": "package function",
-    "category": "package function",
-    "inherited_from": null,
-    "source_evidence": [
-      "+helper/fitVals.m",
-      "+helper/*.m public package files",
       "+helper/isZero.m"
     ],
     "test_evidence": [
@@ -9017,7 +10845,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -9028,20 +10855,22 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "rows = helper.combRows(vecs)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
-    "tex_index": "helper.fitVals",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
-    "web_route_or_anchor": "/documents/reference/helpers/#api-fitvals",
-    "web_example_evidence": "/documents/reference/helpers/#api-fitvals-example",
+    "inputs": "A cell array of vectors.",
+    "return_type_shape": "A matrix with one row per combination.",
+    "validation_errors": "No package-specific error identifier.",
+    "supported_scope": "Builds the tensor-product combinations of a cell array of vectors in combination order.",
+    "tex_anchor": "sec:helper-comb-rows",
+    "tex_index": "helper.combRows",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-comb-rows",
+    "web_route_or_anchor": "/documents/reference/helpers/#api-combrows",
+    "web_example_evidence": "/documents/reference/helpers/#api-combrows-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-combrows",
     "executable_example": true
   },
   {
@@ -9053,8 +10882,7 @@ export const documentationRecords = [
     "inherited_from": null,
     "source_evidence": [
       "+helper/isZero.m",
-      "+helper/*.m public package files",
-      "+helper/fitVals.m"
+      "+helper/*.m public package files"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -9062,7 +10890,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -9073,20 +10900,25 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "tf = helper.isZero(val,\"num\")",
+      "tf = helper.isZero(val,\"add\",matrixSize)",
+      "tf = helper.isZero(vals,\"vals\")",
+      "tf = helper.isZero(obj,\"obj\")"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "A value and a mode (\"num\", \"add\", \"vals\", or \"obj\"), plus a matrix size in add mode.",
+    "return_type_shape": "A logical scalar.",
+    "validation_errors": "helper:InvalidZeroMode for an unknown mode. helper:InvalidZeroCall for malformed arguments.",
+    "supported_scope": "Tests whether a numeric, symbolic, or sum-structured value is an exact zero in a named mode.",
+    "tex_anchor": "sec:helper-is-zero",
     "tex_index": "helper.isZero",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-is-zero",
     "web_route_or_anchor": "/documents/reference/helpers/#api-iszero",
     "web_example_evidence": "/documents/reference/helpers/#api-iszero-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-iszero",
     "executable_example": true
   },
   {
@@ -9099,8 +10931,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/mkGrid.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -9108,7 +10939,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -9119,20 +10949,23 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "info = helper.mkGrid(grid)",
+      "info = helper.mkGrid(grid,owner)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "A numeric vector or a cell of vectors and an owner name for error identifiers.",
+    "return_type_shape": "A structure with Vectors, Points, Bounds, and NumNodes.",
+    "validation_errors": "owner:InvalidGrid and owner:InvalidGridVector for malformed grids.",
+    "supported_scope": "Normalizes grid vectors and builds the GridInfo structure.",
+    "tex_anchor": "sec:helper-mk-grid",
     "tex_index": "helper.mkGrid",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-mk-grid",
     "web_route_or_anchor": "/documents/reference/helpers/#api-mkgrid",
     "web_example_evidence": "/documents/reference/helpers/#api-mkgrid-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-mkgrid",
     "executable_example": true
   },
   {
@@ -9145,8 +10978,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/mkNest.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -9154,7 +10986,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -9165,20 +10996,23 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "vals = helper.mkNest(nCell,mkLeaf)",
+      "vals = helper.mkNest(nCell,mkLeaf,prefix)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "Cell counts, a leaf constructor, and an error prefix.",
+    "return_type_shape": "A nested cell.",
+    "validation_errors": "No package-specific error identifier.",
+    "supported_scope": "Builds the nested cell that stores one leaf per physical cell.",
+    "tex_anchor": "sec:helper-mk-nest",
     "tex_index": "helper.mkNest",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-mk-nest",
     "web_route_or_anchor": "/documents/reference/helpers/#api-mknest",
     "web_example_evidence": "/documents/reference/helpers/#api-mknest-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-mknest",
     "executable_example": true
   },
   {
@@ -9191,8 +11025,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/normDeg.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -9200,7 +11033,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -9211,20 +11043,22 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "degree = helper.normDeg(value,nPar,errId,label)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "A degree value, a parameter count, a caller-owned error identifier, and a label.",
+    "return_type_shape": "A 1-by-npar double row.",
+    "validation_errors": "The caller-owned errId for a malformed degree.",
+    "supported_scope": "Normalizes a scalar or vector degree to a 1-by-npar row.",
+    "tex_anchor": "sec:helper-norm-deg",
     "tex_index": "helper.normDeg",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-norm-deg",
     "web_route_or_anchor": "/documents/reference/helpers/#api-normdeg",
     "web_example_evidence": "/documents/reference/helpers/#api-normdeg-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-normdeg",
     "executable_example": true
   },
   {
@@ -9237,8 +11071,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/normMode.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -9246,7 +11079,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -9257,20 +11089,22 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "mode = helper.normMode(value,owner)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "A text value and an owner name for error identifiers.",
+    "return_type_shape": "The string \"fast\" or \"strict\".",
+    "validation_errors": "owner:InvalidValidationMode for any other value.",
+    "supported_scope": "Normalizes a validation mode to \"fast\" or \"strict\".",
+    "tex_anchor": "sec:helper-norm-mode",
     "tex_index": "helper.normMode",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-norm-mode",
     "web_route_or_anchor": "/documents/reference/helpers/#api-normmode",
     "web_example_evidence": "/documents/reference/helpers/#api-normmode-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-normmode",
     "executable_example": true
   },
   {
@@ -9283,8 +11117,7 @@ export const documentationRecords = [
     "source_evidence": [
       "+helper/rateVerts.m",
       "+helper/*.m public package files",
-      "+helper/isZero.m",
-      "+helper/fitVals.m"
+      "+helper/isZero.m"
     ],
     "test_evidence": [
       "+tests/+helper/test_bern_conv.m",
@@ -9292,7 +11125,6 @@ export const documentationRecords = [
       "+tests/+helper/test_chk.m",
       "+tests/+helper/test_chk_cont.m",
       "+tests/+helper/test_comb_rows.m",
-      "+tests/+helper/test_fit_vals.m",
       "+tests/+helper/test_is_zero.m",
       "+tests/+helper/test_mk_grid.m",
       "+tests/+helper/test_mk_nest.m",
@@ -9303,20 +11135,92 @@ export const documentationRecords = [
       "+tests/+pdmat/+algebra/test_minus.m",
       "+tests/+pdvar/+algebra/test_plus.m",
       "+tests/+pdvar/+algebra/test_minus.m",
-      "+tests/+pdmat/+construction/test_constructor.m"
+      "+tests/+pdmat/+construction/test_constructor.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "Every helper.* signature is printed beside its reference entry in doc/chapters/helpers.tex"
+      "vertices = helper.rateVerts(rateBounds)"
     ],
-    "inputs": "Normalized labels, degrees, nested cells, predicates, matrix payloads, grids, validation modes, or rate bounds according to the named helper.",
-    "return_type_shape": "Numeric Bernstein plans, validated data, nested storage, continuity classifications, normalized metadata, or deterministic rate vertices.",
-    "validation_errors": "Each helper either owns the documented helper or caller error namespace or explicitly requires already normalized internal input. Explicit-degree function fitting raises owner:UnstableBernsteinFit when any degree component exceeds 64 or the tensor collocation rcond is below 1e-6. This limit does not constrain explicit coefficient storage or elevation.",
-    "supported_scope": "Public developer utilities used by constructors and exact coefficient operations. Local functions inside these files remain excluded. chk supports the floating predicate for double or single. mkGrid normalizes integer vectors to double and rechecks strict increase. chkCont rescales large finite faces, preserves exact numeric zero derivative faces, and rejects nonfinite scaled-face proof. bernConvRatios uses log-binomial fallback for underflowed normalized masses. isZero num mode accepts integer-class numeric zeros, whereas add mode requires double or single and compatible scalar expansion or matrix shape.",
-    "tex_anchor": "sec:helpers",
+    "inputs": "An npar-by-2 rate-bound matrix.",
+    "return_type_shape": "A matrix with one vertex per row.",
+    "validation_errors": "helper:InvalidRateBounds for malformed, nonfinite, or reversed bounds.",
+    "supported_scope": "Enumerates the distinct vertices of a rate box in a deterministic order.",
+    "tex_anchor": "sec:helper-rate-verts",
     "tex_index": "helper.rateVerts",
-    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helpers",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-rate-verts",
     "web_route_or_anchor": "/documents/reference/helpers/#api-rateverts",
     "web_example_evidence": "/documents/reference/helpers/#api-rateverts-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-rateverts",
+    "executable_example": true
+  },
+  {
+    "id": "helper.normCont",
+    "owner": "helper",
+    "symbol": "normCont",
+    "kind": "package function",
+    "category": "package function",
+    "inherited_from": null,
+    "source_evidence": [
+      "+helper/normCont.m",
+      "+helper/resolveCont.m",
+      "+helper/chkCont.m",
+      "@pdmat/private/mkCoeffObj.m",
+      "@pdvar/private/mkCtorState.m"
+    ],
+    "test_evidence": [
+      "+tests/+helper/test_norm_cont.m",
+      "+tests/+helper/test_resolve_cont.m",
+      "+tests/+helper/test_chk_cont.m"
+    ],
+    "call_forms_options": [
+      "continuity = helper.normCont(value,nPar,nCell,degree,owner)",
+      "continuity = helper.normCont(value,nPar,[],[],owner)"
+    ],
+    "inputs": "A request, a parameter count, optional cell counts and degree, and an owner name.",
+    "return_type_shape": "A 1-by-npar row of orders.",
+    "validation_errors": "owner:InvalidContinuity for a request that is not a nonnegative integer or Inf.",
+    "supported_scope": "Normalizes a continuity request to a 1-by-npar row.",
+    "tex_anchor": "sec:helper-norm-cont",
+    "tex_index": "helper.normCont",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-norm-cont",
+    "web_route_or_anchor": "/documents/reference/helpers/#api-normcont",
+    "web_example_evidence": "/documents/reference/helpers/#api-normcont-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-normcont",
+    "executable_example": true
+  },
+  {
+    "id": "helper.resolveCont",
+    "owner": "helper",
+    "symbol": "resolveCont",
+    "kind": "package function",
+    "category": "package function",
+    "inherited_from": null,
+    "source_evidence": [
+      "+helper/resolveCont.m",
+      "+helper/normCont.m",
+      "+helper/chkCont.m",
+      "@pdmat/private/mkCoeffObj.m",
+      "@pdvar/private/mkCtorState.m"
+    ],
+    "test_evidence": [
+      "+tests/+helper/test_norm_cont.m",
+      "+tests/+helper/test_resolve_cont.m",
+      "+tests/+helper/test_chk_cont.m"
+    ],
+    "call_forms_options": [
+      "continuity = helper.resolveCont(vals,grid,degree,[])",
+      "continuity = helper.resolveCont(vals,grid,degree,propagated)"
+    ],
+    "inputs": "A coefficient tree, grid, degree, and an empty or propagated bound.",
+    "return_type_shape": "A 1-by-npar row of orders.",
+    "validation_errors": "No package-specific error identifier. It assumes normalized internal input.",
+    "supported_scope": "Infers the proven continuity lower bound of rebuilt coefficient data.",
+    "tex_anchor": "sec:helper-resolve-cont",
+    "tex_index": "helper.resolveCont",
+    "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-resolve-cont",
+    "web_route_or_anchor": "/documents/reference/helpers/#api-resolvecont",
+    "web_example_evidence": "/documents/reference/helpers/#api-resolvecont-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-resolvecont",
     "executable_example": true
   },
   {
@@ -9335,21 +11239,22 @@ export const documentationRecords = [
     "test_evidence": [
       "+tests/+pdvar/+algebra/test_continuity.m",
       "+tests/+pdmat/+algebra/test_plus.m",
-      "+tests/+pdvar/+algebra/test_plus.m"
+      "+tests/+pdvar/+algebra/test_plus.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "map = helper.bernRestrict(degree,lo,hi)",
-      "vals = helper.refineVals(info,obj)"
+      "map = helper.bernRestrict(degree,lo,hi)"
     ],
-    "inputs": "Validated nonnegative degree and normalized subinterval, or target common-refinement grid metadata and an ordinary coefficient-backed object.",
-    "return_type_shape": "A (degree+1)-square numeric restriction matrix, or a nested target-grid coefficient tree preserving degree, payload size, local label order, and symbolic affine dependence.",
-    "validation_errors": "Infrastructure helpers assume validated inputs. Owning public algebra validates matching bounds, coefficient evidence, and ordinary rows. No standalone argument-validation layer is added.",
-    "supported_scope": "Exact de Casteljau restriction and tensor common-grid refinement, including preservation of distinct one-sided seam coefficients. Rate rows and adaptive grid selection are outside these helper contracts.",
+    "inputs": "A nonnegative integer degree and bounds 0 <= lo < hi <= 1.",
+    "return_type_shape": "A (degree+1)-square matrix.",
+    "validation_errors": "helper:InvalidRestriction for a noninteger degree or an invalid interval.",
+    "supported_scope": "Builds the exact Bernstein restriction matrix for a subinterval.",
     "tex_anchor": "sec:helper-refinement",
     "tex_index": "helper.bernRestrict",
     "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-refinement",
     "web_route_or_anchor": "/documents/reference/helpers/#api-bernrestrict",
     "web_example_evidence": "/documents/reference/helpers/#api-bernrestrict-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-bernrestrict",
     "executable_example": true
   },
   {
@@ -9368,21 +11273,22 @@ export const documentationRecords = [
     "test_evidence": [
       "+tests/+pdvar/+algebra/test_continuity.m",
       "+tests/+pdmat/+algebra/test_plus.m",
-      "+tests/+pdvar/+algebra/test_plus.m"
+      "+tests/+pdvar/+algebra/test_plus.m",
+      "+tests/+helper/test_input_hardening.m"
     ],
     "call_forms_options": [
-      "map = helper.bernRestrict(degree,lo,hi)",
       "vals = helper.refineVals(info,obj)"
     ],
-    "inputs": "Validated nonnegative degree and normalized subinterval, or target common-refinement grid metadata and an ordinary coefficient-backed object.",
-    "return_type_shape": "A (degree+1)-square numeric restriction matrix, or a nested target-grid coefficient tree preserving degree, payload size, local label order, and symbolic affine dependence.",
-    "validation_errors": "Infrastructure helpers assume validated inputs. Owning public algebra validates matching bounds, coefficient evidence, and ordinary rows. No standalone argument-validation layer is added.",
-    "supported_scope": "Exact de Casteljau restriction and tensor common-grid refinement, including preservation of distinct one-sided seam coefficients. Rate rows and adaptive grid selection are outside these helper contracts.",
+    "inputs": "Target grid information and a coefficient-backed object.",
+    "return_type_shape": "A nested coefficient tree on the target grid.",
+    "validation_errors": "No standalone validation. The owning algebra validates inputs.",
+    "supported_scope": "Refines a coefficient tree onto a common target grid.",
     "tex_anchor": "sec:helper-refinement",
     "tex_index": "helper.refineVals",
     "tex_example_evidence": "doc/chapters/helpers.tex#sec:helper-refinement",
     "web_route_or_anchor": "/documents/reference/helpers/#api-refinevals",
     "web_example_evidence": "/documents/reference/helpers/#api-refinevals-example",
+    "web_detail": "/documents/reference/shared-helpers/#helper-refinevals",
     "executable_example": true
   },
   {
@@ -9399,17 +11305,80 @@ export const documentationRecords = [
       "+tests/+installation/test_install_pd_lmi.m"
     ],
     "call_forms_options": [
+      "install_pd_lmi",
       "report = install_pd_lmi()"
     ],
     "inputs": "No arguments. Requires an active MATLAB session with YALMIP and at least one working supported SDP solver.",
-    "return_type_shape": "A report with PackageRoot, YALMIPRoot, Solver, AddedPaths, and Persisted fields.",
-    "validation_errors": "Restores the original path and raises stable missing-YALMIP, incomplete-YALMIP, solver, shadow, or path-persistence errors.",
-    "supported_scope": "Adds the repository root, validates package class resolution, probes supported solvers, and persists the path. A documented user-side fallback catches only install_pd_lmi:PathSaveFailed after rollback and re-adds the repository root for the current session; it does not provide a successful installer report or persistent setup.",
+    "return_type_shape": "A scalar structure with PackageRoot, YALMIPRoot, Solver, AddedPaths, and Persisted fields.",
+    "validation_errors": "Restores the original path and raises install_pd_lmi:MissingYALMIP, install_pd_lmi:IncompleteYALMIP, install_pd_lmi:NoWorkingSDPSolver, install_pd_lmi:PathConflict, or install_pd_lmi:PathSaveFailed. A MATLAB error keeps its own identifier.",
+    "supported_scope": "Adds the repository root to the end of the MATLAB path, validates YALMIP and a working SDP solver, checks class resolution, and persists the path.",
     "tex_anchor": "sec:installation",
     "tex_index": "install_pd_lmi",
     "tex_example_evidence": "doc/chapters/installation.tex#sec:installation",
     "web_route_or_anchor": "/documents/getting-started/installation/#api-install_pd_lmi",
     "web_example_evidence": "/documents/getting-started/installation/#api-install_pd_lmi-example",
+    "web_detail": "/install/#one-call-setup",
+    "executable_example": true
+  },
+  {
+    "id": "root.tests.run_all",
+    "owner": "root",
+    "symbol": "tests.run_all",
+    "kind": "function",
+    "category": "function",
+    "inherited_from": null,
+    "source_evidence": [
+      "+tests/run_all.m",
+      "+tests/run_coverage.m",
+      "+tests/+infrastructure/api_gate.m"
+    ],
+    "test_evidence": [
+      "+tests/+infrastructure/test_api_gate.m"
+    ],
+    "call_forms_options": [
+      "tests.run_all",
+      "results = tests.run_all()"
+    ],
+    "inputs": "No arguments. The repository root must be on the MATLAB path and a working solver must be available to YALMIP.",
+    "return_type_shape": "A row of matlab.unittest.TestResult objects in suite order.",
+    "validation_errors": "A failed test raises an error from assertSuccess. The API traceability gate raises tests:DuplicateApi, tests:ApiMismatch, tests:MissingContract, tests:MissingTest, tests:WrongOwner, or tests:UnverifiedApi.",
+    "supported_scope": "Runs the seven unit-test suites and the API traceability gate.",
+    "tex_anchor": "sec:run-all",
+    "tex_index": "tests.run_all",
+    "tex_example_evidence": "doc/chapters/installation.tex#sec:run-all",
+    "web_route_or_anchor": "/documents/getting-started/installation/#api-tests-run_all",
+    "web_example_evidence": "/documents/getting-started/installation/#api-tests-run_all-example",
+    "web_detail": "/install/#test-entry-points",
+    "executable_example": true
+  },
+  {
+    "id": "root.tests.run_coverage",
+    "owner": "root",
+    "symbol": "tests.run_coverage",
+    "kind": "function",
+    "category": "function",
+    "inherited_from": null,
+    "source_evidence": [
+      "+tests/run_coverage.m",
+      "+tests/run_all.m",
+      "+tests/+infrastructure/api_gate.m"
+    ],
+    "test_evidence": [
+      "+tests/+infrastructure/test_api_gate.m"
+    ],
+    "call_forms_options": [
+      "[results,coverage] = tests.run_coverage()"
+    ],
+    "inputs": "No arguments. The repository root must be on the MATLAB path and a working solver must be available to YALMIP.",
+    "return_type_shape": "A TestResult row and a coverage structure with Statement and Decision fields, each holding Covered, Total, Percentage, and Baseline.",
+    "validation_errors": "tests:CoverageRegression when a percentage falls below its baseline. tests:InvalidCoverage when the counts are not finite or inconsistent. It also raises the errors of tests.run_all.",
+    "supported_scope": "Runs the same tests under statement and decision coverage and fails when either percentage drops below its fixed baseline.",
+    "tex_anchor": "sec:run-coverage",
+    "tex_index": "tests.run_coverage",
+    "tex_example_evidence": "doc/chapters/installation.tex#sec:run-coverage",
+    "web_route_or_anchor": "/documents/getting-started/installation/#api-tests-run_coverage",
+    "web_example_evidence": "/documents/getting-started/installation/#api-tests-run_coverage-example",
+    "web_detail": "/install/#test-entry-points",
     "executable_example": true
   }
 ];
@@ -9507,6 +11476,32 @@ export const documentationPresentationGroups = [
     ]
   },
   {
+    "id": "pdbase-scalar-scaling",
+    "owner": "pdbase",
+    "members": [
+      "times",
+      "rdivide",
+      "ldivide",
+      "mldivide",
+      "mrdivide"
+    ]
+  },
+  {
+    "id": "pdbase-unsupported-operations",
+    "owner": "pdbase",
+    "members": [
+      "gt",
+      "lt",
+      "ne",
+      "power",
+      "mpower",
+      "kron",
+      "circshift",
+      "permute",
+      "ipermute"
+    ]
+  },
+  {
     "id": "pdmat-native",
     "owner": "pdmat",
     "members": [
@@ -9574,6 +11569,32 @@ export const documentationPresentationGroups = [
     ]
   },
   {
+    "id": "pdmat-scalar-scaling",
+    "owner": "pdmat",
+    "members": [
+      "times",
+      "rdivide",
+      "ldivide",
+      "mldivide",
+      "mrdivide"
+    ]
+  },
+  {
+    "id": "pdmat-unsupported-operations",
+    "owner": "pdmat",
+    "members": [
+      "gt",
+      "lt",
+      "ne",
+      "power",
+      "mpower",
+      "kron",
+      "circshift",
+      "permute",
+      "ipermute"
+    ]
+  },
+  {
     "id": "pdvar-native",
     "owner": "pdvar",
     "members": [
@@ -9638,6 +11659,33 @@ export const documentationPresentationGroups = [
     ]
   },
   {
+    "id": "pdvar-scalar-scaling",
+    "owner": "pdvar",
+    "members": [
+      "times",
+      "rdivide",
+      "ldivide",
+      "mldivide",
+      "mrdivide"
+    ]
+  },
+  {
+    "id": "pdvar-unsupported-operations",
+    "owner": "pdvar",
+    "members": [
+      "gt",
+      "lt",
+      "ne",
+      "power",
+      "mpower",
+      "kron",
+      "circshift",
+      "permute",
+      "ipermute",
+      "plot"
+    ]
+  },
+  {
     "id": "pdlmi-constructor-state",
     "owner": "pdlmi",
     "members": [
@@ -9657,6 +11705,13 @@ export const documentationPresentationGroups = [
       "UseSparseFullBoxPreorder",
       "SparseFullBoxOrder",
       "BandWidth"
+    ]
+  },
+  {
+    "id": "pdlmi-use-direct",
+    "owner": "pdlmi",
+    "members": [
+      "useDirect"
     ]
   },
   {
@@ -9695,13 +11750,20 @@ export const documentationPresentationGroups = [
       "chk",
       "chkCont",
       "combRows",
-      "fitVals",
       "isZero",
       "mkGrid",
       "mkNest",
       "normDeg",
       "normMode",
       "rateVerts"
+    ]
+  },
+  {
+    "id": "helper-continuity",
+    "owner": "helper",
+    "members": [
+      "normCont",
+      "resolveCont"
     ]
   },
   {
@@ -9717,6 +11779,14 @@ export const documentationPresentationGroups = [
     "owner": "root",
     "members": [
       "install_pd_lmi"
+    ]
+  },
+  {
+    "id": "test-entry-points",
+    "owner": "root",
+    "members": [
+      "tests.run_all",
+      "tests.run_coverage"
     ]
   }
 ];
@@ -9821,14 +11891,14 @@ export const excludedGeneralAbbreviations = [
   "SVG"
 ];
 export const documentationContractSummary = {
-  "records": 197,
+  "records": 244,
   "terms": 8,
   "ownerCounts": {
-    "pdbase": 50,
-    "pdmat": 55,
-    "pdvar": 52,
-    "pdlmi": 24,
-    "helper": 15,
-    "root": 1
+    "pdbase": 64,
+    "pdmat": 69,
+    "pdvar": 67,
+    "pdlmi": 25,
+    "helper": 16,
+    "root": 3
   }
 };

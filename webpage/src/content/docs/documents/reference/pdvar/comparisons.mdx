@@ -3,7 +3,15 @@ title: pdvar Comparisons And Equality
 description: Create semidefinite or entry-wise inequalities with <= and >=, and direct coefficient equalities with ==.
 ---
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a><span>/</span><span>comparisons and equality</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a>
+  <span>/</span>
+  <span>Comparisons And Equality</span>
+</nav>
 
 ## Purpose
 
@@ -22,15 +30,17 @@ Ceq  = lhs == rhs;
 
 `lhs` and `rhs` may be compatible numeric, `pdmat`, affine `sdpvar`, or `pdvar` values. Ordinary operands are promoted through subtraction. Derivative expressions retain their rate-vertex rows.
 
-## <span id="pdvar-comparison-le"></span><span id="pdvar-comparison-ge"></span>Inequalities: `le`/`<=` and `ge`/`>=`
+## <span id="pdvar-comparison-le"></span><span id="pdvar-comparison-ge"></span>Inequalities: `le`/`<=` And `ge`/`>=`
 
 Each inequality is classified **once for the complete original residual**:
 
 1. Scan every original coefficient in every physical cell and active rate row.
-2. Use semidefinite meaning only when every coefficient is square and Hermitian. Numeric Hermitian checks use the inclusive tolerance `1e-10`.
+2. Use semidefinite meaning only when every coefficient is square and Hermitian. Numeric Hermitian checks use the inclusive tolerance `1e-10` scaled by `max(1,norm(M,inf))`, so round-off asymmetry in large symmetric data keeps semidefinite meaning.
 3. If any coefficient fails, the whole inequality is entry-wise and construction emits one `pdlmi:ElementwiseInequality` warning. Each relation uses one meaning across all coefficient groups.
 
 Direct semidefinite assembly stores one matrix-sign condition per cell, rate row, and local coefficient. Direct entry-wise assembly vectorizes each coefficient in MATLAB column-major order and stores one vector inequality for the complete entry family at that coefficient.
+
+With the residual orientation of the [`pdlmi` constructor](/GriD-LMIA/documents/reference/pdlmi/constructor/#residual-orientation), the default Direct assembly stores one constraint for each physical cell $\vect c$, local label $\vect i$, and rate row, $S^{(\vect c)}[\vect i]\succeq0$. This certifies $S^{(\vect c)}(\vect\alpha)\succeq0$ on the whole cell by the convex-hull property, and a failed test leaves the continuous inequality undecided. A coefficient on a shared face is stored in both neighboring cells, so a one-parameter degree-one `pdvar` on two cells stores four constraints that contain the middle coefficient twice. Those repeats carry the same condition.
 
 Pólya preserves the global mode after exact degree elevation. Putinar and
 FullBox give every column-major scalar entry its own independent scalar Gram
@@ -62,7 +72,7 @@ or `pdvar:InvalidSubtraction`.
 ```matlab
 yalmip('clear')
 V = pdvar(3, 2, {[0 1]}, "full");
-Q = sdpvar(3, 2, "full");
+Q = sdpvar(3, 2, 'full');
 C = V == Q;
 identity = V == V;
 identity.toYalmip()    % []
@@ -72,7 +82,7 @@ Proven numeric-zero identities are omitted, so `V == V` has empty `Constraints` 
 
 Use `==` to construct modeling equalities. Use [`isequal`](/GriD-LMIA/documents/reference/pdvar/indexing-and-inspection/#pdvar-isequal) only for MATLAB structural comparison of package objects.
 
-## Returned object and properties
+## Returned Object And Properties
 
 All three operators return `pdlmi`. Inspect the result with dot access:
 
@@ -84,15 +94,43 @@ C.Constraints
 
 `Relation` is `"<="`, `">="`, or `"=="`. `Residual` is the promoted `lhs-rhs`. `Constraints` is the already assembled finite cell array.
 
-## Validation and errors
+## Scalar Operands
+
+A numeric scalar or a `1 × 1` `pdmat` expands over a nonsquare operand. A square
+`n × n` operand with `n > 1` is ambiguous, because `P >= 1` could mean the LMI
+shift `P >= eye(n)` or an entry-wise bound. A nonzero scalar or nonzero `1 × 1`
+`pdmat` on either side of `<=`, `>=`, or `==` therefore raises
+`pdvar:AmbiguousScalarComparison`. Zero keeps scalar expansion, and an explicit
+matrix states the intended meaning.
+
+```matlab
+yalmip('clear')
+P = pdvar(2, {[0 1]}, "symmetric");
+try
+    P >= 1;
+catch err
+    disp(err.identifier)
+end
+shifted = P >= eye(2);
+class(shifted)
+```
+
+```text
+pdvar:AmbiguousScalarComparison
+
+ans = 'pdlmi'
+```
+
+## Validation And Errors
 
 - Incompatible operand promotion raises the owning `pdvar` grid, degree, matrix-size, or rate-row error.
 - Entry-wise inequality fallback is supported behavior and warns once with `pdlmi:ElementwiseInequality`. The warning reports the selected scalar certificate path.
 - Ordinary-versus-derivative operands, or one operand mixing row kinds across cells, raise `pdvar:InvalidEqualityRows`.
 - When both operands are derivative-row objects, incompatible grids, `RateBounds`, or shapes retain subtraction-owned errors such as `pdvar:MixedGrid` or `pdvar:InvalidSubtraction`.
+- Comparing an `n × n` object (`n > 1`) with a nonzero scalar or nonzero `1 × 1` `pdmat` raises `pdvar:AmbiguousScalarComparison`. Write `eye(n)` for an LMI shift, or an explicit numeric matrix.
 - Equality certificate selection raises `pdlmi:UnsupportedEqualityCertificate`.
 - Every comparison preserves the written strictness policy and leaves positivity margins and solver calls explicit.
 
 ## See Also
 
-[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`pdlmi properties`](/GriD-LMIA/documents/reference/pdlmi/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/)
+[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`pdlmi properties`](/GriD-LMIA/documents/reference/pdlmi/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/) · [Direct](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/#direct) · [Certificate Map](/GriD-LMIA/documents/math/sos-certificates/#certificate-map) · [Residual And Positive Target](/GriD-LMIA/documents/math/notation/#residual-and-positive-target)

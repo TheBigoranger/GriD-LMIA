@@ -4,9 +4,12 @@ description: Concatenate stored pdlmi entries into YALMIP constraints.
 ---
 
 import ConstraintAssemblyDiagram from "../../../../../components/ConstraintAssemblyDiagram.astro";
+import ExportStructureFigure from "../../../../../components/ExportStructureFigure.astro";
 
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
   <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdlmi/">pdlmi</a>
   <span>/</span>
@@ -19,8 +22,8 @@ export. See the
 
 ## Purpose
 
-Export stored `pdlmi` entries as a YALMIP constraint array or, for Direct and
-Pólya known-data wrappers, one scalar logical certificate.
+Export stored `pdlmi` entries as a YALMIP constraint array or, when the stored
+entries are known-data certificates, one scalar logical.
 
 ## Syntax
 
@@ -39,8 +42,12 @@ F = C.toYalmip()
 
 For a `pdvar` residual, `F` is a YALMIP constraint array suitable for ordinary
 solver calls, or `[]` when a direct equality is proven identically zero. For a
-coefficient-backed known `pdmat` residual, Direct and Pólya return a scalar
-logical.
+coefficient-backed known `pdmat` residual and for a decision-free `pdvar`
+residual, Direct and Pólya return a scalar logical. A Gram certificate whose
+stored entries contain a numeric `false` returns `false` and warns with
+`pdlmi:InconclusiveCertificate`, so the export returns a logical result instead
+of an infeasible YALMIP model. Stored logical `true` entries are dropped from
+the exported array.
 
 ## Description
 
@@ -61,11 +68,16 @@ coefficients. For Putinar, SparsePutinar, SparseFullBox, and FullBox objects, $N
 PSD Gram condition and exact coefficient identity across those cells and rows.
 
 The known-data logical test uses the wrapper’s single global inequality
-classification and inclusive absolute tolerance `1e-10`. Semidefinite mode
+classification and inclusive absolute tolerance `1e-10`. A true verdict therefore certifies the sign condition on the coefficients up to `1e-10` and is a floating-point statement that is exact only up to that tolerance. Semidefinite mode
 symmetrizes each coefficient matrix and tests its eigenvalues. Only
 entry-wise mode tests individual scalar entries. A false result warns with
 `pdlmi:InconclusiveCertificate` because failure of this sufficient coefficient
 test remains inconclusive about a continuous violation or matrix indefiniteness.
+
+A decision-free `pdvar` residual such as `P - P + M` follows the same
+known-data test. A matrix `M` with positive entries but a negative eigenvalue
+fails `>= 0`, because semidefinite meaning applies. Equality returns one scalar
+logical, true exactly when every coefficient entry satisfies `abs(entry) <= 1e-10`.
 
 Known-data Putinar, SparsePutinar, SparseFullBox, and FullBox wrappers still export YALMIP
 constraints and may contain auxiliary Gram variables. The caller chooses a
@@ -78,9 +90,12 @@ column-major entry order. Proven zero groups are omitted. Consequently
 
 <ConstraintAssemblyDiagram />
 
+A degree-two scalar residual on one cell under Putinar order one stores two PSD blocks followed by three exact coefficient identities, so `F` has length five. A known-data Direct or Pólya wrapper stores one logical verdict instead.
+
+<ExportStructureFigure />
 ## Examples
 
-### Function-call form
+### Function-Call Form
 
 ```matlab
 yalmip('clear')
@@ -103,7 +118,7 @@ ans =
 The two YALMIP entries correspond to one physical cell and two degree-one
 Bernstein coefficients.
 
-### Dot-call form
+### Dot-Call Form
 
 ```matlab
 yalmip('clear')
@@ -126,12 +141,13 @@ ans =
 The dot-call form is equivalent and is convenient when chaining from a stored
 `pdlmi` object.
 
-### Empty identity equality
+### Empty Identity Equality
 
 ```matlab
 yalmip('clear')
 V = pdvar(3, 2, {[0 1]}, "full");
-F = (V == V).toYalmip()
+identity = V == V;
+F = identity.toYalmip()
 ```
 
 ```text
@@ -141,7 +157,7 @@ F =
 
 `toYalmip` exports stored constraints for the caller's solver, objective, margins, and `optimize` call.
 
-### Known-data logical export
+### Known-Data Logical Export
 
 ```matlab
 yalmip('clear')
@@ -161,6 +177,34 @@ polyaCertificate = logical
    1
 ```
 
+### Failed Gram Certificate
+
+```matlab
+yalmip('clear')
+grid = {[0 .5 1], [0 .3 1]};
+A = pdmat(grid, @(a, b) a + b + 1, Degree=[1 1]);
+direct = A >= 0;
+sparse = direct.useSpPut(1);
+state = warning('off', 'pdlmi:InconclusiveCertificate');
+directCertificate = toYalmip(direct)
+sparseCertificate = toYalmip(sparse)
+warning(state);
+```
+
+```text
+directCertificate = logical
+   1
+
+sparseCertificate = logical
+   0
+```
+
+Window size one misses the cross Bernstein coefficient of `a + b + 1`, so
+the sparse wrapper stores a numeric `false` next to its Gram constraints. The
+export returns `false` and emits `pdlmi:InconclusiveCertificate` when the
+warning is enabled. Direct returns `true`. Failure of a sufficient
+coefficient certificate remains inconclusive for the continuous inequality.
+
 ## See Also
 
-[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/)
+[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [Six Selectors Example](/GriD-LMIA/examples/certificate-selection/#six-selectors-on-one-residual) · [Direct Constraint Example](/GriD-LMIA/examples/#direct-constraint) · [Solver Smoke Cases](/GriD-LMIA/examples/solver-smoke/) · [Certificate Assembly Call Path](/GriD-LMIA/documents/math/sos-certificates/#implementation-call-path) · [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/)

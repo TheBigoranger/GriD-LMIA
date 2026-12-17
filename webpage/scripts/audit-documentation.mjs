@@ -102,8 +102,8 @@ if (mode === "publish") {
   throw new Error("[audit-documentation] Select source or publish audit mode.");
 }
 
-if (documentationRecords.length !== 197) failures.push(`Expected 197 public API records, found ${documentationRecords.length}.`);
-if (referenceEntries.length !== 197) failures.push(`Expected 197 reference entries, found ${referenceEntries.length}.`);
+if (documentationRecords.length !== 244) failures.push(`Expected 244 public API records, found ${documentationRecords.length}.`);
+if (referenceEntries.length !== 244) failures.push(`Expected 244 reference entries, found ${referenceEntries.length}.`);
 if (terminologyTerms.length !== 8) failures.push(`Expected 8 governed terms, found ${terminologyTerms.length}.`);
 if (documentationRecords.some((record) => /protected|private/i.test(record.kind))) failures.push("Protected or private symbols entered the public inventory.");
 if (documentationRecords.some((record) => !record.executable_example)) failures.push("Every public record must carry executable example evidence.");
@@ -121,9 +121,9 @@ for (const [target, owner] of declaredWebTargets) {
 const duplicateDeclaredTargets = [...declaredTargetOwners]
   .filter(([, owners]) => owners.length > 1)
   .map(([target, owners]) => `${target} (${owners.join(", ")})`);
-if (declaredWebTargets.length !== 394 || declaredTargetOwners.size !== 394) {
+if (declaredWebTargets.length !== 488 || declaredTargetOwners.size !== 488) {
   failures.push(
-    `Expected 394 unique API and example targets, found ${declaredTargetOwners.size}: ${duplicateDeclaredTargets.join(" | ")}`,
+    `Expected 488 unique API and example targets, found ${declaredTargetOwners.size}: ${duplicateDeclaredTargets.join(" | ")}`,
   );
 }
 
@@ -270,4 +270,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log("Documentation audit passed: 197 public API records, 8 governed terms, semantic vectors, canonical definitions, contextual boundary prose, and style checks.");
+console.log("Documentation audit passed: 244 public API records, 8 governed terms, semantic vectors, canonical definitions, contextual boundary prose, and style checks.");

@@ -8,6 +8,8 @@ import CallGraph from "../../../../../components/CallGraph.astro";
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
   <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
   <span>/</span>
   <span>rhodiff</span>
@@ -47,6 +49,30 @@ direction-wise degree row.
 distinct rate-box vertex in `helper.combRows` order. `D.NumRateRows` is the
 exact stored-row count. A fixed axis contributes one value in place of two endpoints.
 
+## Mathematical Definition
+
+Fix a physical cell with widths $h_s^{\vect c}$ and degree $\vect m$, coefficients $C[\vect i]$. Along axis $s$ with $m_s>0$, the cell-wise partial is the forward-difference expansion
+
+$$
+\frac{\partial P^{(\vect c)}}{\partial\rho_s}
+=\sum_{\vect i\in\prod_{r=1}^{\ell}\{0,\ldots,(\vect m-\vect e_s)_r\}}
+g_s[\vect i]\,B_{\vect i}^{\vect m-\vect e_s}(\vect\alpha),
+\qquad
+g_s[\vect i]=\frac{m_s}{h_s^{\vect c}}\left(C[\vect i+\vect e_s]-C[\vect i]\right).
+$$
+
+An axis with $m_s=0$ has zero partial. For a vertex $\vect\nu\in\mathcal V_{\mathcal R}$ the stored row is
+
+$$
+D_{\vect\nu}[\vect k]
+=\sum_{s=1}^{\ell}\nu_s\left(E_{\vect m\leftarrow\vect m-\vect e_s}\,g_s\right)[\vect k],
+\qquad
+\vect k\in\prod_{r=1}^{\ell}\{0,\ldots,m_r\},
+$$
+
+where $E$ is the [elevation operator](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation). For $\ell=1$ elevation is absent and the row keeps the reduced degree $m_1-1$. The vertex rows run over the $N_v=\prod_{s=1}^{\ell}\left(1+\mathbb{1}_{\underline{\dot\rho}_s<\overline{\dot\rho}_s}\right)\le2^\ell$ distinct vertices in lower/upper tensor order with the last axis changing fastest.
+The same linear maps act on every cell, so the stored rows follow the worked table of [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#worked-example-two-parameter-rate-rows).
+
 ## MATLAB Transcript
 
 ```matlab
@@ -64,7 +90,38 @@ disp(bernTable(D, 1, "oneLine"))
 ```
 
 The two rows evaluate the constant physical derivative `2` at rates `-1` and
-`2`.
+`2`. Here $m_1=1$, $h_1^{1}=1$, and $A[1]-A[0]=2$, so the derivative coefficient is $2$, and the two rows are $(-1)(2)$ and $(2)(2)$.
+
+### Two Parameters With A Fixed Rate Direction
+
+For $P=\rho_1+2\rho_2+\rho_1\rho_2$ on the unit cell with degree `[1 1]`, the rate box `[-1 1; -2 3]` stores four rows, and `[-1 1; 2 2]` stores two.
+
+```matlab
+A = pdmat({[0 1], [0 1]}, ...
+    @(rho1, rho2) rho1 + 2*rho2 + rho1.*rho2, ...
+    Degree=[1 1], RateBounds=[-1 1; -2 3]);
+D = rhodiff(A);
+rateRows = cell2mat(D.LocalValues{1}{1})
+Afixed = pdmat({[0 1], [0 1]}, ...
+    @(rho1, rho2) rho1 + 2*rho2 + rho1.*rho2, ...
+    Degree=[1 1], RateBounds=[-1 1; 2 2]);
+Dfixed = rhodiff(Afixed);
+fixedRows = cell2mat(Dfixed.LocalValues{1}{1})
+```
+
+```text
+rateRows = 4×4 double
+    -5    -6    -7    -8
+     5     4     8     7
+    -3    -2    -5    -4
+     7     8    10    11
+
+fixedRows = 2×4 double
+     3     2     5     4
+     5     6     7     8
+```
+
+Each row is $\nu_1\,(1,2,1,2)+\nu_2\,(2,2,3,3)$ at its vertex, so the first row is $(-1)(1,2,1,2)+(-2)(2,2,3,3)=(-5,-6,-7,-8)$.
 
 ## Validation And Limitations
 
@@ -98,4 +155,4 @@ floating-point range remain unsupported.
 [`bernTable`](/GriD-LMIA/documents/reference/pdmat/berntable/) ·
 [`plot`](/GriD-LMIA/documents/reference/pdmat/plot/) ·
 [`pdvar rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) ·
-[`pdbase evaluation and elevation`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/)
+[`pdbase evaluation and elevation`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/) · [Rate Derivative Example](/GriD-LMIA/examples/#rate-derivative) · [Block PD-LMI Example](/GriD-LMIA/examples/solver-smoke/#block-pd-lmi-objective)

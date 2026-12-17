@@ -1,6 +1,6 @@
 ---
 title: Solver Smoke Cases
-description: Two solver-facing examples mirrored from +tests/+pdlmi/test_solver_smoke.m.
+description: Two solver-facing examples mirrored from +tests/+pdlmi/+solver/test_solver_smoke.m.
 ---
 
 <nav class="manual-trail">
@@ -9,7 +9,7 @@ description: Two solver-facing examples mirrored from +tests/+pdlmi/test_solver_
   <span>Solver Smoke Cases</span>
 </nav>
 
-These examples mirror the tested solver-facing workflows in `+tests/+pdlmi/test_solver_smoke.m`. They use the package to assemble YALMIP constraints. Solver selection and execution still happen through ordinary YALMIP calls.
+These examples mirror the tested solver-facing workflows in `+tests/+pdlmi/+solver/test_solver_smoke.m`. They use the package to assemble YALMIP constraints. Solver selection and execution still happen through ordinary YALMIP calls.
 They are non-strict regression constraints. Strict analysis requires an
 explicit $\varepsilon I$ margin as described in the
 [global notation](/GriD-LMIA/documents/math/notation/#strict-theory-and-software-constraints).
@@ -63,6 +63,8 @@ Pd = pdvar(2, grid);
 Cdecay = Pd * A + A' * Pd <= -1e-10 * eye(2);
 Cpos = Pd >= eye(2);
 solDp = optimize([Cdecay.toYalmip, Cpos.toYalmip], [], opts);
+constantProblem = solConst.problem
+dependentProblem = solDp.problem
 
 if solDp.problem ~= 0
     error("GriD-LMIA:ExampleSolveFailed", "%s", solDp.info)
@@ -75,8 +77,13 @@ plot(Pplot, SamplesPerCell=40, LineWidth=1.5);
 title("Solved parameter-dependent Lyapunov matrix");
 ```
 
-In the regression, MOSEK reports the constant case as infeasible and the
-parameter-dependent case as feasible. `lmilab` supplies a fallback execution
+```text
+constantProblem = 1
+dependentProblem = 0
+```
+
+In the regression, MOSEK reports the constant case as infeasible (problem code 1) and the
+parameter-dependent case as feasible (problem code 0). The transcript above comes from a MOSEK run. `lmilab` supplies a fallback execution
 path, while MOSEK provides the stated infeasibility distinction.
 
 After the feasible solve, the smoke test opens **Parameter-dependent Lyapunov matrix** and plots the four entries of the solved $2\times2$ matrix $P(\rho)$ across $[0,1]$. `Pd` is symbolic decision data, so its cell-wise Bernstein coefficients are evaluated with `value` and used to construct a known `pdmat` (`Pplot`) before calling [`plot`](/GriD-LMIA/documents/reference/pdmat/plot/). The plot uses 40 samples per cell and a line width of 1.5.
@@ -155,6 +162,12 @@ end
 gammaValue = value(objective)
 ```
 
+```text
+gammaValue = 6.7991
+```
+
+The transcript comes from a MOSEK run, and the last printed digits vary with the solver and its tolerances.
+
 The regression verifies that the assembled constraint counts are stable:
 
 ```matlab
@@ -179,15 +192,28 @@ Optimal H-infinity gamma: <solver result>
 The numeric value is solver- and tolerance-dependent, so the regression target uses solver status and finite recovered values.
 
 The release-gate smoke suite also exports one representative inequality from
-each implemented family—Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and
-FullBox—through the same solver policy, which prefers MOSEK when available.
+each implemented family (Direct, Pólya, Putinar, SparsePutinar, SparseFullBox,
+and FullBox) through the same solver policy, which prefers MOSEK when available.
 
 ## Boundary
 
 These examples call YALMIP directly for solver selection and optimization. They document the
 current boundary: GriD-LMIA builds direct, Pólya-elevated,
-[`Putinar box`](/GriD-LMIA/documents/reference/pdlmi/useputinar/), or
-[`SparsePutinar`](/GriD-LMIA/documents/reference/pdlmi/usespput/), or
-[`SparseFullBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/), or
-[`full-box`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/)
+[Putinar](/GriD-LMIA/documents/reference/pdlmi/useputinar/),
+[SparsePutinar](/GriD-LMIA/documents/reference/pdlmi/usespput/),
+[SparseFullBox](/GriD-LMIA/documents/reference/pdlmi/usespbox/), or
+[FullBox](/GriD-LMIA/documents/reference/pdlmi/usefullbox/)
 YALMIP constraints, and users call `optimize` directly.
+
+## See Also
+
+[`pdmat` constructor](/GriD-LMIA/documents/reference/pdmat/constructor/) ·
+[`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/) ·
+[`pdvar` comparisons](/GriD-LMIA/documents/reference/pdvar/comparisons/) ·
+[`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) ·
+[`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) ·
+[`value`](/GriD-LMIA/documents/reference/pdvar/value/) ·
+[`plot`](/GriD-LMIA/documents/reference/pdmat/plot/) ·
+[DPD-LMI And LPV L2-Gain Model](/GriD-LMIA/documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/) ·
+[Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/) ·
+[Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/)

@@ -5,16 +5,26 @@ description: Complete known-data transpose, reshape, reduction, assembly, repeti
 
 import MatrixGlyphDiagram from "../../../../../components/MatrixGlyphDiagram.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdmat/matrix-operations/">matrix operations</a><span>/</span><span>structural operations</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdmat/matrix-operations/">Matrix Operations</a>
+  <span>/</span>
+  <span>Structural Operations</span>
+</nav>
 
 These methods are implemented by `pdbase` unless noted, but each is public
 `pdmat` behavior. Every successful operation maps known coefficient matrices
 and returns a `pdmat` with its cells, labels, degree, source metadata, and
 numeric payload type preserved.
 
-## Transpose, reshape, squeeze, and vectorize
+## Transpose, Reshape, Squeeze, And Vectorize
 
-### <span id="pdmat-transpose"></span>`transpose` and <span id="pdmat-ctranspose"></span>`ctranspose`
+### <span id="pdmat-transpose"></span>`transpose` And <span id="pdmat-ctranspose"></span>`ctranspose`
 
 ```matlab
 plain = A.'
@@ -78,7 +88,7 @@ vAtZero =
 
 <MatrixGlyphDiagram before={[["a", "b"], ["c", "d"]]} after={[["a"], ["c"], ["b"], ["d"]]} beforeLabel="2 × 2 payload" afterLabel="vec(A)" caption="The known coefficient matrices are vectorized in column-major order without changing cells or labels." />
 
-## Diagonal and reduction methods
+## Diagonal And Reduction Methods
 
 ### <span id="pdmat-diag"></span>`diag`
 
@@ -97,10 +107,12 @@ from vector coefficients. Empty-diagonal offsets and malformed offsets raise
 out = trace(A)
 ```
 
-Sums the main diagonal and returns `1 × 1` known data. Rectangular matrices
-and row/column vectors are supported. Rectangular input is supported.
+Sums the main diagonal of every square coefficient matrix and returns `1 × 1`
+known data. A rectangular matrix or a row or column vector raises
+`pdmat:InvalidTrace` before any coefficient is mapped. Use `diag` and `sum`
+for rectangular reductions.
 
-### <span id="pdmat-sum"></span>`sum` and <span id="pdmat-mean"></span>`mean`
+### <span id="pdmat-sum"></span>`sum` And <span id="pdmat-mean"></span>`mean`
 
 ```matlab
 out = sum(A)
@@ -133,7 +145,7 @@ A lone direction uses the first nonsingleton matrix dimension. Higher
 dimensions are singleton identity operations. Invalid dimensions, directions, or extra
 flags raise `pdmat:InvalidCumsum`.
 
-### <span id="pdmat-tril"></span>`tril` and <span id="pdmat-triu"></span>`triu`
+### <span id="pdmat-tril"></span>`tril` And <span id="pdmat-triu"></span>`triu`
 
 ```matlab
 lower = tril(A)
@@ -147,37 +159,34 @@ The optional diagonal offset is a finite integer scalar. Errors use
 
 ```matlab
 A = pdmat({[0 1]}, {[1 2 3; 4 5 6], [2 4 6; 8 10 12]}, Degree=1);
+B = pdmat({[0 1]}, {[1 2; 3 4], [2 4; 6 8]}, Degree=1);
 diagonalAtZero = diag(A).evaluate(0)
-rectangularTrace = trace(A).evaluate(0)
+squareTrace = trace(B).evaluate(0)
 allSum = sum(A,[1 2 3]).evaluate(0)
 columnMeans = mean(A,1).evaluate(0)
 reverseRows = cumsum(A,2,"reverse").evaluate(0)
 ```
 
 ```text
-diagonalAtZero =
+diagonalAtZero = 2×1 double
      1
      5
 
-rectangularTrace =
-     6
-
-allSum =
-    21
-
-columnMeans =
+squareTrace = 5
+allSum = 21
+columnMeans = 1×3 double
     2.5000    3.5000    4.5000
 
-reverseRows =
+reverseRows = 2×3 double
      6     5     3
     15    11     6
 ```
 
-<MatrixGlyphDiagram before={[["a", "b", "c"], ["d", "e", "f"]]} after={[["a"], ["e"]]} beforeLabel="rectangular coefficient" afterLabel="diag(A)" caption="diag extracts the main diagonal; trace sums the same entries and remains valid for rectangular payloads." />
+<MatrixGlyphDiagram before={[["a", "b", "c"], ["d", "e", "f"]]} after={[["a"], ["e"]]} beforeLabel="rectangular coefficient" afterLabel="diag(A)" caption="diag extracts the main diagonal, and trace sums the same entries of a square payload. A rectangular payload keeps diag and sum." />
 
-## Concatenation and block assembly
+## Concatenation And Block Assembly
 
-### <span id="pdmat-horzcat"></span>`horzcat`, <span id="pdmat-vertcat"></span>`vertcat`, and <span id="pdmat-cat"></span>`cat`
+### <span id="pdmat-horzcat"></span>`horzcat`, <span id="pdmat-vertcat"></span>`vertcat`, And <span id="pdmat-cat"></span>`cat`
 
 ```matlab
 horizontal = [A B]
@@ -189,7 +198,7 @@ out = cat(2,A,B)
 Unlike direct `pdbase` values, `pdmat` implements coefficient-wise
 concatenation. Inputs may include compatible numeric matrices or `pdmat`
 values. The method aligns physical grids and degrees, preserves matrix-block
-order, and supports only dimensions one and two. Errors use
+order, and supports only dimensions one and two. A `1 × 1` `pdmat` block broadcasts like a numeric scalar to the common row or column count. Errors use
 `pdmat:InvalidConcatenation` or `pdmat:UnsupportedCatDimension`.
 
 ### <span id="pdmat-blkdiag"></span>`blkdiag`
@@ -234,9 +243,9 @@ shapes =
 
 <MatrixGlyphDiagram before={[["A", "B"]]} after={[["A", "0"], ["0", "B"]]} beforeLabel="two known blocks" afterLabel="blkdiag(A,B)" caption="Derived-class assembly overrides direct pdbase rejection and aligns known coefficient evidence before placing blocks." />
 
-## Flip and rotation
+## Flip And Rotation
 
-### <span id="pdmat-flip"></span>`flip`, <span id="pdmat-fliplr"></span>`fliplr`, and <span id="pdmat-flipud"></span>`flipud`
+### <span id="pdmat-flip"></span>`flip`, <span id="pdmat-fliplr"></span>`fliplr`, And <span id="pdmat-flipud"></span>`flipud`
 
 ```matlab
 out = flip(A)
@@ -282,7 +291,7 @@ quarterTurn =
 
 <MatrixGlyphDiagram before={[["a", "b"], ["c", "d"]]} after={[["d", "c"], ["b", "a"]]} beforeLabel="known payload" afterLabel="rot90(A,2)" caption="Only matrix-entry positions change; physical-cell and Bernstein-label order stay fixed." />
 
-## Limitations and See Also
+## Limitations And See Also
 
 Coefficient-mapping operations on function-only data raise
 `pdmat:FunctionOnlyAlgebra`. Unary `+` and `squeeze` are identity exceptions
@@ -293,4 +302,4 @@ physical grid, local-label order, and stored rate-row order.
 [`pdmat algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/) ·
 [`storage`](/GriD-LMIA/documents/reference/pdmat/storage-and-elevation/) ·
 [`indexing and inspection`](/GriD-LMIA/documents/reference/pdmat/indexing-and-inspection/) ·
-[`pdbase matrix operations`](/GriD-LMIA/documents/reference/pdbase/matrix-operations/)
+[`pdbase matrix operations`](/GriD-LMIA/documents/reference/pdbase/matrix-operations/) · [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/)

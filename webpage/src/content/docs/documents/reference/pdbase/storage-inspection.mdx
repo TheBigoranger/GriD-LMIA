@@ -5,11 +5,19 @@ description: Shared properties, cell traversal, coefficient labels, counts, and 
 
 import CellStorageDiagram from "../../../../../components/CellStorageDiagram.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdbase/">pdbase</a><span>/</span><span>storage and inspection</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdbase/">pdbase</a>
+  <span>/</span>
+  <span>Storage And Inspection</span>
+</nav>
 
 <CellStorageDiagram />
 
-## Inherited properties
+## Inherited Properties
 
 `pdmat` and `pdvar` inherit the following private-set public properties. Users
 may inspect them, while constructors and algebra methods own updates that keep
@@ -31,7 +39,7 @@ metadata and coefficients consistent.
 `pdmat` additionally exposes `FunctionHandle`. Prefer the public traversal
 methods below over direct `LocalValues` indexing.
 
-## Cell and coefficient traversal
+## Cell And Coefficient Traversal
 
 ### <span id="pdbase-cells"></span>`cells`
 
@@ -88,7 +96,7 @@ firstCell =
      1     3     5     7
 ```
 
-## Storage counts
+## Storage Counts
 
 ### <span id="pdbase-ncell"></span>`ncell`
 
@@ -115,7 +123,7 @@ count = npar(obj)
 
 Returns the number of parameter-grid vectors.
 
-## Payload-shape protocol
+## Payload-Shape Protocol
 
 These methods report one coefficient matrix. Use `ncell`, `ncoeff`, and
 `NumRateRows` for the corresponding counts.
@@ -126,10 +134,14 @@ These methods report one coefficient matrix. Use `ncell`, `ncoeff`, and
 shape = size(obj)
 [rows,columns] = size(obj)
 extent = size(obj,dim)
+extents = size(obj,[dim1 dim2 ...])
+[extent1,extent2] = size(obj,dim1,dim2)
 ```
 
 The first two forms return `MatrixSize`. An integer `dim > 2` returns `1`,
-matching a two-dimensional MATLAB matrix payload.
+matching a two-dimensional MATLAB matrix payload. A dimension vector or several
+dimension arguments return the requested extents together. A dimension that is
+zero, fractional, negative, nonfinite, or nonnumeric raises `pdbase:InvalidDimension`.
 
 ### <span id="pdbase-numel"></span>`numel`
 
@@ -157,7 +169,7 @@ count = length(obj)
 
 Returns `max(MatrixSize)`.
 
-### <span id="pdbase-height"></span>`height` and <span id="pdbase-width"></span>`width`
+### <span id="pdbase-height"></span>`height` And <span id="pdbase-width"></span>`width`
 
 ```matlab
 rows = height(obj)
@@ -180,7 +192,7 @@ summary =
      2     3     3     6     2
 ```
 
-## Limitations and See Also
+## Limitations And See Also
 
 The storage tree records cells and coefficient labels independently of the two matrix payload dimensions. Use
 [`evaluate`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/#pdbase-evaluate)
@@ -188,3 +200,6 @@ to reconstruct a point, and use the class-specific
 [`pdmat storage`](/GriD-LMIA/documents/reference/pdmat/storage-and-elevation/)
 or [`pdvar storage`](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/)
 pages for known-data and symbolic/rate-aware examples.
+
+[Local Coordinates And The Tensor Representation](/GriD-LMIA/documents/math/bernstein-polynomial/#local-coordinates-and-the-tensor-representation) ·
+[Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/)

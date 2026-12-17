@@ -1,0 +1,46 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+
+const stages = [
+  { step: "1", title: "Validate YALMIP", errors: ["MissingYALMIP", "IncompleteYALMIP"] },
+  { step: "2", title: "Probe SDP solvers", errors: ["NoWorkingSDPSolver"] },
+  { step: "3", title: "Add root at path end", errors: ["MATLAB error, if any"] },
+  { step: "4", title: "Check class resolution", errors: ["PathConflict"] },
+  { step: "5", title: "Persist path", errors: ["PathSaveFailed"] },
+];
+---
+
+<DiagramFrame
+  caption="The five installer stages and their stable error identifiers, each prefixed by install_pd_lmi:. A failure at any stage restores the original MATLAB path before the error is rethrown."
+  label="install_pd_lmi stages and error identifiers"
+  class="installer-stages-figure"
+>
+  <ol class="installer-stages">
+    {stages.map((stage) => (
+      <li>
+        <div class="installer-stages__stage"><span>{stage.step}</span><strong>{stage.title}</strong></div>
+        <ul class="installer-stages__errors" aria-label={`Errors of stage ${stage.step}`}>
+          {stage.errors.map((error) => <li><code>{error}</code></li>)}
+        </ul>
+      </li>
+    ))}
+  </ol>
+  <p class="installer-stages__rollback">On any error: print the stage and message, call <code>path(originalPath)</code>, and rethrow.</p>
+</DiagramFrame>
+
+<style>
+  .installer-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--diagram-gap); margin: 0; padding: 0; list-style: none; }
+  .installer-stages > li { display: grid; align-content: start; gap: 0.5rem; min-width: 0; }
+  .installer-stages__stage { display: grid; gap: 0.3rem; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 0.6rem; text-align: center; background: var(--sl-color-bg); }
+  .installer-stages__stage span { color: var(--sl-color-text-accent); font-size: 0.78rem; font-weight: 800; }
+  .installer-stages__stage strong { font-size: 0.85rem; }
+  .installer-stages__errors { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  .installer-stages__errors li { border: 1px dashed var(--diagram-warning); border-radius: 6px; padding: 0.25rem 0.35rem; text-align: center; }
+  .installer-stages__errors code { overflow-wrap: anywhere; font-size: 0.72rem; }
+  .installer-stages__rollback { margin: var(--diagram-gap) 0 0; border: 1px solid var(--diagram-certificate); border-radius: 8px; padding: 0.5rem 0.7rem; text-align: center; font-size: 0.85rem; }
+  @media (max-width: 760px) {
+    .installer-stages { grid-template-columns: 1fr; }
+    .installer-stages > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  }
+  @media (max-width: 420px) { .installer-stages > li { grid-template-columns: 1fr; } }
+</style>

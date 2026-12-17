@@ -1,0 +1,68 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+import { pairFootprint } from "../lib/gram-example.ts";
+
+interface Props {
+  /** Absolute Gram order r for two parameters. The target degree is 2r. */
+  order?: [number, number];
+}
+
+const { order = [1, 1] } = Astro.props;
+const masks: number[][] = [[0, 0], [1, 0], [0, 1], [1, 1]];
+const maskName = (mask: number[]) => {
+  const members = mask.flatMap((value, axis) => (value ? [axis + 1] : []));
+  return members.length === 0 ? "∅" : `{${members.join(",")}}`;
+};
+const terms = masks.flatMap((mask) => {
+  const degree = order.map((value, axis) => value - mask[axis]);
+  if (degree.some((value) => value < 0)) return [];
+  const footprint = pairFootprint({ degree, alphaPower: mask, oneMinusAlphaPower: mask });
+  const side = degree.reduce((product, value) => product * (value + 1), 1);
+  return [{ name: maskName(mask), block: `${side}×${side}`, pairs: footprint.counts.reduce((sum, value) => sum + value, 0), footprint }];
+});
+const targetDegree = terms[0].footprint.targetDegree;
+const total = terms[0].footprint.counts.map((_, index) => terms.reduce((sum, term) => sum + term.footprint.counts[index], 0));
+const panels = [
+  ...terms.map((term) => ({ heading: `J = ${term.name}`, detail: `Q_${term.name}, ${term.block}, ${term.pairs} pairs`, counts: term.footprint.counts })),
+  { heading: "Sum", detail: `${total.reduce((sum, value) => sum + value, 0)} pairs over ${total.length} labels`, counts: total },
+];
+// Rows run from k2 = max at the top down to 0, and columns run from k1 = 0 rightward.
+const rows = Array.from({ length: targetDegree[1] + 1 }, (_, row) => targetDegree[1] - row);
+const columns = Array.from({ length: targetDegree[0] + 1 }, (_, column) => column);
+const at = (counts: number[], k1: number, k2: number) => counts[k1 * (targetDegree[1] + 1) + k2];
+---
+
+<DiagramFrame
+  class="pair-footprint"
+  label="Unordered Gram pairs that land on each target label for every FullBox term"
+  caption="Each grid is the target label lattice (k₁, k₂) with k₁ to the right and k₂ upward. A number counts the unordered Gram pairs of that term that land on the label, and only the center label is fed by all four terms."
+>
+  <div class="panels">
+    {panels.map((panel) => (
+      <figure>
+        <figcaption><strong>{panel.heading}</strong><span>{panel.detail}</span></figcaption>
+        <div
+          class="grid"
+          style={`--columns:${columns.length}`}
+          role="img"
+          aria-label={`${panel.heading}: ${rows.flatMap((k2) => columns.map((k1) => `label (${k1}, ${k2}) has ${at(panel.counts, k1, k2)}`)).join(", ")}`}
+        >
+          {rows.flatMap((k2) => columns.map((k1) => {
+            const count = at(panel.counts, k1, k2);
+            return <span class:list={["cell", { empty: count === 0 }]}>{count}</span>;
+          }))}
+        </div>
+      </figure>
+    ))}
+  </div>
+</DiagramFrame>
+
+<style>
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.9rem; align-items: start; }
+  figure { margin: 0; min-width: 0; }
+  figcaption { display: grid; gap: 0.1rem; min-height: 2.6em; color: var(--sl-color-gray-2); font-size: 0.74rem; }
+  figcaption strong { color: var(--sl-color-text); font-size: 0.8rem; }
+  .grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 0.25rem; max-width: 8rem; }
+  .cell { display: grid; place-items: center; aspect-ratio: 1; border: 3px solid var(--diagram-result); border-radius: 0.25rem; background: color-mix(in srgb, var(--diagram-result) 10%, var(--sl-color-bg)); color: var(--sl-color-text); font-weight: 700; font-size: 0.85rem; }
+  .cell.empty { border-width: 1px; border-color: var(--diagram-border); background: var(--sl-color-bg); color: var(--sl-color-gray-3); font-weight: 400; }
+</style>

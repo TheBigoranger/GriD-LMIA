@@ -1,0 +1,155 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+
+type Role = "known" | "decision" | "rate" | "stage" | "certificate" | "result";
+interface PathNode {
+  role: Role;
+  title: string;
+  code?: string;
+  note?: string;
+  href?: string;
+  branch?: string;
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const ref = `${base}documents/reference`;
+
+// Upper panel: known data and decisions become one pdlmi.
+const sources: PathNode[] = [
+  { role: "known", title: "Known data", code: "pdmat", href: `${ref}/pdmat/` },
+  { role: "decision", title: "Decisions", code: "pdvar", href: `${ref}/pdvar/` },
+  { role: "rate", title: "Optional rate term", code: "rhodiff", href: `${ref}/pdvar/rhodiff/` },
+];
+const build: PathNode[] = [
+  { role: "stage", title: "Affine residual", code: "+  -  *", href: `${ref}/pdvar/algebra/` },
+  { role: "stage", title: "Comparison", code: ">=  <=  ==", href: `${ref}/pdvar/comparisons/` },
+  { role: "result", title: "pdlmi", note: "Direct selected", href: `${ref}/pdlmi/` },
+];
+
+// Lower panel: select, export, solve, and recover values.
+const solve: PathNode[] = [
+  { role: "result", title: "pdlmi", note: "Direct selected", href: `${ref}/pdlmi/` },
+  {
+    role: "certificate",
+    title: "Optional selector",
+    code: "usePolya usePutinar useSpPut useSpBox useFullBox useDirect",
+    note: "Skip it and Direct stays selected",
+    href: `${ref}/pdlmi/#selector-call-forms`,
+  },
+  { role: "stage", title: "Export", code: "toYalmip", note: "constraint list", href: `${ref}/pdlmi/toyalmip/` },
+  { role: "stage", title: "Solve", code: "optimize", note: "sol.problem", branch: "yalmiperror" },
+  { role: "result", title: "Recover", code: "value(P)", note: "known pdmat", href: `${ref}/pdvar/value/` },
+];
+---
+
+<DiagramFrame
+  caption="The modeling path in two panels. The upper panel turns known data and decisions into one pdlmi. The lower panel selects a certificate, exports it, solves, and recovers values only after a zero problem code. The selector changes how the stored residual becomes finite constraints, while the residual itself stays unchanged."
+  label="Modeling path from pdmat and pdvar data to a pdlmi, then through certificate selection, toYalmip, optimize, and value"
+  class="not-content modeling-path-figure"
+>
+  <div class="mp">
+    <section class="mp-panel" aria-labelledby="mp-build-title">
+      <p class="mp-heading" id="mp-build-title">1. Build one pdlmi</p>
+      <ol class="mp-flow mp-flow--build">
+        <li class="mp-col mp-col--sources">
+          <ul class="mp-stack" aria-label="Inputs to the residual">
+            {sources.map((node) => {
+              const Tag = node.href ? "a" : "div";
+              return (
+                <li>
+                  <Tag class={`mp-node mp-node--${node.role}`} href={node.href}>
+                    <strong>{node.title}</strong>
+                    {node.code && <code>{node.code}</code>}
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+        </li>
+        {build.map((node) => {
+          const Tag = node.href ? "a" : "div";
+          return (
+            <li class="mp-col mp-in">
+              <Tag class={`mp-node mp-node--${node.role}`} href={node.href}>
+                <strong>{node.title}</strong>
+                {node.code && <code>{node.code}</code>}
+                {node.note && <small>{node.note}</small>}
+              </Tag>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <section class="mp-panel" aria-labelledby="mp-solve-title">
+      <p class="mp-heading" id="mp-solve-title">2. Select, export, solve, recover</p>
+      <ol class="mp-flow mp-flow--solve">
+        {solve.map((node, index) => {
+          const Tag = node.href ? "a" : "div";
+          return (
+            <li class:list={["mp-col", index > 0 && "mp-in"]}>
+              <Tag class={`mp-node mp-node--${node.role}`} href={node.href}>
+                <strong>{node.title}</strong>
+                {node.code && <code>{node.code}</code>}
+                {node.note && <small>{node.note}</small>}
+                {node.branch && <span class="mp-branch">Nonzero code: <code>{node.branch}</code></span>}
+              </Tag>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <ul class="mp-legend" aria-label="Border styles">
+      <li><i class="mp-swatch mp-swatch--known" aria-hidden="true"></i>Known data</li>
+      <li><i class="mp-swatch mp-swatch--decision" aria-hidden="true"></i>Decision</li>
+      <li><i class="mp-swatch mp-swatch--rate" aria-hidden="true"></i>Optional derivative</li>
+      <li><i class="mp-swatch mp-swatch--certificate" aria-hidden="true"></i>Optional certificate</li>
+      <li><i class="mp-swatch mp-swatch--result" aria-hidden="true"></i>Result</li>
+    </ul>
+  </div>
+</DiagramFrame>
+
+<style>
+  .mp { --mp-gap: 1.6rem; display: grid; gap: 1.1rem; min-width: 0; }
+  .mp-panel { display: grid; gap: 0.55rem; min-width: 0; }
+  .mp-heading { margin: 0; color: var(--sl-color-gray-2); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .mp-flow, .mp-stack { margin: 0; padding: 0; list-style: none; }
+  .mp-flow { display: grid; gap: 0.7rem var(--mp-gap); align-items: center; }
+  .mp-flow--build { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mp-flow--solve { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; }
+  .mp-col { position: relative; display: grid; min-width: 0; margin: 0; padding: 0; }
+  .mp-flow--solve .mp-col { align-items: stretch; }
+  .mp-stack { display: grid; gap: 0.5rem; }
+  .mp-stack > li { display: grid; margin: 0; padding: 0; }
+
+  .mp-node { position: relative; display: grid; gap: 0.2rem; align-content: center; min-width: 0; margin: 0; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 0.6rem 0.5rem; background: var(--sl-color-bg); color: var(--sl-color-text); text-align: center; text-decoration: none; }
+  a.mp-node:hover, a.mp-node:focus-visible { border-color: var(--sl-color-accent); }
+  a.mp-node:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+  .mp-node strong { font-size: 0.84rem; line-height: 1.25; }
+  .mp-node code { background: transparent; padding: 0; font-size: 0.72rem; overflow-wrap: anywhere; }
+  .mp-node small { color: var(--sl-color-gray-2); font-size: 0.74rem; line-height: 1.3; }
+  .mp-branch { display: block; margin-block-start: 0.2rem; border: 1px solid var(--diagram-warning); border-radius: 6px; padding: 0.15rem 0.3rem; font-size: 0.72rem; line-height: 1.3; }
+
+  .mp-node--known { border: 1px solid var(--diagram-input); }
+  .mp-node--decision { border: 3px double var(--diagram-second); }
+  .mp-node--rate { border: 1px dashed var(--diagram-contribution); }
+  .mp-node--certificate { border: 2px dotted var(--diagram-certificate); }
+  .mp-node--result { border: 2px solid var(--diagram-result); background: color-mix(in srgb, var(--diagram-result) 8%, var(--sl-color-bg)); }
+
+  .mp-in::before { content: "\2192"; position: absolute; inset-block-start: 50%; inset-inline-start: calc(-1 * var(--mp-gap)); inline-size: var(--mp-gap); translate: 0 -50%; color: var(--sl-color-text-accent); font-size: 1.15rem; font-weight: 800; line-height: 1; text-align: center; }
+
+  .mp-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0; padding: 0; list-style: none; color: var(--sl-color-gray-2); font-size: 0.78rem; }
+  .mp-legend > li { display: inline-flex; gap: 0.4rem; align-items: center; margin: 0; }
+  .mp-swatch { display: inline-block; inline-size: 1.4rem; block-size: 0.85rem; border-radius: 3px; background: var(--sl-color-bg); }
+  .mp-swatch--known { border: 1px solid var(--diagram-input); }
+  .mp-swatch--decision { border: 3px double var(--diagram-second); }
+  .mp-swatch--rate { border: 1px dashed var(--diagram-contribution); }
+  .mp-swatch--certificate { border: 2px dotted var(--diagram-certificate); }
+  .mp-swatch--result { border: 2px solid var(--diagram-result); }
+
+  @media (max-width: 760px) {
+    .mp-flow--build, .mp-flow--solve { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; align-items: stretch; }
+    .mp-in::before { content: "\2193"; inset-block-start: auto; inset-block-end: 100%; inset-inline-start: 0; inline-size: 100%; block-size: 1.3rem; translate: 0 0; line-height: 1.3rem; }
+  }
+</style>

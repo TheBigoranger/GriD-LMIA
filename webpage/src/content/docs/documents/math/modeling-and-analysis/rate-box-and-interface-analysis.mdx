@@ -8,13 +8,13 @@ import RhodiffDiagram from "../../../../../components/RhodiffDiagram.astro";
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <span>Modeling And Analysis</span>
+  <a href="/GriD-LMIA/documents/#modeling-and-analysis">Modeling And Analysis</a>
   <span>/</span>
   <span>Rate-Box Reduction And Interface Analysis</span>
 </nav>
 
-Two distinct reductions occur in the workflow. Let $\vect\nu\in\mathcal R$
-denote one rate vertex. Affinity in $\vect\nu$ makes rate-box vertex reduction exact. Bernstein, Pólya, or
+Two distinct reductions occur in the workflow. Let $\vect\nu\in\mathcal V_{\mathcal R}$
+denote one vertex of the rate box. Affinity in $\vect\nu$ makes rate-box vertex reduction exact. Bernstein, Pólya, or
 Gram conditions over $\vect\rho$ are finite sufficient certificates.
 
 ## Exact Rate-Box Vertex Reduction
@@ -35,6 +35,28 @@ Cartesian-product choices with the last axis varying fastest. An axis whose
 bounds are equal contributes one value. Therefore, the row count is $2^\ell$
 only when all axes vary. For example, `[3 3]` gives one row and
 `[1 1; -3 5]` gives two.
+
+### Why Vertices Suffice
+
+For each axis with $\underline{\dot\rho}_s<\overline{\dot\rho}_s$, define $t_s=(\dot\rho_s-\underline{\dot\rho}_s)/(\overline{\dot\rho}_s-\underline{\dot\rho}_s)\in[0,1]$. For a vertex $\vect\nu\in\mathcal V_{\mathcal R}$ define the weight
+
+$$
+\lambda_{\vect\nu}=\prod_{s=1}^{\ell}\omega_s(\nu_s),
+\qquad
+\omega_s(\overline{\dot\rho}_s)=t_s,\quad
+\omega_s(\underline{\dot\rho}_s)=1-t_s,
+$$
+
+and set $\omega_s=1$ for a fixed axis, whose single value $\underline{\dot\rho}_s=\overline{\dot\rho}_s$ is the only choice. Then $\lambda_{\vect\nu}\ge0$, $\sum_{\vect\nu\in\mathcal V_{\mathcal R}}\lambda_{\vect\nu}=1$, and $\sum_{\vect\nu\in\mathcal V_{\mathcal R}}\lambda_{\vect\nu}\vect\nu=\dot{\vect\rho}$. Since $\mathcal F$ is affine in $\vect\nu$,
+
+$$
+\mathcal F(\vect\rho,\dot{\vect\rho})
+=\sum_{\vect\nu\in\mathcal V_{\mathcal R}}\lambda_{\vect\nu}\,\mathcal F(\vect\rho,\vect\nu).
+$$
+
+If $\mathcal F(\vect\rho,\vect\nu)\preceq0$ at every vertex, this convex combination is $\preceq0$ because the negative semidefinite cone is convex. The converse is immediate, since the vertices lie in $\mathcal R$. A fixed axis contributes one vertex value with weight one, so $N_v<2^\ell$ whenever some axis is fixed.
+
+For the rate box $[-1,1]\times[-2,3]$ of [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#worked-example-two-parameter-rate-rows) and the rate $\dot{\vect\rho}=(0,\frac12)$ we have $t_1=t_2=\frac12$, so the four row weights are $\frac14$ each. Averaging the four stored rows gives $(1,1,\frac32,\frac32)$, which equals the rate-weighted partials $0\cdot(1,2,1,2)+\frac12(2,2,3,3)$ computed directly.
 
 <RhodiffDiagram />
 
@@ -126,4 +148,4 @@ dependence would need a different treatment.
 [Next: Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/) ·
 [Notation](/GriD-LMIA/documents/math/notation/#domains-and-rate-vertices) ·
 [`pdvar` storage and evaluation](/GriD-LMIA/documents/reference/pdvar/storage-and-evaluation/) ·
-[`bernTable`](/GriD-LMIA/documents/reference/pdvar/berntable/)
+[`bernTable`](/GriD-LMIA/documents/reference/pdvar/berntable/) · [`pdmat` rhodiff](/GriD-LMIA/documents/reference/pdmat/rhodiff/) · [`pdvar` rhodiff](/GriD-LMIA/documents/reference/pdvar/rhodiff/) · [Rate Derivative Example](/GriD-LMIA/examples/#rate-derivative)

@@ -8,11 +8,19 @@ import KaTeXMath from "../../../../../components/KaTeXMath.astro";
 import { Aside } from "@astrojs/starlight/components";
 import CallGraph from "../../../../../components/CallGraph.astro";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a><span>/</span><span>elevate</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdmat/">pdmat</a>
+  <span>/</span>
+  <span>elevate</span>
+</nav>
 
 Degree elevation changes the Bernstein representation while preserving the physical grid
 or the represented known-data function. The implementation is inherited from
-`pdbase`. The returned object remains a `pdmat`.
+`pdbase`. The returned object remains a `pdmat`. For one axis, one elevation step from degree $m$ to $m+1$ replaces the coefficients by $\tilde C[k]=\frac{k}{m+1}C[k-1]+\left(1-\frac{k}{m+1}\right)C[k]$ for $k=0,\ldots,m+1$, where a term with an index outside $0,\ldots,m$ has weight zero, so every new coefficient is a convex combination of old ones. The [two-parameter worked example](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#worked-example-two-parameter-elevation) derives the Kronecker operator.
 
 <CallGraph family="elevation" caption="elevate builds and reuses the exact tensor elevation plan before updating a same-class copy." links={[
   { href: "/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation", label: "Elevation mathematics" },
@@ -157,7 +165,7 @@ disp(bernTable(B, 1, "oneLine"))
         {[1]}        "(1-α)^4*0 + 4(1-α)^3α*0.5000 + 6(1-α)^2α^2*1 + 4(1-α)α^3*1.5000 + α^4*2"
 ```
 
-### Direction-wise elevation with a zero-degree axis
+### Direction-Wise Elevation With A Zero-Degree Axis
 
 An increment is applied componentwise. This example starts from
 `Degree=[1 0]`, so the second parameter is present in the tensor grid but the
@@ -184,7 +192,7 @@ object constructed with omitted explicit `Degree` raises
 representation-only. It preserves the physical grid and derives coefficients
 from the stored tensor. Function-only sources require explicit coefficient evidence.
 
-## Numerical degree-elevation explorer
+## Numerical Degree-Elevation Explorer
 
 Edit one normalized Bernstein row and an increment. The original and elevated
 rows represent the same one-cell polynomial.

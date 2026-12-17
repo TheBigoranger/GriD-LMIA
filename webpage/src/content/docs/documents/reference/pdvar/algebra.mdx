@@ -4,9 +4,20 @@ description: Detailed affine-algebra syntax, formulas, examples, outputs, and er
 ---
 
 import ExampleDisclosure from "../../../../../components/ExampleDisclosure.astro";
+import AffinePathFigure from "../../../../../components/AffinePathFigure.astro";
 import { Aside } from "@astrojs/starlight/components";
 
-<nav class="manual-trail"><a href="/GriD-LMIA/documents/">Documents</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a><span>/</span><a href="/GriD-LMIA/documents/reference/pdvar/matrix-operations/">matrix operations</a><span>/</span><span>algebra</span></nav>
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdvar/">pdvar</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference/pdvar/matrix-operations/">Matrix Operations</a>
+  <span>/</span>
+  <span>Algebra</span>
+</nav>
 
 `pdvar` stores affine YALMIP expressions at cell-wise Bernstein labels. The
 examples use deterministic metadata in place of session-dependent YALMIP
@@ -17,8 +28,33 @@ variable names.
 Numeric operands require finite real `double` or `single` matrices. Convert
 integer constants explicitly, including integer zero. Existing shape, function-only,
 decision-linearity, and rate-row checks still apply before shortcuts.
+Single-precision operands enter as `double`, so mixed single and double arithmetic keeps double precision.
 Adding or subtracting a zero coefficient object preserves the compatible
 refined grid and rate metadata even when all coefficient values are zero.
+
+## Scalar Objects
+
+A `1 × 1` `pdmat` expands like a numeric scalar in `+`, `-`, `[P, a]`, `[P; a]`,
+and entry-wise comparisons. The `pdvar` operand sets the result size, and the
+usual common refinement merges the two grids and degrees. A zero `1 × 1`
+operand expands too, so `P + a` takes the size of `P` even when every
+coefficient of `a` is zero.
+
+```matlab
+yalmip('clear')
+P = pdvar(2, {[0 1]}, "symmetric", Degree=1);
+a = pdmat({[0 1]}, {1, 3}, Degree=1);
+S = P + a;
+size(S)
+S.Degree
+```
+
+```text
+ans = 1×2 double
+     2     2
+
+ans = 1
+```
 
 ## Continuity And Exact Refinement
 
@@ -38,7 +74,7 @@ refinement uses each source cell's own coefficients at a shared boundary. A gene
 coefficient object is constant within each cell, while constructor-created
 `pdvar(..., Degree=0)` shares one decision across the grid.
 
-## <span id="pdvar-plus"></span><span id="pdvar-minus"></span><span id="pdvar-uplus"></span><span id="pdvar-uminus"></span>Build affine sums and differences
+## <span id="pdvar-plus"></span><span id="pdvar-minus"></span><span id="pdvar-uplus"></span><span id="pdvar-uminus"></span>Build Affine Sums And Differences
 
 ```matlab
 R = P + Q; D = P - Q; U = +P; N = -P;
@@ -46,7 +82,7 @@ R = P + Q; D = P - Q; U = +P; N = -P;
 
 Compatible grids are aligned and direction-wise degrees are elevated to their
 componentwise maximum before coefficient rows are combined. Numeric constants,
-affine `sdpvar`, and coefficient-backed `pdmat` operands are promoted. `uplus`
+affine `sdpvar`, and coefficient-backed `pdmat` operands are promoted. Interior nodes that differ only by rounding noise (within `8*eps` times the larger absolute outer bound) merge into one node. `uplus`
 preserves the expression. `uminus` negates every symbolic coefficient.
 
 ```matlab
@@ -76,7 +112,7 @@ YALMIP decision handles are re-expressed and preserved, so the result
 remains the exact sum or difference of the original decision expressions.
 </Aside>
 
-## <span id="pdvar-mtimes"></span>Multiply by known data
+## <span id="pdvar-mtimes"></span>Multiply By Known Data
 
 ```matlab
 L = A * P; R = P * A;
@@ -84,6 +120,8 @@ U = X * A; V = A * X;
 ```
 
 `mtimes` is allowed when decision dependence occurs on at most one operand. Numeric and coefficient-backed `pdmat` data may multiply a decision-bearing `pdvar` on a dimensionally valid side. A compatible real affine two-dimensional `sdpvar` may also multiply coefficient-backed `pdmat` directly in either order. The mixed result is `pdvar`, and the bare symbolic factor contributes degree zero.
+
+<AffinePathFigure />
 
 For a quadratic decision and affine known factor on one cell,
 
@@ -128,7 +166,44 @@ occurs on at most one converted operand. Two decision-bearing sides would
 leave the package's affine YALMIP layer.
 </Aside>
 
-## Validation and operation boundaries
+## <span id="pdvar-times"></span><span id="pdvar-rdivide"></span><span id="pdvar-ldivide"></span><span id="pdvar-mrdivide"></span><span id="pdvar-mldivide"></span>Scale And Divide By A Scalar
+
+```matlab
+R = P .* s;   R = s .* P;
+R = P / s;    R = P ./ s;
+R = s \ P;    R = s .\ P;
+```
+
+`s` is a finite real numeric scalar. `P .* s` and `s .* P` return the same
+`pdvar` as `P * s`. The four division forms return `P * (1/s)`, so every
+coefficient expression, grid, degree, and continuity bound follows the scalar
+product, and the result reuses the decision variables of `P`. A scalar divisor
+divides the object from either side.
+
+```matlab
+yalmip('clear')
+P = pdvar(1, {[0 1]}, Degree=1);
+Q = P / 2;
+R = 3 .* P;
+Q.Degree
+size(R)
+```
+
+```text
+ans = 1
+ans = 1×2 double
+     1     1
+```
+
+A zero, `NaN`, infinite, or complex divisor raises `pdvar:InvalidDivisor`.
+Division by a `pdvar`, a `pdmat`, or a matrix, and a scalar numerator such as
+`3 / P`, raise `pdvar:UnsupportedOperator`. Dividing by a decision, as in
+`P ./ P`, raises the same identifier. Use `*` for matrix products. Element-wise
+`.*` of two objects or of an object with a matrix raises the same identifier. A
+`.*` with a `NaN`, infinite, or complex scalar passes to `mtimes` and raises
+`pdvar:InvalidMultiplication`.
+
+## Validation And Operation Boundaries
 
 - Products with decision dependence on both sides are rejected as nonlinear.
 - Products with active rate-row tables on both sides are rejected even when both contain only zero coefficients. A known rate-row `pdmat` may multiply an ordinary `pdvar` in either order.
@@ -141,6 +216,71 @@ leave the package's affine YALMIP layer.
 
 Function-only known operands are also rejected after decision cancellation. For `P = pdvar(1,[0 1])`, `Z = P-P`, and `F = pdmat([0 1],@(rho) 1+rho)`, both `Z*F` and `F*Z` raise `pdvar:FunctionOnlyAlgebra`. Explicitly degree-validated known functions remain valid neighbors.
 
+## Unsupported Operations
+
+These maps lack a cell-wise Bernstein meaning, so each call fails explicitly
+instead of returning the object unchanged. The identifier prefix is the class of
+the first gridded operand.
+
+```matlab
+P < Q
+P > Q
+P ~= Q
+P .^ p
+P ^ p
+kron(P, Q)
+circshift(P, k)
+permute(P, order)
+ipermute(P, order)
+plot(P)
+```
+
+| Symbol | Call form | Identifier |
+| :--- | :--- | :--- |
+| <span id="pdvar-lt"></span>`lt` | `P < Q` | `pdvar:UnsupportedOperator` |
+| <span id="pdvar-gt"></span>`gt` | `P > Q` | `pdvar:UnsupportedOperator` |
+| <span id="pdvar-ne"></span>`ne` | `P ~= Q` | `pdvar:UnsupportedOperator` |
+| <span id="pdvar-power"></span>`power` | `P .^ p` | `pdvar:UnsupportedOperator` |
+| <span id="pdvar-mpower"></span>`mpower` | `P ^ p` | `pdvar:UnsupportedOperator` |
+| <span id="pdvar-kron"></span>`kron` | `kron(P,Q)` | `pdvar:UnsupportedOperation` |
+| <span id="pdvar-circshift"></span>`circshift` | `circshift(P,shift)` | `pdvar:UnsupportedOperation` |
+| <span id="pdvar-permute"></span>`permute` | `permute(P,order)` | `pdvar:UnsupportedOperation` |
+| <span id="pdvar-ipermute"></span>`ipermute` | `ipermute(P,order)` | `pdvar:UnsupportedOperation` |
+| <span id="pdvar-plot"></span>`plot` | `plot(P)` | `pdvar:UnsupportedPlot` |
+
+Division by an object, a matrix, or a `1 × 1` object, a scalar numerator, and `.*` of two objects raise `pdvar:UnsupportedOperator`. A zero, `NaN`, infinite, or complex scalar divisor raises `pdvar:InvalidDivisor`.
+
+Build a `pdlmi` with `<=`, `>=`, or `==` for comparisons. For `kron`, `permute`,
+and `circshift`, assemble the matrix payload with the supported structural
+operations before it enters the object. Plot a known value instead: assign the
+decisions, then call `plot(value(P))`.
+
+```matlab
+yalmip('clear')
+P = pdvar(2, 3, {[0 1]}, Degree=1);
+try
+    permute(P, [2 1]);
+catch err
+    permuteId = err.identifier
+end
+try
+    P .^ 2;
+catch err
+    powerId = err.identifier
+end
+try
+    plot(P);
+catch err
+    plotId = err.identifier
+end
+```
+
+```text
+permuteId = 'pdvar:UnsupportedOperation'
+powerId = 'pdvar:UnsupportedOperator'
+plotId = 'pdvar:UnsupportedPlot'
+```
+
 ## Decision Dependence After Selection
 
 `ContainsDecision` reflects the actual affine bases across all cells and rate
@@ -152,4 +292,4 @@ logarithmic fallback when normalized weights underflow.
 
 ## See Also
 
-[`Mathematical notation`](/GriD-LMIA/documents/math/notation/) · [`structural operations`](/GriD-LMIA/documents/reference/pdvar/structural-operations/) · [`comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`pdmat algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/)
+[`Mathematical notation`](/GriD-LMIA/documents/math/notation/) · [`structural operations`](/GriD-LMIA/documents/reference/pdvar/structural-operations/) · [`comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`pdmat algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/) · [Weighted Product Contraction](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#weighted-product-contraction) · [Shared Grid And Degree Alignment](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#shared-grid-and-degree-alignment)

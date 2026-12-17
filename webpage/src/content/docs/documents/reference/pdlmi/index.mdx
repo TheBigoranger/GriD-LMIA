@@ -8,9 +8,12 @@ import CertificateNavigation from "../../../../../components/CertificateNavigati
 import CallGraph from "../../../../../components/CallGraph.astro";
 import ApiInventory from "../../../../../components/ApiInventory.astro";
 import PdlmiConcatenationFlow from "../../../../../components/PdlmiConcatenationFlow.astro";
+import PdlmiStateEndpoints from "../../../../../components/PdlmiStateEndpoints.astro";
 
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <a href="/GriD-LMIA/documents/reference-index/">Reference</a>
   <span>/</span>
   <span>pdlmi</span>
 </nav>
@@ -33,7 +36,7 @@ FullBox Bernstein-Gram preordering are explicit alternatives.
 <CallGraph family="certificates" caption="Certificate selectors rebuild the pdlmi from the original residual and store finite constraints for toYalmip." links={[
   { href: "/GriD-LMIA/documents/math/sos-certificates/#implementation-call-path", label: "Certificate assembly mathematics" },
   { href: "/GriD-LMIA/documents/reference/pdlmi/toyalmip/", label: "toYalmip API" },
-  { href: "/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/", label: "Direct and Pólya" },
+  { href: "/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/", label: "Direct And Pólya" },
 ]} />
 
 <CertificateNavigation />
@@ -41,7 +44,7 @@ FullBox Bernstein-Gram preordering are explicit alternatives.
 <CertificateChooser />
 
 The six paths begin with the same stored residual. **Direct** tests every
-local coefficient and is the default. **Pólya** exactly elevates that residual
+local coefficient and is the default. The `useDirect` method returns any relaxed wrapper to it. **Pólya** exactly elevates that residual
 before repeating the direct test. In one parameter, **Putinar** and
 **FullBox** dispatch to the same parity-specific Markov–Lukács form with
 minimum order `floor(M1/2)` for $\vect M=(M_1)$. In two or more parameters, Putinar uses an
@@ -50,7 +53,7 @@ componentwise `ceil(Degree/2)`, while FullBox includes every generator-subset pr
 **SparsePutinar** retains the Putinar parity or singleton-generator terms and
 uses overlapping tensor windows over each Bernstein Gram basis. In one
 parameter, `CliqueSize=1` normalizes to Direct. In higher dimensions it
-remains SparsePutinar. A saturated size greater than one normalizes to dense
+remains SparsePutinar and can fail where Direct succeeds. A saturated size greater than one normalizes to dense
 Putinar. **SparseFullBox** retains the FullBox parity/generator-mask terms and exact
 coefficient identities while replacing each dense tensor basis by
 overlapping tensor windows of side length $w$. Side length one
@@ -62,13 +65,14 @@ derives these ideas. The API pages below stay focused on callable syntax.
 
 ## Reference Index
 
-### Construction and comparisons
+### Construction And Comparisons
 
 | Reference | Task |
 | :--- | :--- |
 | [`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) | Select Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, or FullBox assembly. |
 | [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) | Create known-data inequalities with `<=`/`>=`. Logical `pdmat == pdmat` remains separate. |
 | [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) | Create semidefinite or entry-wise inequalities with `<=`/`>=`, and direct equalities with `==`. |
+| [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) | Rebuild the original residual with default Direct coefficient assembly and clear any relaxation. |
 | [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) | Rebuild the original residual with a selected Pólya degree increment. |
 | [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) | Rebuild the original residual with the minimum or a selected absolute Putinar order. |
 | [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) | Rebuild the residual with sliding tensor windows of side length `b` (the `CliqueSize` option), an absolute order, and canonical Direct/Putinar endpoints. |
@@ -76,7 +80,7 @@ derives these ideas. The API pages below stay focused on callable syntax.
 | [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) | Rebuild the original residual with the minimum or a selected absolute full-box order. |
 | [`horzcat`](#api-horzcat) and [`vertcat`](#api-vertcat) | Export scalar wrappers and concatenate them with YALMIP constraint lists in operand order. |
 
-### YALMIP export and solver use
+### YALMIP Export And Solver Use
 
 | Reference | Task |
 | :--- | :--- |
@@ -145,7 +149,7 @@ Concatenation is terminal: the returned value belongs to YALMIP rather than
 
 ## Implemented Behavior
 
-Documentation v1.5.2 describes `<=`, `>=`, and `==` for affine `pdvar`
+This manual describes `<=`, `>=`, and `==` for affine `pdvar`
 residuals and `<=`/`>=` for coefficient-backed known `pdmat` residuals.
 Inequalities select
 one global semidefinite or entry-wise interpretation from all original
@@ -163,26 +167,117 @@ an unweighted Gram term plus one term for each axis generator
 $\alpha_s(1-\alpha_s)$, while the full-box preordering uses every subset product of those
 generators. Both select a fixed absolute order on each local hypercube.
 For `pdvar`, `toYalmip` concatenates the resulting finite constraints for an
-ordinary YALMIP solver call. Direct and Pólya known-data wrappers export one
+ordinary YALMIP solver call. Direct and Pólya known-data and decision-free wrappers export one
 stored scalar logical certificate. Known-data Gram families still return
 YALMIP constraints and may introduce auxiliary Gram variables.
 
+## Selector Call Forms
+
+Every selector is called as `C.useX(...)`, returns a new `pdlmi` rebuilt from the
+original residual, and replaces any earlier selection.
+
+| Call forms | Defaults | Detailed page |
+| :--- | :--- | :--- |
+| `useDirect()` | restores Direct, with the mode pair as its only argument | [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) |
+| `usePolya(increment)` | increment one in every direction | [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) |
+| `usePutinar(order)` | minimum absolute Gram order | [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) |
+| `useSpPut(cliqueSize, order)` | clique size two, minimum order | [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) |
+| `useSpBox(bandWidth, order)` | band width two, minimum order | [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) |
+| `useFullBox(order)` | minimum absolute Gram order | [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) |
+
+Gram orders are absolute values, while only Pólya takes an increment above the residual degree. The minimum
+order is $\lfloor d/2\rfloor$ for one parameter and $\lceil d/2\rceil$ for two or
+more, where $d$ is the residual degree. Each call also accepts a trailing
+`ValidationMode` pair with the value `"fast"` or `"strict"`.
+
 ## Properties
 
-The constructor exposes private-set, read-only properties through dot access:
+The fifteen properties of a `pdlmi` wrapper are read-only. They record the stored
+residual, the relation, the stored constraints, and the selected certificate
+family with its increment, order, and window size. Let $\ell$ be the number of
+parameters. A comparison-created Direct wrapper holds the defaults in the third column.
 
-| Property | Example | Meaning |
+| Property | Class and size | Direct default | Meaning |
+| :--- | :--- | :--- | :--- |
+| `Constraints` | cell array | assembled | Stored YALMIP constraints and logical verdicts in cell, rate-row, and label order. |
+| `Residual` | `pdvar` or `pdmat` | input | Original residual used by every rebuild. |
+| `Relation` | string scalar | input | `"<="`, `">="`, or `"=="`. |
+| `UsePolya` | logical scalar | `false` | True only after Pólya selection. |
+| `PolyaDegree` | $1\times\ell$ double | zeros | Degree increment $\vect d$, and a bare selector gives ones. |
+| `UsePutinar` | logical scalar | `false` | True for dense Putinar, including a sparse request that reached its dense endpoint. |
+| `PutinarOrder` | $1\times\ell$ double | zeros | Absolute Gram order $\vect r$. |
+| `UseSparsePutinar` | logical scalar | `false` | True only for an intermediate window size. |
+| `SparsePutinarOrder` | $1\times\ell$ double | zeros | Absolute Gram order of that state. |
+| `CliqueSize` | double scalar | `0` | Window side length $b$ of that state. |
+| `UseSparseFullBoxPreorder` | logical scalar | `false` | True only for an intermediate window size. |
+| `SparseFullBoxOrder` | $1\times\ell$ double | zeros | Absolute Gram order of that state. |
+| `BandWidth` | double scalar | `0` | Window side length $w$ of that state, a historical property name. |
+| `UseFullBoxPreorder` | logical scalar | `false` | True for dense FullBox, including a sparse request that reached its dense endpoint. |
+| `FullBoxOrder` | $1\times\ell$ double | zeros | Absolute Gram order $\vect r$. |
+
+A sparse request reaches one of three stored states. Only the intermediate state
+records the requested window size, and both endpoints reset every sparse property
+to its Direct default.
+
+| Request | Condition | Stored state |
 | :--- | :--- | :--- |
-| `Constraints` | `C.Constraints` | Stored direct conditions, Gram-block conditions, and/or exact identities. May be empty for a proven equality. |
-| `Residual` | `C.Residual` | Promoted `lhs-rhs` expression used to rebuild alternative inequality certificates. |
-| `Relation` | `C.Relation` | `"<="`, `">="`, or `"=="`. |
-| `UsePolya`, `PolyaDegree` | `C.UsePolya`, `C.PolyaDegree` | Pólya selector and degree increment. |
-| `UsePutinar`, `PutinarOrder` | `C.UsePutinar`, `C.PutinarOrder` | Putinar selector and absolute order. |
-| `UseSparsePutinar`, `SparsePutinarOrder`, `CliqueSize` | `C.UseSparsePutinar`, `C.SparsePutinarOrder`, `C.CliqueSize` | SparsePutinar selector, direction-wise absolute order, and scalar tensor-window side `b`. |
-| `UseSparseFullBoxPreorder`, `SparseFullBoxOrder`, `BandWidth` | `C.UseSparseFullBoxPreorder`, `C.SparseFullBoxOrder`, `C.BandWidth` | SparseFullBox selector, direction-wise absolute order, and scalar tensor-window side `w`. Side one normalizes to Direct. A side at least `max(order + 1)` normalizes to FullBox. |
-| `UseFullBoxPreorder`, `FullBoxOrder` | `C.UseFullBoxPreorder`, `C.FullBoxOrder` | Full-box selector and absolute order. |
+| `useSpPut(b,r)` | $\ell=1$ and $b=1$ | Direct, all properties at default |
+| `useSpPut(b,r)` | $b>1$ and $b\ge r_s+1$ for every $s$ | `UsePutinar=true`, `PutinarOrder=r` |
+| `useSpPut(b,r)` | otherwise | `UseSparsePutinar=true`, `SparsePutinarOrder=r`, `CliqueSize=b` |
+| `useSpBox(w,r)` | $w=1$ | Direct, all properties at default |
+| `useSpBox(w,r)` | $w>1$ and $w\ge r_s+1$ for every $s$ | `UseFullBoxPreorder=true`, `FullBoxOrder=r` |
+| `useSpBox(w,r)` | otherwise | `UseSparseFullBoxPreorder=true`, `SparseFullBoxOrder=r`, `BandWidth=w` |
 
-Certificate selectors apply only to inequalities. Any selector on equality raises `pdlmi:UnsupportedEqualityCertificate`.
+<PdlmiStateEndpoints />
+
+Each row of `state` below lists `UseSparsePutinar`, `UsePutinar`, `CliqueSize`,
+`UseSparseFullBoxPreorder`, `UseFullBoxPreorder`, `BandWidth`, and the number of
+stored constraints. The seven rows are the Direct wrapper followed by
+`useSpPut(2,2)`, `useSpPut(1,2)`, `useSpPut(3,2)`, `useSpBox(2,2)`,
+`useSpBox(1,2)`, and `useSpBox(3,2)`.
+
+```matlab
+yalmip('clear')
+P = pdvar(1, {[0 1]}, Degree=4);
+direct = P >= 0;
+cases = {direct, direct.useSpPut(2, 2), direct.useSpPut(1, 2), ...
+    direct.useSpPut(3, 2), direct.useSpBox(2, 2), ...
+    direct.useSpBox(1, 2), direct.useSpBox(3, 2)};
+state = zeros(numel(cases), 7);
+for k = 1:numel(cases)
+    C = cases{k};
+    state(k, :) = [C.UseSparsePutinar, C.UsePutinar, C.CliqueSize, ...
+        C.UseSparseFullBoxPreorder, C.UseFullBoxPreorder, C.BandWidth, ...
+        numel(C.Constraints)];
+end
+state
+residualClass = class(direct.Residual)
+relation = direct.Relation
+try
+    direct.UsePolya = true;
+catch err
+    readOnlyId = err.identifier
+end
+```
+
+```text
+state = 7×7 double
+     0     0     0     0     0     0     5
+     1     0     2     0     0     0     8
+     0     0     0     0     0     0     5
+     0     1     0     0     0     0     7
+     0     0     0     1     0     2     8
+     0     0     0     0     0     0     5
+     0     0     0     0     1     0     7
+
+residualClass = 'pdvar'
+relation = ">="
+readOnlyId = 'MATLAB:class:SetProhibited'
+```
+
+An assignment to any property raises MATLAB's private-set error. Certificate
+selectors other than `useDirect` apply only to inequalities. Any other selector on
+equality raises `pdlmi:UnsupportedEqualityCertificate`.
 
 The [SOS certificate map](/GriD-LMIA/documents/math/sos-certificates/)
 derives these coefficient and Gram constructions, including the
@@ -191,6 +286,6 @@ higher dimensions.
 
 ## See Also
 
-[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`horzcat`](#api-horzcat) · [`vertcat`](#api-vertcat) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`certificate map`](/GriD-LMIA/documents/math/sos-certificates/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/)
+[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`horzcat`](#api-horzcat) · [`vertcat`](#api-vertcat) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/) · [Solver Smoke Cases](/GriD-LMIA/examples/solver-smoke/)
 
 <ApiInventory owner="pdlmi" />
