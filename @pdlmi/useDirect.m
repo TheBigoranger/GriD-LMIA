@@ -16,7 +16,8 @@ function out = useDirect(obj, varargin)
     %
     %   Example:
     %     P = pdvar(2, [0 1], "symmetric", Degree=2);
-    %     relaxed = (P >= 0).usePutinar();
+    %     C = P >= 0;
+    %     relaxed = C.usePutinar();
     %     direct = relaxed.useDirect();   % undo the relaxation
     %
     %   Positional arguments are rejected with pdlmi:InvalidApplyOptions.

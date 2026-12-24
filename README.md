@@ -32,7 +32,7 @@ For `install_pd_lmi:PathSaveFailed` specifically, the [installation guide](https
 - Unsupported operations (`permute`, `ipermute`, `circshift`, `kron`, `<`, `>`, `~=`, `^`, `.^`, and `plot` of a `pdvar`) raise explicit class-qualified errors.
 - Check these changes before upgrading. Comparing a square object with a nonzero scalar raises `AmbiguousScalarComparison`, so write `eye(n)` or an explicit numeric matrix. `trace` requires square coefficient matrices. `UseFullBoxPreorder=false` together with `FullBoxOrder` raises an error, and an order-only `pdlmi` option such as `PutinarOrder` warns when it enables a relaxation.
 - Input and numerical handling is stricter. `pdbase` validates every cell by default, single-precision data enter as `double`, continuity and `isequal` tolerances are relative, grid nodes that differ only by rounding are merged, `toYalmip` reports an inconclusive certificate when a Gram certificate contains a numeric false entry, and `helper.fitVals` is no longer public.
-- The runtime suite passes all 963 cases in 161 test files, and the PDF and Web manuals document every public symbol of v1.6.0.
+- The runtime suite passes all 964 cases in 161 test files, and the PDF and Web manuals document every public symbol of v1.6.0.
 
 See the [v1.6.0 Release](https://github.com/TheBigoranger/GriD-LMIA/releases/tag/v1.6.0) for this immutable snapshot and the [Version History](https://www.ethanyxu.com/GriD-LMIA/version-history/) for earlier changes and migration guidance.
 
@@ -149,14 +149,16 @@ The citation request below is an academic courtesy, not an additional license co
 
 ## Citing GriD-LMIA
 
-If GriD-LMIA supports published work, please cite the [software paper](https://arxiv.org/abs/2608.03175):
+If GriD-LMIA supports published work, please cite the [software paper](https://doi.org/10.1109/OJCSYS.2026.3747212) ([preprint](https://arxiv.org/abs/2608.03175)):
 
 ```bibtex
 @article{xu2026gridlmia,
-  title   = {GriD-LMIA: A Gridding-Based Assembler for Solving Differentiable Parameter-Dependent Linear Matrix Inequalities},
+  title   = {GriD-LMIA: The Gridding-Based Differentiable Parameter-Dependent LMI Assembler},
   author  = {Xu, Yicheng and Jabbari, Faryar},
-  journal = {arXiv preprint arXiv:2608.03175},
+  journal = {IEEE Open Journal of Control Systems},
+  volume  = {5},
+  pages   = {718--733},
   year    = {2026},
-  url     = {https://arxiv.org/abs/2608.03175}
+  doi     = {10.1109/OJCSYS.2026.3747212}
 }
 ```

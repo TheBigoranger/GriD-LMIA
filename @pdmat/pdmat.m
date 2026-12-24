@@ -54,7 +54,8 @@ classdef (InferiorClasses = {?sdpvar}) pdmat < pdbase
     %     A = pdmat([0 1 2], data, Degree=1, Continuity=0);
     %     c = A.coeffs(2);
 
-    properties (SetAccess = private)
+    properties (SetAccess = immutable)
+        % Private access would let the builtin call in subsasgn overwrite it.
         FunctionHandle
     end
 

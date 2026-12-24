@@ -299,8 +299,8 @@ end
 
 function removeMock(folder)
     % Only delete the exact test-owned folder under the system temporary root.
-    folder=char(java.io.File(folder).getCanonicalPath());
-    base=char(java.io.File(tempdir).getCanonicalPath());
+    folder=char(folder);
+    base=char(strip(string(tempdir), 'right', filesep));
     assert(startsWith(lower(folder),[lower(base) filesep]),'Mock path must be under tempdir.');
     if any(strcmpi(strsplit(path,pathsep),folder)), rmpath(folder); end
     if isfolder(folder), rmdir(folder,'s'); end

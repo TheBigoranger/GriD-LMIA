@@ -48,7 +48,10 @@ function test_unsupported_indexing_assignment_forms_fail_stable(testCase)
     testCase.verifyError(@() badSizeAssign(A), "pdmat:InvalidAssignment");
     testCase.verifyError(@() nestedAssign(A), "pdmat:UnsupportedAssignment");
     testCase.verifyError(@() assignFunction(F), "pdmat:FunctionOnlyAlgebra");
-    testCase.verifyError(@() setSummary(A), "MATLAB:class:SetProhibited");
+    for name = string(properties(F))'
+        testCase.verifyError(@() setProperty(F, name), ...
+            "MATLAB:class:SetProhibited", name);
+    end
 end
 
 function linearEnd(A)
@@ -87,7 +90,7 @@ function assignFunction(F)
     F(1, 1) = 0;
 end
 
-function setSummary(A)
-    % Dot assignment reaches MATLAB's private-set property guard.
-    A.SourceSummary = "changed";
+function setProperty(obj, name)
+    % Every public property is read-only, even when its own value is assigned.
+    obj.(name) = obj.(name);
 end

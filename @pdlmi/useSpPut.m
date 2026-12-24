@@ -21,7 +21,8 @@ function out = useSpPut(obj, varargin)
     %
     %   Example:
     %     P = pdvar(2, [0 1], "symmetric");
-    %     relaxed = (P >= 0).useSpPut(2, 1);
+    %     C = P >= 0;
+    %     relaxed = C.useSpPut(2, 1);
     %
     %   A new call replaces any prior certificate selection. Equality wrappers,
     %   invalid window sizes, and orders below the dimension-dependent minimum
@@ -31,10 +32,11 @@ function out = useSpPut(obj, varargin)
     %   is not nested with Direct, so it can be infeasible where Direct is
     %   feasible. For example, with
     %     A = pdmat({[0 .5 1], [0 .3 1]}, @(a, b) a + b + 0.05, Degree=[1 1]);
-    %   toYalmip(A >= 0) certifies A, while toYalmip((A >= 0).useSpPut(1))
-    %   returns false with pdlmi:InconclusiveCertificate because window-one
-    %   multipliers cannot reach the cross Bernstein coefficients. Use
-    %   cliqueSize >= 2, or Direct.
+    %     C = A >= 0;
+    %   toYalmip(C) certifies A, while toYalmip(C.useSpPut(1)) returns false
+    %   with pdlmi:InconclusiveCertificate because window-one multipliers
+    %   cannot reach the cross Bernstein coefficients. Use cliqueSize >= 2,
+    %   or Direct.
 
     if obj.Relation == "=="
         error("pdlmi:UnsupportedEqualityCertificate", ...

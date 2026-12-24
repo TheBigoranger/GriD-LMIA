@@ -21,7 +21,8 @@ function out = useSpBox(obj, varargin)
     %
     %   Example:
     %     P = pdvar(2, [0 1], "symmetric");
-    %     relaxed = (P >= 0).useSpBox(2, 1);
+    %     C = P >= 0;
+    %     relaxed = C.useSpBox(2, 1);
     %
     %   A new call replaces any prior certificate selection. Equality wrappers,
     %   invalid window widths, and orders below the dimension-dependent minimum

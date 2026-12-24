@@ -17,7 +17,8 @@ function out = useFullBox(obj, varargin)
     %
     %   Example:
     %     P = pdvar(2, [0 1], "symmetric");
-    %     relaxed = (P >= 0).useFullBox();
+    %     C = P >= 0;
+    %     relaxed = C.useFullBox();
     %
     %   A new call replaces any prior certificate selection. Equality wrappers
     %   and orders below the dimension-dependent minimum are rejected.

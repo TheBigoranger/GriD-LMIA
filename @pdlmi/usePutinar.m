@@ -17,7 +17,8 @@ function out = usePutinar(obj, varargin)
     %
     %   Example:
     %     P = pdvar(2, [0 1], "symmetric");
-    %     relaxed = (P >= 0).usePutinar();
+    %     C = P >= 0;
+    %     relaxed = C.usePutinar();
     %
     %   A new call replaces any prior certificate selection. Equality wrappers
     %   and orders below the dimension-dependent minimum are rejected.

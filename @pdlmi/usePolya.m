@@ -17,7 +17,8 @@ function out = usePolya(obj, varargin)
     %
     %   Example:
     %     P = pdvar(2, [0 1], "symmetric");
-    %     relaxed = (P >= 0).usePolya(2);
+    %     C = P >= 0;
+    %     relaxed = C.usePolya(2);
     %
     %   A new call replaces any prior certificate selection rather than
     %   compounding it. Equality wrappers and invalid increments are rejected.
