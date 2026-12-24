@@ -29,8 +29,8 @@ property = A.Degree
 Two-dimensional parentheses indexing selects the same matrix block from every
 known coefficient. `rows` and `columns` may be `:`, matching logical vectors,
 or finite in-range positive integers. `end` resolves against the matrix-payload
-dimensions, and indexing preserves the cells. A function-only source lacks coefficient blocks and
-raises `pdmat:FunctionOnlyAlgebra`.
+dimensions, and indexing preserves the cells. A function-only source has no
+coefficient blocks and raises `pdmat:FunctionOnlyAlgebra`.
 
 ## <span id="pdmat-subsasgn"></span>`subsasgn`
 
@@ -41,14 +41,15 @@ A(rows,columns) = compatiblePdmat
 
 Assignment replaces the same block coefficient-wise. Numeric values must fit
 the indexed shape. A `pdmat` value must have compatible physical bounds and
-coefficient evidence. Alignment preserves the destination grid contract.
+coefficient evidence. Both objects are first aligned to a common grid and degree, so
+assigning a `pdmat` with a finer grid or a higher degree refines or elevates `A`.
 A `pdmat` holds known data only, so assign into a `pdvar` instead of assigning a `pdvar` or `sdpvar` into a `pdmat`.
 
 Unsupported forms raise identifiers that name the failed step.
 
 | Form | Identifier |
 | :--- | :--- |
-| `A(3)` read, a selector outside `:`, in-range integers, or a logical vector of the indexed length | `pdmat:InvalidSubscript` |
+| `A(3)` read, a selector that is not `:`, in-range integers, or a logical vector of the indexed length | `pdmat:InvalidSubscript` |
 | `A(3) = 1`, a subscript count other than two, or an incompatible right-hand side | `pdmat:InvalidAssignment` |
 | `A(1,:) = []` deletion, `A(1,1).Degree = 2` chained assignment, or a `pdvar` or `sdpvar` right-hand side | `pdmat:UnsupportedAssignment` |
 | `A.Degree = 2` property assignment, which bypasses `subsasgn` | `MATLAB:class:SetProhibited` |
@@ -187,9 +188,9 @@ is the stable coefficient-row diagnostic.
 
 ## <span id="pdmat-numArgumentsFromSubscript"></span>`numArgumentsFromSubscript`
 
-MATLAB calls this inherited protocol internally. It returns one so indexed
-`pdmat` values remain scalar objects for chained dot access. The method has an internal indexing role and zero modeling
-options or separate output workflow.
+MATLAB calls this inherited method internally. It returns one, so indexed
+`pdmat` values remain scalar objects for chained dot access. You never need to
+call it yourself.
 
 ## Validation, Limitations, And See Also
 

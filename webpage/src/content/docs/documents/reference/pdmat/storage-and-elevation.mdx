@@ -44,7 +44,8 @@ cellSubscripts = cells(A)
 
 Returns `A.ncell() × A.npar()` physical-cell subscript rows, with earlier axes
 varying more slowly. These rows are addresses of the physical cells highlighted
-in the left and right grids above. Bernstein-label enumeration uses `labels()`.
+in the left and right grids above. They do not enumerate Bernstein labels. Use
+`lbls()` for that.
 
 ## <span id="pdmat-coeffs"></span>`coeffs`
 
@@ -55,8 +56,9 @@ entryCoefficients = coeffs(A(rowIndex,columnIndex),cellSubscript)
 
 Returns the known numeric coefficient row for one physical cell. `cellSubscript`
 must contain one finite, in-range positive integer per parameter. Failures use
-`pdbase:InvalidCellSubs`. A function-only `pdmat` has an empty placeholder
-in place of coefficient evidence. Use [`evaluate`](/GriD-LMIA/documents/reference/pdmat/evaluate/)
+`pdbase:InvalidCellSubs`. A function-only `pdmat` has no coefficient evidence.
+Its coefficient storage holds only placeholder zeros, so use
+[`evaluate`](/GriD-LMIA/documents/reference/pdmat/evaluate/)
 for that source.
 
 In the figure, this call selects one `LocalValues{c₁}...{cₙ}` branch. A shared
@@ -87,8 +89,9 @@ parameterCount = npar(A)
 ```
 
 `ncell` counts physical tensor cells, `ncoeff` returns
-`prod(Degree+1)`, and `npar` counts grid vectors. Matrix-entry counts come from
-`MatrixSize`. In the figure these are, respectively, the number of selectable
+`prod(Degree+1)`, and `npar` counts grid vectors. None of them counts matrix
+entries. Use `MatrixSize` for that. In the figure these are, respectively, the
+number of selectable
 hypercubes, the number of labels in the selected cell lattice, and the number
 of independent grid axes.
 

@@ -6,8 +6,8 @@ description: Plot pdmat matrix entries over one or two grid dimensions.
 import ParameterCurveDiagram from "../../../../../components/ParameterCurveDiagram.astro";
 
 export const plotSeries = [
-  { label: "A₁₁(ρ)", path: "M58 180 C180 208 286 66 420 120 S568 184 680 58", tone: "first" },
-  { label: "A₁₂(ρ)", path: "M58 74 C190 170 288 194 408 138 S565 65 680 142", tone: "second" },
+  { label: "A₁₁(ρ)", path: "M58 208 L680 58", tone: "first" },
+  { label: "A₁₂(ρ)", path: "M58 58 Q369 208 680 58", tone: "second" },
 ];
 
 <nav class="manual-trail">
@@ -23,7 +23,7 @@ export const plotSeries = [
 Parameter and local-coordinate symbols follow the
 [global notation](/GriD-LMIA/documents/math/notation/#grids-cells-and-local-coordinates).
 
-<ParameterCurveDiagram series={plotSeries} label="Linear and quadratic pdmat entries plotted across rho" caption="plot samples represented matrix entries over the physical parameter interval; each visible curve remains tied to its matrix index." />
+<ParameterCurveDiagram series={plotSeries} label="Linear and quadratic pdmat entries plotted across rho" caption="plot samples the matrix entries over the parameter interval and draws one curve for each entry." />
 
 ## Purpose
 
@@ -33,6 +33,7 @@ Sample a `pdmat` object through `evaluate` and plot each matrix entry over one o
 
 ```matlab
 h = plot(A)
+h = plot(A, dims)
 h = plot(A, SamplesPerCell=n)
 h = plot(A, dims, SamplesPerCell=n)
 h = plot(A, ..., RateVertex=k)
@@ -44,7 +45,7 @@ h = plot(A, ..., Name, Value)
 | Input | Description |
 | :--- | :--- |
 | `A` | A `pdmat` object. |
-| `dims` | One or two positive parameter indices. Defaults to `1` for scalar objects and `[1 2]` for multi-parameter objects. |
+| `dims` | One or two positive parameter indices. Defaults to `1` for one-parameter objects and `[1 2]` for objects with more parameters. |
 | `SamplesPerCell` | Positive integer scalar. Default is `15`. |
 | `RateVertex` | One-based stored rate row. Rate-row objects default to row one. Ordinary data reject this option. |
 | `Name, Value` | Additional plotting arguments passed to MATLAB `plot` or `surf`. |
@@ -53,23 +54,28 @@ h = plot(A, ..., Name, Value)
 
 `h` is a graphics object array, one entry per matrix payload element.
 
-For explicit rate rows, select the stored vertex inside the plotting call:
-
-```matlab
-A = pdmat([0 1], {0, 2}, Degree=1, RateBounds=[-1 2]);
-D = rhodiff(A);
-plot(D, RateVertex=2, SamplesPerCell=20, LineWidth=2);
-```
+For explicit rate rows, `RateVertex` selects the stored vertex inside the plotting call, as in
+the [derivative example](#a-derivative).
 
 ## Examples
 
-### One-Dimensional Matrix Entries
+### Curves, Cells, And Coefficients
+
+`plot` draws the function. Adding the cell borders and the coefficients takes a
+short loop, and the picture then also shows the numbers that the coefficient test uses.
 
 ```matlab
-A = pdmat({[-1 1]}, @(rho) [rho, rho.^2]);
-h = plot(A, SamplesPerCell=80, LineWidth=2);
+A = pdmat([-1 -0.5 0.5 1], @(rho) [rho, rho.^2], Degree=2);
+h = plot(A, SamplesPerCell=40, LineWidth=2);
+legend off, hold on
+nodes = A.GridInfo.Vectors{1};
+xline(nodes, ":")
+for c = 1:A.ncell()
+    plot(linspace(nodes(c), nodes(c+1), 3), cell2mat(A.coeffs(c).'), "s")
+end
 handleCount = numel(h)
 sampleCount = numel(h(1).XData)
+middleCell = cell2mat(A.coeffs(2).')
 ```
 
 ```text
@@ -77,78 +83,134 @@ handleCount =
      2
 
 sampleCount =
-    81
+   121
+
+middleCell =
+   -0.5000    0.2500
+         0   -0.2500
+    0.5000    0.2500
 ```
 
-![One-dimensional pdmat plot showing rho and rho squared entries](/GriD-LMIA/plots/pdmat-plot-1d.png)
+<figure class="diagram-frame plot-figure">
+  <div class="plot-figure__card">
+    <img src="/GriD-LMIA/plots/pdmat-plot-1d.png" width="1041" height="653" loading="lazy" alt="Two entries over rho1 from -1 to 1 on three cells with borders at -0.5 and 0.5. The solid line is the entry rho1 and the dashed parabola is the entry rho1 squared. Squares mark the degree-two coefficients. On the middle cell the parabola touches zero while its middle coefficient lies below it at -0.25." />
+  </div>
+  <figcaption>
 
-The linear and quadratic entries show that one graphics handle is returned for
-each matrix payload entry.
+The two entries of $A=[\rho_1,\ \rho_1^2]$ on three cells, separated by dotted lines.
+Squares are the degree-two coefficients. Labels and line styles were added for the picture.
+[Open the plot in full size](/GriD-LMIA/plots/pdmat-plot-1d.png).
 
-### Two-Dimensional Surface
+  </figcaption>
+</figure>
+
+There is one graphics handle for each matrix entry, and $3\cdot40+1=121$ samples per curve.
+On the middle cell the coefficients of $\rho_1^2$ are $(0.25,-0.25,0.25)$. The coefficient
+test for $\rho_1^2\ge0$ therefore fails there, although the curve is nonnegative. A node
+at $0$ removes the failure: the coefficients on $[-0.5,0]$ and $[0,0.5]$ are $(0.25,0,0)$ and
+$(0,0,0.25)$. The [primer](/GriD-LMIA/documents/math/primer/) explains this gap.
+
+### A Surface Over Two Parameters
+
+The returned handles accept the usual surface properties. Here the height sets the shade.
 
 ```matlab
-A = pdmat({[-1 1], [0 2]}, ...
+A = pdmat({[-1 0 1], [0 1 2]}, ...
     @(rho1, rho2) 1 + rho1.^2 + 0.5*rho2 + rho1.*rho2);
-h = plot(A, [1 2], SamplesPerCell=45, ...
-    EdgeColor="none", FaceAlpha=0.78);
-surfaceSize = size(h(1).XData)
-faceAlpha = h(1).FaceAlpha
+h = plot(A, SamplesPerCell=8, FaceAlpha=1);
+h.FaceColor = "interp";
+legend off, view(-35, 28)
+surfaceSize = size(h.XData)
+largestValue = max(h.ZData, [], "all")
 ```
 
 ```text
 surfaceSize =
-    46    46
+    17    17
 
-faceAlpha =
-    0.7800
+largestValue =
+     5
 ```
 
-![Two-dimensional scalar pdmat surface over rho one and rho two](/GriD-LMIA/plots/pdmat-plot-2d.png)
+<figure class="diagram-frame plot-figure">
+  <div class="plot-figure__card">
+    <img src="/GriD-LMIA/plots/pdmat-plot-2d.png" width="1573" height="975" loading="lazy" alt="Shaded surface over rho1 from -1 to 1 and rho2 from 0 to 2. Thick lines at rho1 = 0 and rho2 = 1 cut it into four cells, each with an eight by eight mesh. The surface is curved along rho1, straight along rho2, and rises to its largest value 5 at rho1 = 1, rho2 = 2." />
+  </div>
+  <figcaption>
 
-The scalar surface includes both a quadratic term and a mixed term. `plot`
-uses the selected grid axes as the two displayed dimensions.
+The scalar function $1+\rho_1^2+\tfrac12\rho_2+\rho_1\rho_2$ on four cells. The thin mesh
+shows the $8$ samples per cell and direction. The thick cell borders were added for the picture.
+[Open the plot in full size](/GriD-LMIA/plots/pdmat-plot-2d.png).
 
-### Two-Dimensional Matrix-Valued Surface
+  </figcaption>
+</figure>
+
+Two cells with $8$ samples each give $2\cdot8+1=17$ points in each direction.
+
+### Several Entries Over Two Parameters
+
+Every matrix entry becomes its own surface.
 
 ```matlab
 A = pdmat({[-1 1], [0 2]}, @(rho1, rho2) [ ...
     1 + 0.8*rho1 + 0.25*rho2; ...
     1 - 0.8*rho1 + 0.25*rho2]);
-h = plot(A, [1 2], SamplesPerCell=45, ...
-    EdgeColor="none", FaceAlpha=0.62);
-set(h(1), "FaceColor", [35 86 125]/255)
-set(h(2), "FaceColor", [0.55 0.55 0.55])
-legend(h, ["A(1,1)", "A(2,1)"], ...
-    "Location", "eastoutside")
+h = plot(A, SamplesPerCell=10, FaceAlpha=0.9);
+view(-28, 24)
+handleCount = numel(h)
 crossValue = A.evaluate([0 1]);
 leftValue = A.evaluate([-1 1]);
 rightValue = A.evaluate([1 1]);
 crossingError = abs(crossValue(1) - crossValue(2))
 ordering = [leftValue(1) < leftValue(2), ...
     rightValue(1) > rightValue(2)]
-handleCount = numel(h)
 ```
 
 ```text
+handleCount =
+     2
+
 crossingError =
      0
 
 ordering =
   1×2 logical array
    1   1
-
-handleCount =
-     2
 ```
 
-![Two intersecting entry surfaces from a two-by-one two-parameter pdmat object, with an outside legend](/GriD-LMIA/plots/pdmat-plot-2d-matrix.png)
+<figure class="diagram-frame plot-figure">
+  <div class="plot-figure__card">
+    <img src="/GriD-LMIA/plots/pdmat-plot-2d-matrix.png" width="1633" height="976" loading="lazy" alt="Two intersecting planes, the entries of a two-by-one two-parameter pdmat object. The blue plane A(1,1) rises with rho1, the light gray plane A(2,1) falls, and they meet along the thick line rho1 = 0." />
+  </div>
+  <figcaption>
 
-The two entries are equal for every $\rho_2$ along $\rho_1=0$. Their ordering
-reverses on opposite sides: the first entry is lower for $\rho_1<0$ and higher
-for $\rho_1>0$. The intersection is therefore part of the represented matrix
-function in place of a visual offset. The legend stays outside the axes and
-keeps both surfaces visible.
+The two entries of a $2$-by-$1$ matrix function, equal along the thick line $\rho_1=0$.
+Colors, labels, and the line were added for the picture.
+[Open the plot in full size](/GriD-LMIA/plots/pdmat-plot-2d-matrix.png).
+
+  </figcaption>
+</figure>
+
+The first entry is the lower one for $\rho_1<0$ and the upper one for $\rho_1>0$. The
+printed checks confirm both the crossing and the change of order at $\rho_2=1$.
+
+### A Derivative
+
+An object with rate rows is drawn for one rate vertex at a time. The listing draws the derivative of a three-node
+table for the largest rate, which is $2\cdot3=6$ on the first cell and $2\cdot(-1)=-2$ on
+the second.
+
+```matlab
+A = pdmat([0 1 2], {0, 3, 2}, Degree=1, RateBounds=[-1 2]);
+D = rhodiff(A);
+h = plot(D, RateVertex=2, LineWidth=2);
+slopes = unique(h.YData)
+```
+
+```text
+slopes =
+    -2     6
+```
 
 ## Validation And Errors
 

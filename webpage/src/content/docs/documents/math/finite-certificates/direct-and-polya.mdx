@@ -14,9 +14,11 @@ import PolyaLadder from "../../../../../components/PolyaLadder.astro";
   <span>Direct And Pólya</span>
 </nav>
 
-<CertificateSpectrum selected="direct" />
+<CertificateSpectrum selected={["direct", "polya"]} />
 
-Both methods use the sign-normalized positive target
+Direct tests the signs of the Bernstein coefficients of a polynomial, and Pólya repeats the same test after it rewrites the polynomial at a higher degree. Neither adds unknowns to your model. If Bernstein coefficients are new to you, read [Splines And Bernstein Polynomials From Scratch](/GriD-LMIA/documents/math/primer/) first.
+
+Both methods work on the target that must be positive semidefinite. For `F <= 0` it is the negated residual:
 
 $$
 \begin{aligned}
@@ -29,8 +31,7 @@ C^{(\vect c)}&=-\mathcal C^{(\vect c)}.
 \end{aligned}
 $$
 
-The stored rate rows have already been stacked, so the certificate notation
-uses the stored-row index directly.
+A residual with a parameter rate stores one such polynomial for each vertex of the rate box, and every one of them is tested.
 
 ## Direct
 
@@ -43,12 +44,13 @@ C^{(\vect c)}[\vect i]&\succeq0,\\
 \end{aligned}
 $$
 
-Nonnegative Bernstein basis functions sum to one, so this condition implies
-$S^{(\vect c)}(\vect\alpha)\succeq0$ on the unit cell. It is the
+The Bernstein basis functions are nonnegative and sum to one, so this condition implies
+$S^{(\vect c)}(\vect\alpha)\succeq0$ on the unit cell. Direct is the
 default `pdlmi` state.
+
 The theoretical target is strict,
-$S^{(\vect c)}(\vect\alpha)\succ0$. The software constraints are
-non-strict and require an explicit
+$S^{(\vect c)}(\vect\alpha)\succ0$, but the software constraints are
+non-strict. They require an explicit
 $S^{(\vect c)}-\varepsilon I\succeq0$ margin when strictness is needed.
 
 ```matlab
@@ -56,26 +58,38 @@ L = residual <= 0;
 constraints = L.toYalmip();
 ```
 
-This path uses coefficient tests. The caller writes every margin and solver call.
+The exported constraints are the coefficient tests. The package adds no margin and does not call the solver, so you write both yourself.
 
 ## Pólya Elevation
 
-### The Classical Theorem
+Pólya rewrites the same polynomial with more Bernstein coefficients and runs the Direct test again. The new coefficients lie closer to the polynomial, so a positive polynomial can pass after a few steps.
 
-Pólya's theorem concerns a homogeneous polynomial $F(\lambda_0,\ldots,\lambda_q)$ of degree $D$ that is strictly positive on the simplex $\{\lambda\ge0:\lambda_0+\cdots+\lambda_q=1\}$. For every such $F$ there is an integer $N_0$ such that, for every $N\ge N_0$, all coefficients of $(\lambda_0+\cdots+\lambda_q)^{N}F(\lambda)$ are positive. Powers and Reznick give an explicit $N_0$. It grows as the minimum of $F$ on the simplex shrinks relative to the coefficient magnitudes, so a polynomial that nearly touches zero needs a large $N_0$.
+### Worked Example: Increment Two Fails, Increment Three Succeeds
 
-One box coordinate is a one-dimensional simplex. Write $\lambda_0=1-\alpha$ and $\lambda_1=\alpha$, so $\lambda_0+\lambda_1=1$. A Bernstein expansion $p(\alpha)=\sum_{k=0}^{n}b_kB_k^{n}(\alpha)$ agrees on the simplex with the binary form $\sum_{k=0}^{n}b_k\binom{n}{k}\lambda_0^{n-k}\lambda_1^{k}$. Hence a scalar polynomial that is strictly positive on $[0,1]$ has all elevated coefficients positive at some finite increment. For several parameters or matrix residuals the package multiplies by the same factor on every box coordinate and a fixed increment gives a sufficient condition only.
+Take $p(\alpha)=\alpha^2-\alpha+0.31=(\alpha-\frac12)^2+0.06$, which is positive everywhere. Its Bernstein coefficients at degree two are $(0.31,-0.19,0.31)$, so Direct fails.
+
+Raising the degree from $M$ to $M+1$ averages neighboring coefficients:
+
+$$
+\tilde C[k]=\frac{k}{M+1}C[k-1]+\left(1-\frac{k}{M+1}\right)C[k],\qquad k=0,\ldots,M+1 .
+$$
+
+Terms with a label outside $0,\ldots,M$ have weight zero. From degree two to three, the second coefficient becomes $\frac13(0.31)+\frac23(-0.19)=-\frac7{300}\approx-0.0233$. It is still negative, so repeat the step.
+
+<PolyaLadder c={0.31} increments={[0, 1, 2, 3]} />
+
+The total number of added degrees is the increment $d$. The test fails for $d=0,1,2$ and passes for $d=3$ with a smallest coefficient of $0.01$, where it has $6$ coefficient constraints and no extra unknowns. The failure at $d=2$ was inconclusive, because the polynomial is the same in every panel.
 
 ### Elevated Coefficients
 
-For a direction-wise increment $\vect d=(d_1,\ldots,d_\ell)\in\mathbb N_0^{\ell}$, multiply the representation by the identity
+In several parameters the increment $\vect d=(d_1,\ldots,d_\ell)$ may differ by parameter. Multiply the target by
 
 $$
 \prod_{s=1}^{\ell}
-[\alpha_s+(1-\alpha_s)]^{d_s}=1.
+[\alpha_s+(1-\alpha_s)]^{d_s}=1
 $$
 
-Regrouping the products of basis functions gives exact degree elevation from $\vect M$ to $\vect M+\vect d$. The elevated coefficients are
+and collect the Bernstein functions of degree $\vect M+\vect d$. The polynomial is unchanged, and its new coefficients are
 
 $$
 \tilde C^{(\vect c)}[\vect k]
@@ -84,7 +98,7 @@ E_{\vect M+\vect d\leftarrow\vect M}[\vect k,\vect i]\,
 C^{(\vect c)}[\vect i],
 $$
 
-for $\vect k\in\prod_{s=1}^{\ell}\{0,\ldots,M_s+d_s\}$, where the weight is the sparse elevation operator of [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation),
+for $\vect k\in\prod_{s=1}^{\ell}\{0,\ldots,M_s+d_s\}$. The weights are those of [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation),
 
 $$
 E_{\vect M+\vect d\leftarrow\vect M}[\vect k,\vect i]
@@ -93,27 +107,18 @@ E_{\vect M+\vect d\leftarrow\vect M}[\vect k,\vect i]
 {\binom{M_s+d_s}{k_s}},
 $$
 
-and $\binom{d_s}{k_s-i_s}=0$ unless $0\le k_s-i_s\le d_s$. For each $\vect k$ the weights are nonnegative and sum to one over $\vect i$. Every elevated coefficient is therefore a convex combination of the original coefficients. Direct implies Pólya for every increment, and a test that passes at increment $\vect d$ also passes at every componentwise larger increment. The price is the coefficient count $\prod_{s=1}^{\ell}(M_s+d_s+1)$ per cell and rate row. Pólya then applies the Direct coefficient test to $\tilde C^{(\vect c)}[\vect k]$.
+and $\binom{d_s}{k_s-i_s}=0$ unless $0\le k_s-i_s\le d_s$. For each $\vect k$ the weights are nonnegative and sum to one, so every new coefficient is a weighted average of the old ones. A target that passes Direct therefore passes Pólya for every increment, and a target that passes at $\vect d$ also passes at every componentwise larger increment. The price is the number of constraints, $\prod_{s=1}^{\ell}(M_s+d_s+1)$ for each cell and rate row.
 
 ```matlab
 selected = L.usePolya(d);
 constraints = selected.toYalmip();
 ```
 
-The residual polynomial is unchanged. Reapplying a selector rebuilds from the
-stored original residual $\mathcal F$. Each certificate choice replaces the previous state. Call `useDirect` to return a relaxed wrapper to the default.
-
-### Worked Example: Level Two Fails, Level Three Succeeds
-
-Take $p(\alpha)=\alpha^2-\alpha+0.31=(\alpha-\frac12)^2+0.06$, which is strictly positive. Its degree-two Bernstein coefficients are $(0.31,-0.19,0.31)$, and repeated elevation with $\hat C[k]=\frac{k}{n+1}C[k-1]+\left(1-\frac{k}{n+1}\right)C[k]$ gives the rows below. The levels $d=0,1,2$ fail, and $d=3$ succeeds with $6$ coefficient constraints and zero auxiliary variables. A failure at $d=2$ says only that this sufficient certificate is inconclusive, because the same polynomial is certified one level higher. The polynomial $p$ is unchanged in every row.
-
-<PolyaLadder c={0.31} increments={[0, 1, 2, 3]} />
-
-Two pieces of arithmetic explain the table. The power coefficients of $p$ are $(0.31,-1,1)$, and the power-to-Bernstein conversion gives the middle coefficient $0.31-\frac12=-0.19$. The level $d=3$ has minimum $0.01$ at its two middle labels, so the Direct test passes with a margin of $0.01$.
+Each selector call starts again from the residual stored in `L`, so a new choice replaces the previous one. Call `useDirect` to return to the default.
 
 ### Worked Example: Anisotropic Increment
 
-An increment may differ by direction, and the cheapest effective one depends on where the negative coefficient sits. Take two parameters with $\vect M=(2,1)$ and $p(\alpha_1,\alpha_2)=\alpha_1^2-\alpha_1+0.35+0.5\alpha_2$. The coefficient rows by $i_2$ are
+The cheapest increment that works depends on where the negative coefficient sits. Take two parameters with $\vect M=(2,1)$ and $p(\alpha_1,\alpha_2)=\alpha_1^2-\alpha_1+0.35+0.5\alpha_2$. The coefficient rows by $i_2$ are
 
 $$
 i_2=0:\ (0.35,\,-0.15,\,0.35),
@@ -121,7 +126,7 @@ i_2=0:\ (0.35,\,-0.15,\,0.35),
 i_2=1:\ (0.85,\,0.35,\,0.85).
 $$
 
-Elevating direction two leaves every face coefficient unchanged, since $\hat C[i_1,0]=C[i_1,0]$, so the negative entry on the face $i_2=0$ survives every increment $(0,d_2)$. Elevating direction one acts on that row exactly as in the one-parameter example.
+Elevating direction two leaves every face coefficient unchanged, since $\tilde C[i_1,0]=C[i_1,0]$, so the negative entry on the face $i_2=0$ survives every increment $(0,d_2)$. Elevating direction one averages inside that row. Its second coefficient becomes $\frac13(0.35)+\frac23(-0.15)=\frac1{60}$, so one step is enough. The row is the [tiny example of the Certificate Map](/GriD-LMIA/documents/math/sos-certificates/#a-tiny-example-positive-polynomial-failed-direct-test).
 
 | $\vect d$ | Degree $\vect M+\vect d$ | Constraints | Minimum | Result |
 | :-: | :-: | :-: | :-: | :-: |
@@ -132,36 +137,29 @@ Elevating direction two leaves every face coefficient unchanged, since $\hat C[i
 | $(1,1)$ | $(3,2)$ | 12 | $\frac{1}{60}$ | succeeds |
 | $(2,0)$ | $(4,1)$ | 10 | $\frac{1}{60}$ | succeeds |
 
-The increment $(1,0)$ yields the rows $(\frac{7}{20},\frac{1}{60},\frac{1}{60},\frac{7}{20})$ and $(\frac{17}{20},\frac{31}{60},\frac{31}{60},\frac{17}{20})$. It uses $8$ constraints, while the uniform shorthand $\vect d=(1,1)$ uses $12$. Spending the increment in the direction that holds the negative coefficient certifies the residual with fewer constraints.
-## Ordered Preallocation And Assembly
+The increment $(1,0)$ yields the rows $(\frac{7}{20},\frac{1}{60},\frac{1}{60},\frac{7}{20})$ and $(\frac{17}{20},\frac{31}{60},\frac{31}{60},\frac{17}{20})$. It uses $8$ constraints, while the uniform shorthand $\vect d=(1,1)$ uses $12$. Elevating only the direction that holds the negative coefficient therefore certifies the residual with fewer constraints.
 
-Direct and Pólya first determine the target tensor degree and the exact number of coefficient constraints. The implementation preallocates that many cells, then fills them in physical-cell, rate-row, and local-label order. Pólya builds one numeric elevation plan for each compatible degree pair and applies it before the sign constraints are stored. This removes repeated structural discovery while retaining the established order seen by `toYalmip`.
+## Theory Background: Pólya's Theorem
 
-The optimized path preserves represented functions, existing YALMIP variables,
-certificate families, constraint order, PSD block dimensions, and cone
-partition, apart from ordinary floating-point summation differences. Direct
-and Pólya use coefficient tests, so their reusable data consist of numeric
-label and elevation maps.
+This optional section explains the name and what happens for large increments.
+
+Pólya's theorem concerns a homogeneous polynomial $F(\lambda_0,\ldots,\lambda_q)$, that is, one whose terms all have the same degree. Suppose that $F$ is strictly positive on the simplex $\{\lambda\ge0:\lambda_0+\cdots+\lambda_q=1\}$. Then there is an integer $N_0$ such that, for every $N\ge N_0$, all coefficients of $(\lambda_0+\cdots+\lambda_q)^{N}F(\lambda)$ are positive. Powers and Reznick give an explicit $N_0$, which grows as the minimum of $F$ on the simplex shrinks relative to the coefficients. A polynomial that nearly touches zero therefore needs a large increment.
+
+A cell coordinate fits this setting with $\lambda_0=1-\alpha$ and $\lambda_1=\alpha$, because $\lambda_0+\lambda_1=1$. A Bernstein expansion $p(\alpha)=\sum_{k=0}^{M}b_kB_k^{M}(\alpha)$ equals the homogeneous polynomial $\sum_{k=0}^{M}b_k\binom{M}{k}\lambda_0^{M-k}\lambda_1^{k}$. Hence a scalar polynomial that is strictly positive on $[0,1]$ passes at some finite increment. In every case one fixed increment is a sufficient test only.
 
 ## When To Use Each
 
-Start with Direct. If a coarse representation has an unfavorable coefficient
-even though the target appears positive, try a modest direction-wise
-$\vect d$, refine a sensitive grid axis, or enlarge decision degree
-$\vect m$. These are separate operations and
-should be recorded separately.
+Start with Direct. If it fails, try an increment of one or two in the parameter that holds the negative coefficients. The [Certificate Map](/GriD-LMIA/documents/math/sos-certificates/#which-certificate-next) lists the steps after that.
 
 ## Failure Interpretation
 
-Failure at one coefficient degree or Pólya increment is inconclusive for the
-continuous inequality. The ladder above shows that the increment needed for a fixed polynomial can exceed two, so repeat the test at a larger $\vect d$ before changing the grid. Likewise, `diagnostics.problem ~= 0` makes the objective
-unavailable and remains inconclusive about infeasibility.
+A failure at one increment is inconclusive for the inequality on the cell. The example above needs $d=3$, and other positive polynomials need more. When `sol.problem` is nonzero, you cannot rely on the value of the objective.
 
 ## Limitations
 
-Both methods remain sufficient coefficient tests. Pólya can increase the number
-of coefficient constraints quickly with dimension. The caller selects the
-increment. Equality assembly is direct-only.
+Both methods are sufficient coefficient tests and in general not necessary. You select the Pólya increment,
+which can increase the number of coefficient constraints quickly as the dimension grows.
+Equality constraints accept Direct only, so you cannot use Pólya for them.
 
 ## Further Reading
 

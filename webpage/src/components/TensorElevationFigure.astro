@@ -35,9 +35,9 @@ const lattice = (values: number[], degree: number[], axis: number) =>
 ---
 
 <DiagramFrame
-  class="tensor-elevation"
+  class="tensor-elevation not-content"
   label="Two-parameter degree elevation, one axis at a time"
-  caption="Thick target nodes copy a source coefficient and dashed target nodes average two source neighbors, so the polynomial is unchanged while the lattice gains coefficients."
+  caption="Raising the first degree from 1 to 2. Thick boxes copy a coefficient. Dashed boxes average their left and right neighbors. The function stays the same and has six coefficients instead of four."
 >
   <div class="stages">
     {stages.map((stage, index) => (
@@ -55,7 +55,7 @@ const lattice = (values: number[], degree: number[], axis: number) =>
               <span class:list={["node", { source: stage.axis < 0, mixed: node.averaged }]}>{format(node.value)}</span>
             ))}
           </div>
-          <p class="axes" aria-hidden="true">columns i₁ = 0 to {stage.degree[0]}, rows i₂ = {stage.degree[1]} down to 0</p>
+          <p class="axes" aria-hidden="true">Left to right: i₁ = 0 to {stage.degree[0]}. Bottom to top: i₂ = 0 to {stage.degree[1]}.</p>
         </section>
       </>
     ))}
@@ -71,7 +71,7 @@ const lattice = (values: number[], degree: number[], axis: number) =>
   .node.source { border-width: 1px; }
   .node:not(.source) { border-width: 3px; border-style: solid; border-color: var(--diagram-result); background: color-mix(in srgb, var(--diagram-result) 10%, var(--sl-color-bg)); font-weight: 700; }
   .node.mixed { border-width: 2px; border-style: dashed; border-color: var(--diagram-contribution); background: color-mix(in srgb, var(--diagram-contribution) 10%, var(--sl-color-bg)); }
-  .axes { margin: 0.3rem 0 0; color: var(--sl-color-gray-2); font-size: 0.7rem; }
+  .axes { margin: 0.3rem 0 0; color: var(--sl-color-gray-2); font-size: 0.78rem; }
   .arrow { display: grid; justify-items: center; color: var(--sl-color-text-accent); font-size: 0.75rem; }
   .arrow::after { content: "→"; font-size: 1.4rem; line-height: 1; }
   @media (max-width: 760px) {

@@ -60,14 +60,14 @@ and behavior.
 
 ## Current Boundaries
 
-- Function-only `pdmat` objects that omit explicit Bernstein evidence evaluate
-  exactly and remain in function-evaluation workflows. Coefficient-backed
-  objects support coefficient algebra, differentiation, tables, and inequalities.
+- Function-only `pdmat` objects, which have no explicit Bernstein coefficients,
+  evaluate exactly but do not support coefficient algebra, differentiation,
+  tables, or inequalities. Coefficient-backed objects support all four.
 - Ordinary one-row operands broadcast over explicit rate rows. Two rate-row
   operands require matching grids and rate boxes. Multiplication supports
   rate rows on at most one side.
-- `pdmat` stores known numeric data only. Decision variables belong to [`pdvar`](/GriD-LMIA/documents/reference/pdvar/).
-- Plotting and `bernTable` output are diagnostics. Solver-facing behavior begins with comparison assembly.
+- `pdmat` stores known numeric data only and cannot hold decision variables. For those, use [`pdvar`](/GriD-LMIA/documents/reference/pdvar/).
+- Plotting and `bernTable` output are diagnostics and create no solver constraints. Use a comparison to build constraints.
 
 ## See Also
 

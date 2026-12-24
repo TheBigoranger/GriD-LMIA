@@ -19,8 +19,9 @@ import CellStorageDiagram from "../../../../../components/CellStorageDiagram.ast
 
 ## Inherited Properties
 
-`pdmat` and `pdvar` inherit the following private-set public properties. Users
-may inspect them, while constructors and algebra methods own updates that keep
+`pdmat` and `pdvar` inherit the following private-set public properties. You may
+inspect them, but you cannot assign to them. Only constructors and algebra
+methods update them, which keeps
 metadata and coefficients consistent.
 
 | Property | Meaning |
@@ -29,7 +30,7 @@ metadata and coefficients consistent.
 | `MatrixSize` | Always-two-dimensional `[rows columns]` payload size. |
 | `Degree` | Direction-wise Bernstein degree stored as a `1 × npar` row. |
 | `LocalValues` | Nested physical-cell tree. Each leaf is an ordinary coefficient row or a derivative rate-row table. |
-| `Continuity` | Direction-wise proven lower bounds: `-1` means value continuity is unproved, a nonnegative integer gives the guaranteed derivative order, and `Inf` denotes polynomial continuation. |
+| `Continuity` | Direction-wise proven lower bounds: `-1` means value continuity is not proven, a nonnegative integer gives the guaranteed derivative order, and `Inf` denotes polynomial continuation. |
 | `IsContinuous` | Dependent logical scalar `all(Continuity >= 0)`. |
 | `ContainsDecision` | Whether payloads contain YALMIP decision dependence. |
 | `NumRateRows` | Exact number of explicit stored rate rows. Ordinary data, including `RateBounds`-only metadata, reports `0`. |

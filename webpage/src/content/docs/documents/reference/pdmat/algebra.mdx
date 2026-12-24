@@ -22,7 +22,7 @@ import { Aside } from "@astrojs/starlight/components";
   <span>Algebra</span>
 </nav>
 
-Every operation acts on the matrix payload stored at each local Bernstein label. The returned `pdmat` preserves known-data semantics and exposes the aligned grid, degree, and payload shape through its properties.
+Every operation acts on the matrix payload stored at each local Bernstein label. The returned `pdmat` is again known data, and its properties show the aligned grid, degree, and payload shape.
 
 ## Numeric Constants And Zero Operations
 
@@ -73,7 +73,7 @@ products, concatenation, block assembly, and assignment propagate
 componentwise minima. Numeric constants carry infinite order. Unary matrix
 operations and block selection retain the source bound. Reconstructed
 coefficients with a propagated `-1` are checked for recovered value continuity
-after cancellation or selection. This recovery is limited to order zero,
+after cancellation or selection. This recovery does not go beyond order zero,
 so the stored bound can be weaker than the result's maximal smoothness.
 
 Grid alignment restricts each source cell independently to its subcells. It
@@ -123,7 +123,7 @@ $$
 \left[a_0,\frac{a_0+a_1}{2},a_1\right].
 $$
 
-<MatrixGlyphDiagram before={[["a₀", "½(a₀+a₁)", "a₁"], ["b₀", "b₁", "b₂"]]} after={[["a₀+b₀", "½(a₀+a₁)+b₁", "a₁+b₂"]]} beforeLabel="degree-elevated rows" afterLabel="coefficient sum" caption="Degree elevation changes the representation, not the polynomial; addition then combines aligned local labels." />
+<MatrixGlyphDiagram before={[["a₀", "½(a₀+a₁)", "a₁"], ["b₀", "b₁", "b₂"]]} after={[["a₀+b₀", "½(a₀+a₁)+b₁", "a₁+b₂"]]} beforeLabel="degree-elevated rows" afterLabel="coefficient sum" caption="Degree elevation changes the representation and keeps the polynomial, so addition can combine aligned local labels." />
 
 If compatible operands have different interior nodes, their sorted union is the common refinement. Nodes that differ only by rounding noise, within `8*eps` times the larger absolute outer bound, count as one node, so `0.3` and `0.1+0.2` give one interior node. Grid refinement and degree elevation are independent alignment steps.
 
@@ -164,7 +164,7 @@ ans =
 ```
 
 The represented functions are re-expressed exactly on the sorted-union grid,
-then elevated to the componentwise maximum degree `[1 2]`. The operation uses
+then elevated to the componentwise maximum degree `[1 2]`. Both steps are
 exact coefficient transformations. See
 [Gridding and local coordinates](/GriD-LMIA/documents/math/gridding-and-degree/)
 for physical-cell refinement and
@@ -173,8 +173,9 @@ componentwise coefficient transform.
 
 ### Numerical Addition Explorer
 
-Edit either one-cell coefficient row. The explorer elevates both rows exactly
-to their common degree, then displays and plots the aligned operands and sum.
+`A` starts at degree 2 and `B` at degree 3. Elevation rewrites `A` from
+`[0, 3, 0]` to `[0, 2, 2, 0]` with the same curve, and the two rows then add
+entry by entry. Edit either row to try other degrees.
 
 <AdditionExplorer client:visible />
 
@@ -195,8 +196,9 @@ R = A * X;
 `mtimes` multiplies coefficient-backed functions exactly through their
 Bernstein coefficients. A compatible real affine two-dimensional `sdpvar` may
 also multiply coefficient-backed `pdmat` in either order. That mixed path
-returns `pdvar`, treats the symbolic matrix as parameter independent, and adds
-and reuses exactly the YALMIP decisions already present. On one cell,
+returns `pdvar`, treats the symbolic matrix as parameter independent, and
+adds no new YALMIP decisions. On one cell, define the
+weight of each parameter direction by
 
 $$
 \omega_s(i_s,j_s)
@@ -204,7 +206,7 @@ $$
 {\binom{m_s+n_s}{i_s+j_s}},
 $$
 
-and let the tensor-product weight be
+and the tensor-product weight by
 
 $$
 \Omega(\vect i,\vect j)
@@ -246,8 +248,8 @@ disp(bernTable(K, 1, "oneLine"))
         {[1]}        "(1-α)^2*6 + 2(1-α)α*11 + α^2*20"
 ```
 
-Here the middle Bernstein coefficient is `11 = 0.5*(2*5 + 4*3)`. This is an ordered coefficient
-convolution, which represents the exact polynomial product.
+The middle Bernstein coefficient is `11 = 0.5*(2*5 + 4*3)`. The three coefficients come from an
+ordered convolution and represent the exact polynomial product.
 
 ```matlab
 grid = {[0 1], [10 20]};
@@ -281,8 +283,7 @@ disp(bernTable(K, [1 1], "oneLine"))
 ```
 
 The tensor convolution adds degrees componentwise, so `[1 0]+[0 2]=[1 2]`.
-The zero-degree axes remain valid inputs and enter the planned contraction directly before
-multiplication. The complete coefficient rule is derived in
+The zero-degree axes are valid inputs and enter the planned contraction directly. The complete coefficient rule is derived in
 [Coefficient algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/).
 
 A bare affine `sdpvar` contributes degree zero. Scalar broadcasting and
@@ -318,8 +319,9 @@ mixedDegrees =
 
 ### Numerical Multiplication Explorer
 
-The weighted convolution below uses the same normalized Bernstein rule as
-`pdmat.mtimes` and preserves the written factor order.
+The explorer applies the rule of `pdmat.mtimes` to two scalar rows. The table lists every
+term of each product coefficient. For the starting rows,
+$C[1]=\frac12\cdot1\cdot0+\frac12\cdot3\cdot2=3$.
 
 <MultiplicationExplorer client:visible />
 
@@ -360,8 +362,8 @@ ans = 'pdmat:UnsupportedOperator'
 ```
 
 A zero, `NaN`, infinite, or complex divisor raises `pdmat:InvalidDivisor`.
-Division by an object, a matrix, or a `1 × 1` `pdmat`, and a scalar numerator
-such as `3 / A`, raise `pdmat:UnsupportedOperator`. Use `*` for matrix products.
+Division by an object, a matrix, or a `1 × 1` `pdmat` raises
+`pdmat:UnsupportedOperator`, and so does a scalar numerator such as `3 / A`. Use `*` for matrix products.
 Element-wise `.*` of two objects or of an object with a matrix raises the same
 identifier. A `.*` with a `NaN`, infinite, or complex scalar passes to `mtimes`
 and raises `pdmat:InvalidMultiplication`.
@@ -373,7 +375,7 @@ and raises `pdmat:InvalidMultiplication`.
 - `mtimes` implements matrix multiplication. The public product follows written matrix order.
 - Ordinary one-row operands broadcast across explicit rate rows. Two
   rate-row operands must have exactly matching grids and nonempty matching
-  rate boxes. Explicit preprocessing aligns any chosen rate boxes.
+  rate boxes. The package does not align different rate boxes for you.
 - Multiplication preserves rate rows when only one side has them. Two active
   rate-row tables are rejected even when both are zero. A known rate-row `pdmat` may multiply an ordinary `pdvar` in either order. Ordinary `RateBounds` with zero stored rows remains metadata.
 - Numeric and `pdmat` products return known `pdmat` data with
@@ -383,7 +385,7 @@ and raises `pdmat:InvalidMultiplication`.
 
 ## Unsupported Operations
 
-These maps lack a cell-wise Bernstein meaning, so each call fails explicitly
+These maps are unsupported for gridded objects, so each call fails explicitly
 instead of returning the object unchanged. The identifier prefix is the class of
 the first gridded operand.
 
@@ -411,7 +413,7 @@ ipermute(A, order)
 | <span id="pdmat-permute"></span>`permute` | `permute(A,order)` | `pdmat:UnsupportedOperation` |
 | <span id="pdmat-ipermute"></span>`ipermute` | `ipermute(A,order)` | `pdmat:UnsupportedOperation` |
 
-Division by an object, a matrix, or a `1 × 1` object, a scalar numerator, and `.*` of two objects raise `pdmat:UnsupportedOperator`. A zero, `NaN`, infinite, or complex scalar divisor raises `pdmat:InvalidDivisor`.
+Division by an object, a matrix, or a `1 × 1` object raises `pdmat:UnsupportedOperator`, and so do a scalar numerator and `.*` of two objects. A zero, `NaN`, infinite, or complex scalar divisor raises `pdmat:InvalidDivisor`.
 
 Build a `pdlmi` with `<=`, `>=`, or `==` for comparisons. For `kron`, `permute`,
 and `circshift`, assemble the matrix payload with the supported structural
@@ -447,7 +449,7 @@ ipermute pdmat:UnsupportedOperation
 
 ## Function-Only Evidence Boundary
 
-Omitting `Degree` creates function-only known data. Exact evaluation, plotting, inspection, unary `+`, and `squeeze` remain available. Coefficient arithmetic rejects `F+0`, `F-F`, `0*F`, and `F==F` before shortcuts. Explicit valid `Degree` retains supported coefficient algebra.
+Omitting `Degree` creates function-only known data. Exact evaluation, plotting, inspection, unary `+`, and `squeeze` remain available. Coefficient arithmetic rejects `F+0`, `F-F`, `0*F`, and `F==F` before any shortcut applies. With a valid explicit `Degree`, the supported coefficient algebra is available.
 
 ```matlab
 F = pdmat([0 1], @(rho) 1+rho);

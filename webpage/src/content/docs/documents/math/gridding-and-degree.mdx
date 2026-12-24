@@ -1,35 +1,103 @@
 ---
 title: Gridding And Local Coordinates
-description: Tensor grids, physical cells, forward pullbacks, and the distinction between grid density and polynomial degree.
+description: How a parameter box is cut into cells, how a point gets its local coordinate, and why the grid and the polynomial degree are separate choices.
 ---
 
-import CellStorageDiagram from "../../../../components/CellStorageDiagram.astro";
 import GridPartitionFigure from "../../../../components/GridPartitionFigure.astro";
 import TensorTraversalExplorer from "../../../../components/TensorTraversalExplorer.tsx";
 
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <a href="/GriD-LMIA/documents/#coordinates-and-bernstein">Coordinates And Bernstein</a>
+  <a href="/GriD-LMIA/documents/#learn">Learn</a>
   <span>/</span>
   <span>Gridding And Local Coordinates</span>
 </nav>
 
-This overview keeps the original route while moving detailed coefficient
-operations to [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/).
-The physical grid and the local Bernstein degree are independent modeling
-choices.
+This page shows how to cut a parameter range into pieces and how to locate a
+point inside one piece.
+
+Take the grid $\{0,0.5,1\}$ and a function $P$ with the values $0.7$, $0.8$, and
+$0.35$ at these points, joined by straight segments. To find $P(0.6)$, notice
+that $0.6$ lies in the second piece $[0.5,1]$, at the fraction
+$\alpha=(0.6-0.5)/0.5=0.2$ of its length. On a straight segment the value at this
+fraction is a weighted average of the two end values, so
+$P(0.6)=0.8\cdot0.8+0.2\cdot0.35=0.71$.
+
+```matlab
+P = pdmat([0 0.5 1], {{0.7, 0.8}, {0.8, 0.35}}, Degree=1);
+P.evaluate(0.6)
+```
+
+```text
+ans =
+    0.7100
+```
+
+| Word | Meaning | In this example |
+| :--- | :--- | :--- |
+| Node $\rho_1^{(j)}$ | A point where two pieces meet, or an end of the range. The spline literature says *knot*. | $0$, $0.5$, $1$ |
+| Grid $\mathcal G_1$ | The increasing list of nodes. | $\{0,0.5,1\}$ |
+| Cell $\mathcal H_c$ | The closed interval between two neighboring nodes. | $[0,0.5]$ and $[0.5,1]$ |
+| Width $h_1^c$ | The length of cell $c$. | $0.5$ for both cells |
+| Local coordinate $\alpha$ | The position inside a cell, from $0$ at its left node to $1$ at its right node. | $0.2$ for $\rho=0.6$ |
+| Degree $m_1$ | The polynomial degree used on each cell. | $1$ |
+
+Fitting a simple function through given values is called *interpolation*. A
+function made of polynomial pieces that join at the nodes is a *spline*.
 
 ## Interactive Parameter Partition
 
-Move one internal knot on each active scheduling axis, select a physical cell,
-and compare the resulting one-, two-, and three-parameter tensor partitions.
+Move a node, select a cell, and compare grids in one, two, and three parameters.
 
 <GridPartitionFigure />
 
-## The Two Independent Choices
+## One-Dimensional Input
 
-For scheduling axis $s$, define the ordered grid
+Each cell has its own position and width, but all cells use the same local
+interval $[0,1]$. For cell $c$ the map and its inverse are
+
+$$
+\begin{aligned}
+\rho&=\phi_c(\alpha)=\rho_1^{(c)}+h_1^c\alpha,\\
+\alpha&=\phi_c^{-1}(\rho)=\frac{\rho-\rho_1^{(c)}}{h_1^c}.
+\end{aligned}
+$$
+
+By the chain rule, a slope in $\alpha$ is divided by the width to give a slope
+in $\rho$. On cell $1$ above, $P$ rises by $0.1$ while $\alpha$ goes from $0$ to
+$1$, so its slope in $\rho$ is $0.1/0.5=0.2$.
+
+The nodes may be unevenly spaced, so you can place more of them where the
+function changes quickly.
+
+## Two-Dimensional Input
+
+With two parameters, choose one grid per parameter and pair every interval of the
+first grid with every interval of the second. The cells are then rectangles, and
+the result is called a *tensor grid*. The grids and the degrees may differ by
+direction:
+
+```matlab
+grid = {[0 0.25 1], [-1 1]};
+A = pdmat(grid, @(rho1,rho2) [1+rho1^3 rho1*rho2; rho1*rho2 2+rho2], ...
+    Degree=[3 1]);
+```
+
+The first axis has two intervals and the second has one, which gives two cells.
+Inside each cell the function is cubic in $\rho_1$ and linear in $\rho_2$, so it
+has $(3+1)(1+1)=8$ matrix coefficients, one per label
+$\vect i=(i_1,i_2)$ with $i_1\in\{0,1,2,3\}$ and $i_2\in\{0,1\}$. The
+[next page](/GriD-LMIA/documents/math/bernstein-polynomial/) explains what these
+coefficients mean.
+
+<TensorTraversalExplorer client:visible />
+
+## The ℓ-Dimensional Case
+
+With $\ell$ parameters, the parameter box is
+$\mathcal P=\prod_{s=1}^{\ell}[\underline\rho_s,\overline\rho_s]$. Axis $s$ has
+$k_s$ nodes, and the tensor grid combines all axes:
 
 $$
 \begin{aligned}
@@ -38,18 +106,9 @@ $$
 \end{aligned}
 $$
 
-The symbol $\rho_s^{(j)}$, with $j\in\{1,\ldots,k_s\}$, denotes physical node $j$
-on axis $s$, while $k_s$ is that axis's node count. The tensor grid exactly
-partitions the parameter box
-$\mathcal P=\prod_{s=1}^{\ell}[\underline\rho_s,\overline\rho_s]$ into
-$\prod_{s=1}^{\ell}(k_s-1)$ physical cells. The cells cover $\mathcal P$
-exactly, so the grid itself keeps the whole domain. Gridding is a modeling
-approximation because it restricts the decision function $\vect y$ to continuous
-cell-wise polynomials of the chosen degree, a finite-dimensional subset of all
-continuous functions on $\mathcal P$.
-
-The physical-cell index
-$\vect c=(c_1,\ldots,c_\ell)$, with $c_s\in\{1,\ldots,k_s-1\}$, selects
+A cell is selected by one interval number per axis,
+$\vect c=(c_1,\ldots,c_\ell)$ with $c_s\in\{1,\ldots,k_s-1\}$. The cell and its
+widths are
 
 $$
 \begin{aligned}
@@ -61,112 +120,69 @@ h_s^{\vect c}
 \end{aligned}
 $$
 
-The grid determines where cells begin and end. The decision degree $\vect m$
-determines how many Bernstein labels live inside each cell. Refining
-$\mathcal G_s$ changes the physical partition while preserving $\vect m$.
-Raising one component of $\vect m$ changes the local decision space while
-preserving the physical cells.
-
-## One-Dimensional Input
-
-For $\mathcal G_1=\{0,0.5,1\}$, there are two cells. The physical map
-$\phi_{\vect c}:[0,1]^\ell\to\mathcal H_{\vect c}$ and its inverse are
+The map $\phi_{\vect c}:[0,1]^\ell\to\mathcal H_{\vect c}$ applies the
+one-dimensional map on every axis:
 
 $$
 \begin{aligned}
 \rho_s
-&=\phi_{\vect c,s}(\vect\alpha),\\
-\rho_s
 &=\rho_s^{(c_s)}+h_s^{\vect c}\alpha_s,\\
 \vect\alpha
-&=\phi_{\vect c}^{-1}(\vect\rho),\\
-\alpha_s
-&=\frac{\rho_s-\rho_s^{(c_s)}}{h_s^{\vect c}}
-\in[0,1].
+&=\phi_{\vect c}^{-1}(\vect\rho).
 \end{aligned}
 $$
 
-Consequently,
+There are $\prod_{s=1}^{\ell}(k_s-1)$ cells. With degree
+$\vect m=(m_1,\ldots,m_\ell)$, each cell has $\prod_{s=1}^{\ell}(m_s+1)$
+coefficients. A scalar `Degree` input applies the same degree to every axis.
 
-$$
-\frac{\partial}{\partial\rho_s}
-=\frac{1}{h_s^{\vect c}}
-\frac{\partial}{\partial\alpha_s}.
-$$
+In MATLAB, `cells()` lists the cells and `lbls()` lists the coefficient labels.
+[Storage inspection](/GriD-LMIA/documents/reference/pdbase/storage-inspection/)
+gives their exact order.
 
-For one-parameter degree $\vect m=(2)$, each cell has labels
-$i_1=0,1,2$, but a default order-zero continuous
-`pdvar` shares the endpoint handle across the interface.
+## The Two Independent Choices
 
-## Two-Dimensional Input
+The grid sets where the pieces begin and end, while the degree sets how flexible
+each piece is. For one parameter with two cells, degree one, and a continuous
+unknown, there are three free coefficients. Halving both cells gives five, and
+so does raising the degree to two.
 
-An anisotropic grid is valid and often useful:
-
-```matlab
-grid = {[0 0.25 1], [-1 1]};
-A = pdmat(grid, @(rho1,rho2) [1+rho1^3 rho1*rho2; rho1*rho2 2+rho2], ...
-    Degree=[3 1]);
-```
-
-The first axis has two physical intervals and the second has one. Every cell
-still uses local coordinates
-$\vect\alpha=(\alpha_1,\alpha_2)\in[0,1]^2$.
-For direction-wise degree $\vect m=(3,1)$, each local coefficient array has
-$\prod_{s=1}^{\ell}(m_s+1)=8$ labels $\vect i=(i_1,i_2)$. This anisotropic choice
-allows a cubic first-parameter dependence and only a linear second-parameter
-dependence inside each cell.
-
-<CellStorageDiagram />
-
-<TensorTraversalExplorer client:visible />
-
-## The ℓ-Dimensional Case
-
-The number of physical cells is
-$\prod_{s=1}^{\ell}(k_s-1)$. For direction-wise degree
-$\vect m=(m_1,\ldots,m_\ell)$, each cell has
-$\prod_{s=1}^{\ell}(m_s+1)$ local labels. A scalar input is uniform shorthand for this
-row vector. The two products measure different things:
-physical partition size and local polynomial representation size.
-
-`pdbase.cells()` traverses physical cells, while `pdbase.lbls()` traverses
-the local labels $i_s\in\{0,\ldots,m_s\}$. `LocalValues` stores the corresponding nested
-cell structure. See [pdbase storage and inspection](/GriD-LMIA/documents/reference/pdbase/storage-inspection/)
-for the exact traversal contract.
+The cells cover the parameter box completely, so the grid represents the domain
+exactly. The restriction is on the unknown, because the search covers only
+continuous functions that are polynomials on every cell. A finer grid or a higher
+degree gives the search more functions to choose from.
 
 <span id="do-not-conflate-these-operations"></span>
 
 ## Distinct Grid, Degree, And Certificate Controls
 
-- Grid refinement changes the physical partition and may localize
-  conservatism.
-- Degree elevation changes only the Bernstein representation of the same
-  polynomial.
-- Increasing one or more components of decision degree $\vect m$ enlarges
-  the decision-function family in those directions.
-- Increasing residual degree $\vect M$ can result from products and
-  componentwise common-degree alignment even when $\vect m$ is unchanged.
-- Increasing Pólya increment $\vect d$ or Gram order $\vect r$ changes the
-  selected finite certificate. SparsePutinar `CliqueSize` value $b$ and
-  SparseFullBox window side $w$ change their respective tensor-window supports.
+Later pages introduce more settings. This table shows what each setting changes,
+including the grid and the degree.
+
+| Setting | What it changes |
+| :--- | :--- |
+| Finer grid | Cuts the box into more cells. The unknown gains coefficients, and each certificate covers a smaller cell. |
+| Decision degree $\vect m$ | Adds coefficients to the unknown inside every cell. |
+| Residual degree $\vect M$ | You do not set this degree. It follows from the model, where multiplying by parameter-dependent data raises it above $\vect m$. |
+| Degree elevation, Pólya increment $\vect d$ | Rewrites the same polynomial with more coefficients. |
+| Gram order $\vect r$ | Size of the Gram matrices in the Putinar and FullBox families. |
+| `CliqueSize` $b$ and `BandWidth` $w$ | Size of the smaller Gram matrices in SparsePutinar and SparseFullBox. |
 
 ## Limitations
 
-The implemented geometry is a tensor-product box grid. Grid knots must be
-ordered and cell widths must be positive. The implemented partition is a
-caller-specified tensor grid. Discontinuous coefficient-backed `pdmat` data are
-supported, while the shared-face continuity argument applies to continuous
-decisions.
+Grids are tensor products of intervals, with strictly increasing nodes chosen by
+the caller. A `pdmat` built from coefficients may jump between cells, while a
+`pdvar` of degree one or higher is continuous.
 
 ## Further Reading
 
 - Farouki, [The Bernstein polynomial basis: A centennial retrospective](https://doi.org/10.1016/j.cagd.2012.03.001), for basis geometry, evaluation, elevation, and subdivision.
-- Xu and Jabbari, [LPV analysis with parameter gridding and spline decision functions](https://doi.org/10.1016/j.automatica.2024.111785), for modern gridded LPV motivation.
+- Xu and Jabbari, [Spline-based parameter varying output feedback synthesis with improved L2 gain](https://doi.org/10.1109/CDC56724.2024.10886461), IEEE CDC 2024, for a control application of gridded splines.
 
 ## See Also
 
-[Previous: Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/) ·
+[Previous: DPD-LMI And LPV L2-Gain Model](/GriD-LMIA/documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/) ·
 [Next: Bernstein Basis, Continuity, And Storage](/GriD-LMIA/documents/math/bernstein-polynomial/) ·
 [Notation](/GriD-LMIA/documents/math/notation/#grid) ·
 [`pdmat` constructor](/GriD-LMIA/documents/reference/pdmat/constructor/) ·
-[`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/) · [`helper.mkGrid`](/GriD-LMIA/documents/reference/shared-helpers/#helpermkgrid) · [`helper.refineVals`](/GriD-LMIA/documents/reference/shared-helpers/#helperbernrestrict-and-helperrefinevals) · [`pdmat` plot](/GriD-LMIA/documents/reference/pdmat/plot/)
+[`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/) · [`helper.mkGrid`](/GriD-LMIA/documents/reference/shared-helpers/#helper-mkgrid) · [`helper.refineVals`](/GriD-LMIA/documents/reference/shared-helpers/#helper-refinevals) · [`pdmat` plot](/GriD-LMIA/documents/reference/pdmat/plot/)

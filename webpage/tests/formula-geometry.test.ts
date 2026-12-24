@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { intrinsicFormulaRect } from "../scripts/formula-geometry.mjs";
 
 test("measured outer transforms normalize fit shifts but retain intrinsic font drift", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL });
   try {
     const page = await browser.newPage();
     await page.setContent('<div style="padding:17px"><span id="content" style="display:inline-block;transform-origin:left top"><span id="formula" style="font:20px monospace">R = P Q</span></span></div>');

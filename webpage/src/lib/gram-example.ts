@@ -83,3 +83,15 @@ export function pairFootprint(input: {
   });
   return { targetDegree, labels, counts };
 }
+
+/**
+ * Gram pair of alpha^2 - alpha + c with multiplier q1 on alpha(1-alpha). The three identities fix
+ * Q0 = [c, b; b, c] with b = c - 1/2 - q1/2, so q1 is the only free number.
+ */
+export function quadraticGram(c: number, q1: number): { offDiagonal: number; eigenvalues: [number, number]; feasible: boolean } {
+  const offDiagonal = c - 0.5 - q1 / 2;
+  const smallest = c - Math.abs(offDiagonal);
+  // Rounding noise at a boundary value of q1 counts as zero.
+  const eigenvalues: [number, number] = [Math.abs(smallest) < 1e-12 ? 0 : smallest, c + Math.abs(offDiagonal)];
+  return { offDiagonal, eigenvalues, feasible: q1 >= -1e-12 && eigenvalues[0] >= 0 };
+}

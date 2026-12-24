@@ -30,6 +30,17 @@ const localKatexFonts = [
 ---
 
 <StarlightHead />
+{/* One note under every interactive figure. Without scripts the figures keep their server-rendered start. */}
+<noscript>
+  <style is:inline>
+    .interactive-figure::after {
+      display: block;
+      padding: 0.6rem 1rem;
+      font-weight: 650;
+      content: "This figure needs JavaScript to respond. It shows the starting values.";
+    }
+  </style>
+</noscript>
 <script>
   import { installFormulaFit } from "../lib/formula-fit";
   let dispose = installFormulaFit();

@@ -1,8 +1,10 @@
-import { useId, useState } from "react";
-import { pdmatCellData as cells } from "../lib/cell-bernstein.ts";
+import { useId, useState, type CSSProperties } from "react";
+import { hasModifier } from "../lib/bernstein-plot.ts";
+import { orderCellBernsteinTermsForAxes, pdmatCellData as cells } from "../lib/cell-bernstein.ts";
 import { DisplayMath, InlineMath } from "./RenderedMath.tsx";
 
-/** Select one of the two physical hypercubes that store A's degree-two data. */
+const nodeValues = { x: [0, 0.5, 1], y: [0, 1] };
+
 interface Props {
   mathMarkup: {
     formula: string;
@@ -19,11 +21,31 @@ interface Props {
   };
 }
 
+/** Fixed nodes of one axis with their values and symbols. */
+function NodeAxis({ markup, values, vertical = false }: { markup: string[]; values: number[]; vertical?: boolean }) {
+  return (
+    <div className={`node-axis node-axis--fixed ${vertical ? "node-axis--vertical" : "node-axis--horizontal"}`}>
+      {values.map((value, index) => (
+        <span aria-hidden="true" className="node-axis__label" key={value} style={{ "--at": value } as CSSProperties}>
+          <b>{value}</b>
+          <InlineMath markup={markup[index]} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Select one of the two cells that store A's degree-two data. */
 export default function CellStorageExplorer({ mathMarkup }: Props) {
   const [selected, setSelected] = useState(0);
   const groupId = useId();
   const cell = cells[selected];
   const cellMath = mathMarkup.cells[selected];
+  const lattice = orderCellBernsteinTermsForAxes(cell.coefficients.map((_, index) => (
+    { index, i: Math.floor(index / 3), j: index % 3 }
+  )));
+  // Cell 1 meets cell 2 at its last i1 column, and cell 2 meets cell 1 at its first.
+  const sharedColumn = selected === 0 ? 2 : 0;
 
   const move = (index: number, key: string) => {
     const next = ["ArrowLeft", "ArrowUp"].includes(key)
@@ -49,36 +71,34 @@ export default function CellStorageExplorer({ mathMarkup }: Props) {
               </div>
             </header>
             <div className="cell-grid-panel">
-              <div className="cell-grid-stage">
-                <div className="cell-axis-y-wrap">
-                  <div className="cell-axis-ticks cell-axis-ticks--y" aria-label="ρ₁ grid knots">
-                    {[...mathMarkup.axis.y].reverse().map((markup, index) => <InlineMath key={index} markup={markup} />)}
-                  </div>
-                </div>
-                <div className="cell-grid" role="group" aria-label="Select one of two hypercubes with arrow keys">
+              <div className="partition-two">
+                <NodeAxis markup={mathMarkup.axis.y} values={nodeValues.y} vertical />
+                <div
+                  aria-label="Select one of the two cells with the arrow keys"
+                  className="partition-cells"
+                  role="group"
+                  style={{ gridTemplateColumns: "1fr 1fr" }}
+                >
                   {cells.map((item, index) => (
                     <button
+                      aria-label={`Cell (${item.c1}, 1), rho 1 from ${index / 2} to ${(index + 1) / 2}, rho 2 from 0 to 1`}
                       aria-pressed={selected === index}
-                      className={selected === index ? "selected" : ""}
                       id={`${groupId}-${index}`}
                       key={item.c1}
                       onClick={() => setSelected(index)}
                       onKeyDown={(event) => {
-                        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+                        if (!hasModifier(event) && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
                           event.preventDefault();
                           move(index, event.key);
                         }
                       }}
-                      style={{ gridRow: cells.length - index }}
                       type="button"
                     >
                       <InlineMath markup={mathMarkup.cells[index].button} />
                     </button>
                   ))}
                 </div>
-                <div className="cell-axis-ticks cell-axis-ticks--x" aria-label="ρ₂ grid knots">
-                  {mathMarkup.axis.x.map((markup, index) => <InlineMath key={index} markup={markup} />)}
-                </div>
+                <NodeAxis markup={mathMarkup.axis.x} values={nodeValues.x} />
               </div>
             </div>
           </section>
@@ -91,20 +111,26 @@ export default function CellStorageExplorer({ mathMarkup }: Props) {
             <header className="cell-stage__heading cell-stage__heading--selection">
               <strong id={`${groupId}-coefficients-heading`}>Selected cell and coefficient lattice</strong>
               <div aria-live="polite">
-                <p><strong>Selected hypercube:</strong>{" "}<InlineMath markup={cellMath.selection} /></p>
+                <p><strong>Selected cell:</strong>{" "}<InlineMath markup={cellMath.selection} /></p>
                 <p><strong>Physical domain:</strong>{" "}<InlineMath markup={cellMath.domain} /></p>
-                <p className="cell-storage-path"><strong>Storage:</strong> <code>A.LocalValues{'{'}c1{'}'}{'{'}1{'}'}</code> → <code>A.LocalValues{'{'}{cell.c1}{'}'}{'{'}1{'}'}</code></p>
+                <p className="cell-storage-path"><strong>Storage:</strong> <code>A.LocalValues{'{'}{cell.c1}{'}'}{'{'}1{'}'}</code> is a row of nine matrices. The number in braces under each matrix is its position in that row.</p>
               </div>
             </header>
             <div className="cell-coefficient-flow">
-              <div className="cell-coeffs" aria-label={`Nine degree-two coefficient matrices in cell (${cell.c1}, 1)`}>
-                {cell.coefficients.map((_, index) => (
-                  <span key={`${cell.c1}-${index}`}>
-                    <small><InlineMath markup={cellMath.coefficients[index].label} /></small>
-                    <div className="cell-coeff-math"><InlineMath markup={cellMath.coefficients[index].value} /></div>
-                  </span>
-                ))}
+              <div className="coefficient-lattice">
+                <i aria-hidden="true" className="coefficient-lattice__side">i₂ ↑</i>
+                <div className="cell-coeffs" aria-label={`Nine degree-two coefficient matrices in cell (${cell.c1}, 1)`} role="group">
+                  {lattice.map(({ index, i }) => (
+                    <span className={i === sharedColumn ? "is-shared" : undefined} key={`${cell.c1}-${index}`}>
+                      <small><InlineMath markup={cellMath.coefficients[index].label} /></small>
+                      <div className="cell-coeff-math"><InlineMath markup={cellMath.coefficients[index].value} /></div>
+                      <code>{`{${index + 1}}`}</code>
+                    </span>
+                  ))}
+                </div>
+                <i aria-hidden="true" className="coefficient-lattice__foot">i₁ →</i>
               </div>
+              <p className="coefficient-lattice__note">The marked column belongs to the shared edge <span>ρ₁ = 0.5</span>. Both cells store the same three matrices there.</p>
             </div>
           </section>
 
@@ -133,7 +159,7 @@ export default function CellStorageExplorer({ mathMarkup }: Props) {
           </section>
         </div>
       </div>
-      <figcaption>For <code>grid = {'{'}[0 0.5 1], [0 1]{'}'}</code>, each button selects one physical hypercube of the degree-two known matrix <code>A</code>.</figcaption>
+      <figcaption>For <code>grid = {'{'}[0 0.5 1], [0 1]{'}'}</code>, the known matrix <code>A</code> has two cells. Click a cell to see its degree-two coefficients. The coefficient with label <span>(i₁, i₂)</span> sits where that label points in the cell: <span>i₁</span> to the right and <span>i₂</span> upward.</figcaption>
     </figure>
   );
 }

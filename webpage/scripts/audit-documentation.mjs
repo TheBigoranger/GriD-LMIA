@@ -9,8 +9,6 @@ import {
   componentUserVisibleEntries,
   hasLowercaseSentenceStart,
   markdownProseLines,
-  negativePattern,
-  stripAllowedComponentContexts,
 } from "./documentation-prose-policy.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -192,9 +190,6 @@ const bannedPattern = /\b(?:delve|tapestry|myriad|groundbreaking|game-changing|s
 for (const file of sourceFiles.filter((path) => /src[\\/]content[\\/]docs[\\/].*\.(?:md|mdx)$/.test(path))) {
   const prose = markdownProseLines(readFileSync(file, "utf8"));
   for (const entry of prose) {
-    if (negativePattern.test(entry.text) && !entry.allowedNegative) {
-      failures.push(`${relative(root, file)}:${entry.line} contains negative prose outside an allowed boundary context: ${entry.text}`);
-    }
     if (bannedPattern.test(entry.text)) {
       failures.push(`${relative(root, file)}:${entry.line} contains promotional prose: ${entry.text}`);
     }
@@ -211,7 +206,6 @@ for (const file of sourceFiles.filter((path) => /src[\\/]components[\\/].*\.(?:a
   if (file.endsWith("Term.astro") || file.endsWith("TermText.tsx")) continue;
   const source = readFileSync(file, "utf8");
   const entries = componentUserVisibleEntries(source, relative(root, file));
-  const negativeEntries = componentUserVisibleEntries(stripAllowedComponentContexts(source), relative(root, file));
   for (const entry of entries) {
     if (/\b(?:const|export|function|interface|return)\b|=>|^\s*\{/.test(entry.text)) continue;
     const label = `${relative(root, file)}:${entry.line} ${entry.origin}`;
@@ -219,10 +213,6 @@ for (const file of sourceFiles.filter((path) => /src[\\/]components[\\/].*\.(?:a
     if (entry.text.includes(";")) failures.push(`${label} contains a component-prose semicolon: ${entry.text}`);
     const dataSentence = entry.origin.startsWith("data:") && !/data:(?:inlineNoteParts|textParts)/.test(entry.origin) && /[.!?][\"')\]]?$/.test(entry.text);
     if (hasLowercaseSentenceStart(entry.text, dataSentence)) failures.push(`${label} contains a lowercase ordinary sentence start: ${entry.text}`);
-  }
-  for (const entry of negativeEntries) {
-    if (/\b(?:const|export|function|interface|return)\b|=>|^\s*\{/.test(entry.text)) continue;
-    if (negativePattern.test(entry.text)) failures.push(`${relative(root, file)}:${entry.line} ${entry.origin} contains negative component prose: ${entry.text}`);
   }
   const prose = componentProse(source, file);
   for (const term of terminologyTerms.filter((candidate) => candidate.auto_link)) {
@@ -236,7 +226,6 @@ for (const relativeFile of ["astro.config.mjs", "src/data/version-history.js"]) 
   const file = join(root, relativeFile);
   for (const entry of componentUserVisibleEntries(readFileSync(file, "utf8"), relativeFile)) {
     const label = `${relativeFile}:${entry.line} ${entry.origin}`;
-    if (negativePattern.test(entry.text)) failures.push(`${label} contains negative user-visible data copy: ${entry.text}`);
     if (bannedPattern.test(entry.text)) failures.push(`${label} contains promotional user-visible data copy: ${entry.text}`);
     if (entry.text.includes(";")) failures.push(`${label} contains a user-visible data semicolon: ${entry.text}`);
     if (entry.origin === "version-summary" && hasLowercaseSentenceStart(entry.text)) failures.push(`${label} contains a lowercase user-visible sentence start: ${entry.text}`);
@@ -247,7 +236,6 @@ for (const certificate of certificateSources) {
   for (const field of ["description", "constraintCount"]) {
     const prose = certificate[field];
     const label = "src/data/certificate-data.ts " + certificate.key + "." + field;
-    if (negativePattern.test(prose)) failures.push(label + " contains negative component prose.");
     if (bannedPattern.test(prose)) failures.push(label + " contains promotional component prose.");
     if (prose.includes(";")) failures.push(label + " contains a component-prose semicolon.");
     if (hasLowercaseSentenceStart(prose)) failures.push(label + " contains a lowercase ordinary sentence start.");
@@ -270,4 +258,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log("Documentation audit passed: 244 public API records, 8 governed terms, semantic vectors, canonical definitions, contextual boundary prose, and style checks.");
+console.log("Documentation audit passed: 244 public API records, 8 governed terms, semantic vectors, canonical definitions, and style checks.");

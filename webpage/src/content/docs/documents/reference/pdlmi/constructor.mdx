@@ -20,7 +20,7 @@ Certificate pages use
 $S^{(\vect c)}=-\mathcal F^{(\vect c)}$ and the
 [global residual and strictness notation](/GriD-LMIA/documents/math/notation/#residual-and-positive-target).
 
-<CertificateNavigation selected="direct" showSections={false} />
+<CertificateNavigation showSections={false} />
 
 ## Purpose
 
@@ -61,14 +61,16 @@ C = lhs == rhs
 
 ## Description
 
-Direct coefficient-wise assembly is the default. For `<=` and `>=`, one scan
-of every original coefficient selects semidefinite mode only when all are
+Direct coefficient-wise assembly is the default. For `<=` and `>=`, the constructor
+scans every original coefficient once and selects semidefinite mode only when all are
 square Hermitian (numeric tolerance `1e-10*max(1,norm(M,inf))` inclusive, so
 round-off asymmetry in large symmetric data keeps semidefinite meaning).
 Otherwise the entire inequality is entry-wise and warns once with
 `pdlmi:ElementwiseInequality`.
 For `==`, direct column-major coefficient equality accepts rectangular and
-non-Hermitian residuals. `UsePolya` selects exact
+non-Hermitian residuals.
+
+`UsePolya` selects exact
 degree elevation before coefficient constraints. In one parameter,
 `UsePutinar` and `UseFullBoxPreorder` select the same parity-specific
 Markov–Lukács interval form. In two or more parameters, `UsePutinar` selects
@@ -81,16 +83,16 @@ FullBox terms and exact identities while replacing each dense tensor basis by
 sliding tensor windows of side length $w$. All five opt-in selections are
 mutually exclusive.
 
-Use the direct default first. Choose Pólya when you want one exact degree
+Start with the Direct default. Choose Pólya when you want one exact degree
 elevation followed by the same coefficient test. In one parameter the two
 Gram selectors are equivalent. In two or more parameters, choose FullBox for
 every generator-subset product or Putinar for the unweighted term plus the
 separate axis generators. Choose SparseFullBox when an intermediate
 tensor-window side is useful. Its endpoints return the Direct state at the assembled
-degree for width one and FullBox at width at least `max(order + 1)`.
+degree for width one and FullBox for a greater width of at least `max(order + 1)`.
 Choose SparsePutinar when the Putinar generator family is appropriate but its
-dense Gram blocks are too large. Its one-parameter size-one endpoint returns
-the Direct state at the assembled degree, its multidimensional size-one case remains SparsePutinar, and a
+dense Gram blocks are too large. Size one returns
+the Direct state at the assembled degree in one parameter and remains SparsePutinar in two or more parameters, while a
 saturated size greater than one returns dense Putinar.
 For derivations and the difference between representation degree and
 certificate order, see
@@ -98,7 +100,7 @@ certificate order, see
 
 ## Residual Orientation
 
-Every comparison stores the residual $R=\texttt{lhs}-\texttt{rhs}$ and the relation. All inequality families certify the positive target $S$ below on every physical cell and every stored rate row, and equality asks that every coefficient of $R$ vanish.
+Every comparison stores the residual $R=\texttt{lhs}-\texttt{rhs}$ and the relation. All inequality families certify the positive target $S$ below on every physical cell and every stored rate row, and equality requires every coefficient of $R$ to vanish.
 
 | Comparison | Relation | Certified condition |
 | :--- | :--- | :--- |
@@ -106,7 +108,7 @@ Every comparison stores the residual $R=\texttt{lhs}-\texttt{rhs}$ and the relat
 | `lhs <= rhs` | `"<="` | $S=-R\succeq0$, equivalently $R\preceq0$ |
 | `lhs == rhs` | `"=="` | $R^{(\vect c)}[\vect i]=0$ for every coefficient |
 
-In entry-wise mode the same orientation applies to each entry of $S^{(\vect c)}[\vect i]$. The default Direct assembly stores one constraint for each physical cell, local label, and rate row, $S^{(\vect c)}[\vect i]\succeq0$. This certifies $S^{(\vect c)}(\vect\alpha)\succeq0$ on the whole cell by the convex-hull property, and a failed test leaves the continuous inequality undecided. Two steps are exact. Equality is exact because the tensor Bernstein basis is linearly independent, and the rate rows are exact because the expression is affine in the rate and the sign cones are convex. All conservatism of Direct sits in the coefficient test.
+In entry-wise mode the same orientation applies to each entry of $S^{(\vect c)}[\vect i]$. The default Direct assembly stores one constraint for each physical cell, local label, and rate row, $S^{(\vect c)}[\vect i]\succeq0$. This certifies $S^{(\vect c)}(\vect\alpha)\succeq0$ on the whole cell by the convex-hull property, and a failed test does not decide the continuous inequality. Two steps are exact. Equality is exact because the tensor Bernstein basis is linearly independent, and the rate rows are exact because the expression is affine in the rate and the sign cones are convex. All conservatism of Direct comes from the coefficient test.
 
 ## Arguments And Options
 
@@ -134,7 +136,7 @@ When full-box assembly is active, the minimum order is
 `UseFullBoxPreorder=false` with a supplied `FullBoxOrder` raises
 `pdlmi:ConflictingFullBoxOptions`, like the matching Putinar, SparsePutinar, and
 SparseFullBox pairings. The `usePutinar`, `useFullBox`, `useSpPut`, and
-`useSpBox` methods pass explicit flags, so they run warning-free.
+`useSpBox` methods pass explicit flags, so they do not warn.
 
 When Putinar assembly is active, the minimum and default order are
 `floor(expr.Degree/2)` in one parameter and componentwise
@@ -151,7 +153,7 @@ least `max(SparsePutinarOrder + 1)` returns dense Putinar.
 
 SparseFullBox uses the same dimension-dependent minimum and default order.
 `BandWidth` remains one scalar width interpreted on every tensor axis. Width one
-returns the Direct state at the assembled degree $\vect M$ after order validation and discards the order, so a larger explicit order leaves the constraints unchanged. Width at least
+returns the Direct state at the assembled degree $\vect M$ after order validation and discards the order, so a larger explicit order does not change the constraints. A width greater than one and at least
 `max(SparseFullBoxOrder + 1)` returns actual FullBox state.
 
 ## Returned Object
@@ -258,7 +260,7 @@ implicit.FullBoxOrder
 
 `FullBoxOrder` alone selects full-box assembly and warns
 `pdlmi:ImplicitUseFullBoxPreorder`. Pass `UseFullBoxPreorder=true` with the
-order, or call `useFullBox(order)`, to select the same state silently.
+order, or call `useFullBox(order)`, to select the same state without a warning.
 
 ### Putinar Option Forms
 
@@ -287,7 +289,7 @@ numel(paired.Constraints)
 `PutinarOrder` alone selects Putinar assembly and warns `pdlmi:ImplicitUsePutinar`. Name-value
 syntax and paired string/value syntax select the same implemented mode. Each
 object uses independent Gram blocks and exact coefficient identities.
-Construction stores constraints for the caller's solver and explicit positivity margin.
+Construction only stores constraints. It adds no positivity margin and does not call a solver, so the caller does both.
 
 ### SparseFullBox Option Forms
 
@@ -343,7 +345,8 @@ more parameters, `CliqueSize=1` remains SparsePutinar.
 
 - Nonsquare or non-Hermitian inequality coefficients select supported entry-wise mode and warn once with `pdlmi:ElementwiseInequality`.
 - Rectangular and non-Hermitian equality coefficients are supported.
-- A residual outside supported `pdvar`/coefficient-backed `pdmat` forms raises
+- A residual that is not a supported `pdvar`/coefficient-backed `pdmat` form
+  raises
   `pdlmi:InvalidExpression`. Function-only `pdmat` raises
   `pdlmi:MissingCoefficientEvidence`. `pdlmi(A,"==")` for `pdmat` raises
   `pdlmi:UnsupportedPdmatEquality`. An unsupported relation raises
@@ -367,8 +370,8 @@ In one parameter, Putinar and full-box assembly share the exact
 parity-specific Markov–Lukács form. In two or more parameters, Putinar is
 limited to the local hypercube generators $\alpha_s(1-\alpha_s)$ and full-box
 assembly uses every generator-subset product. Neither is a general-domain or
-general-generator interface or an automatic hierarchy selector. Every assembly
-mode leaves the positivity margin and solver call to the modeler.
+general-generator interface or an automatic hierarchy selector. No assembly mode
+adds a positivity margin or calls a solver. Both are left to the modeler.
 
 ## Known Semidefinite Data
 
@@ -379,4 +382,4 @@ The residual classification and certificate tolerance are preserved.
 
 ## See Also
 
-[`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/) · [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/)
+[`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [Compare The Six Certificates](/GriD-LMIA/examples/certificate-selection/) · [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/)

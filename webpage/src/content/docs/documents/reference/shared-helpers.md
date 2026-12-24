@@ -12,7 +12,7 @@ description: Current backend-only +helper utilities shared across the package.
 </nav>
 
 The `+helper` namespace contains validation, grid, tensor-order, degree, rate-row, and Bernstein-convolution utilities.
-They are documented as maintainer-facing support APIs. `bernTbl`,
+They are support functions for maintainers. `bernTbl`,
 `mapVals`, and `matSubs` are protected `pdbase` methods and therefore belong
 on the [protected backend utilities](/GriD-LMIA/documents/reference/bernstein-utilities/)
 page.
@@ -28,8 +28,9 @@ values = helper.refineVals(info, obj)
 `bernRestrict` returns a square numeric map with `degree+1` rows and columns.
 For a normalized interval `0 <= lo < hi <= 1`, it maps a column of original
 Bernstein coefficients to the same polynomial on that subinterval using
-de Casteljau subdivision. Both endpoint values are preserved. A degree outside
-the nonnegative integers, or an interval outside `0 <= lo < hi <= 1`, raises
+de Casteljau subdivision. Both endpoint values are preserved. A degree that is
+not a nonnegative integer, or an interval that violates `0 <= lo < hi <= 1`,
+raises
 `helper:InvalidRestriction`.
 
 Restriction to $[\texttt{lo},\texttt{hi}]$ splits at $\tau=\texttt{hi}$ and keeps the left child when $\texttt{hi}<1$, then splits that child at $\tau=\texttt{lo}/\texttt{hi}$ and keeps the right child when $\texttt{lo}>0$. For degree two and the interval $[0,\frac12]$ the map has the rows $(1,0,0)$, $(1/2,1/2,0)$, and $(1/4,1/2,1/4)$, and `refineVals` applies the map of each axis in turn, which is the Kronecker product of the per-axis maps in label order.
@@ -47,8 +48,9 @@ values = helper.refineVals(info, A);
 assert(values{2}{end} == 1 && values{3}{1} == 4)
 ```
 
-`refineVals` assumes caller-validated grid relationships, coefficient evidence,
-and ordinary rows. Target nodes within `8*eps` times the larger absolute outer
+`refineVals` does not validate grid relationships, coefficient evidence, or
+ordinary rows. The caller must check them first. Target nodes within `8*eps`
+times the larger absolute outer
 bound of an original node belong to that node, so rounding noise leaves every
 cell within its faces. Public algebra requires matching physical
 grids for rate-vertex tables, while `refineVals` accepts ordinary rows only.
@@ -90,10 +92,10 @@ and rate vertices. Callers validate the axis values.
 **Syntax:** `tf = helper.isZero(value,mode,...)`.
 
 Modes `"num"`, `"add"`, `"vals"`, and `"obj"` apply the package's numeric,
-additive, coefficient-tree, and object evidence rules. The additive shortcut mode requires
-floating-point inputs, so integer zero fails this shortcut's type check.
-The generic numeric zero classifier retains its numeric contract. A function-only
-`pdmat` placeholder remains distinct from coefficient zero evidence. Bad modes and arity use
+additive, coefficient-tree, and object evidence rules. The additive mode requires
+floating-point inputs, so an integer zero fails its type check, while the numeric
+mode accepts every numeric type. The placeholder of a function-only `pdmat` is
+not treated as a coefficient tree of zeros. Bad modes and arity use
 `helper:InvalidZeroMode` or `helper:InvalidZeroCall`.
 
 ## <span id="helper-mkgrid"></span>`helper.mkGrid`
@@ -151,8 +153,8 @@ degree =
 **Validation:** Other text, missing strings, nonscalar text, and nontext input
 raise `<owner>:InvalidValidationMode`.
 
-**Limitations:** The mode is transient internal validation policy for one call
-and preserves mathematical meaning.
+**Limitations:** The mode is an internal validation setting for one call and
+does not change the mathematical meaning.
 
 **See Also:** [`pdbase constructor`](/GriD-LMIA/documents/reference/pdbase/constructor/) · [`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/)
 
@@ -171,8 +173,8 @@ return an empty row table.
 with every lower bound at most its upper bound. Other input raises
 `helper:InvalidRateBounds`.
 
-**Limitations:** It enumerates box vertices. Rate-model validation and
-coefficient storage belong to the owning APIs.
+**Limitations:** It only enumerates box vertices. It does not validate the rate
+model or store coefficients. The owning APIs do both.
 
 **See Also:** [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) · [`pdbase storage`](/GriD-LMIA/documents/reference/pdbase/storage-inspection/)
 
@@ -195,7 +197,8 @@ out-of-range labels, or nonfinite values raise
 `helper:InvalidBernConvRatios`.
 
 **Limitations:** Inputs must already be paired in the intended plan order. The
-helper receives pre-enumerated pairs and returns their plan weights. Owning kernels multiply coefficient payloads.
+helper returns only the plan weights, and the calling kernels multiply the
+coefficient payloads.
 
 **See Also:** [`helper.bernConvWeights`](#helper-bernconvweights) · [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/)
 
@@ -204,7 +207,7 @@ helper receives pre-enumerated pairs and returns their plan weights. Owning kern
 **Syntax:** `weights = helper.bernConvWeights(labels,degree)`.
 
 **Arguments:** `labels` is an `N × ell` table of nonnegative integer Bernstein
-labels. `degree` is a normalized `1 × ell` nonnegative integer row, and every
+labels. `degree` is a normalized `1 × ell` nonnegative integer row, and
 each label component is less than or equal to its degree component.
 
 **Output and shape:** `weights` is `N × 1`. Row `q` contains the normalized
@@ -215,7 +218,8 @@ product binomial weight
 out-of-range inputs raise `helper:InvalidBernConvWeights`.
 
 **Limitations:** The recurrence is designed to keep high-degree normalized
-weights finite. It returns weights for the owning convolution kernel.
+weights finite. It returns only the weights and does not multiply coefficients,
+which the owning convolution kernel does.
 
 **See Also:** [`helper.bernConvRatios`](#helper-bernconvratios) · [`pdbase prodVals`](/GriD-LMIA/documents/reference/bernstein-utilities/#pdbase-prodvals)
 
@@ -260,8 +264,9 @@ Finite numeric faces are rescaled together if their norms overflow. Nonfinite
 scaled faces fail the continuity check. Exact numeric zero derivatives stay
 zero when a tiny cell-width power underflows.
 
-**Limitations:** Inputs are assumed structurally valid. The function preserves
-the input coefficients. Constructors own continuity enforcement. Mismatched
+**Limitations:** Inputs are assumed structurally valid. The function does not
+change the input coefficients or enforce continuity. The constructors enforce
+it. Mismatched
 argument lengths raise `helper:InvalidContinuityInput`.
 
 **See Also:** [`pdmat constructor`](/GriD-LMIA/documents/reference/pdmat/constructor/) · [`pdvar value`](/GriD-LMIA/documents/reference/pdvar/value/) · [`helper.resolveCont`](#helper-resolvecont) · [`helper.normCont`](#helper-normcont)
@@ -314,6 +319,27 @@ known and decision data classify continuity identically after cancellation or
 selection.
 
 **See Also:** [`helper.chkCont`](#helper-chkcont) · [`pdmat algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/#continuity-and-exact-refinement)
+
+## <span id="coefficient-algebra-implementation"></span>Implementation Notes For Coefficient Algebra
+
+The [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/)
+page gives the formulas. The code that applies them is organized as follows.
+
+| Step | Code | Call graph |
+| :--- | :--- | :--- |
+| Align grids and rate bounds | `mergeGrid` forms the common grid and `helper.refineVals` restricts the coefficients to it. | [Algebra](/GriD-LMIA/documents/reference/pdmat/algebra/) |
+| Elevate | `elevRow` builds one sparse matrix per pair of degrees. `elevData` reuses it for every cell and rate row. | [`elevate`](/GriD-LMIA/documents/reference/pdmat/elevate/) |
+| Multiply | `prodVals` computes the label pairs and weights once, then multiplies the coefficient blocks of every cell and rate row. | [Algebra](/GriD-LMIA/documents/reference/pdmat/algebra/) |
+| Differentiate | `rhodiff` takes the differences, elevates the partials, and combines them with the rows of `helper.rateVerts`. | [`rhodiff`](/GriD-LMIA/documents/reference/pdmat/rhodiff/) |
+
+For elevation, the coefficient matrices of one row are packed into $\vect c$.
+With $q$ scalar entries per matrix, the elevated row is
+$\vect c\left(E_{\vect M\leftarrow\vect m}^\top\otimes I_q\right)$.
+
+Numeric and affine coefficients go through the same product code, so existing
+YALMIP variables are kept. Reusing a plan preserves the represented function,
+the constraint order, and the size of every semidefinite block. Numeric results
+may differ in the last digits because sums are formed in another order.
 
 ## Ordering Example
 

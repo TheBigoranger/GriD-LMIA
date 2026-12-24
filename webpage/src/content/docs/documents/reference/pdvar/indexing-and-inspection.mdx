@@ -38,14 +38,15 @@ P(rows,columns) = compatibleDecisionOrKnownValue
 ```
 
 Assignment accepts compatible numeric, affine `sdpvar`, `pdmat`, or `pdvar`
-blocks and preserves grid, degree, ordinary/rate row structure, and rate
-bounds. A `pdmat` destination with a decision right-hand side raises `pdmat:UnsupportedAssignment`.
+blocks. Numeric and `sdpvar` blocks preserve grid, degree, ordinary/rate row
+structure, and rate bounds. A `pdmat` or `pdvar` block is first aligned with `P`, so
+the result can have a finer grid, a higher degree, or the rate rows of that block. A `pdmat` destination with a decision right-hand side raises `pdmat:UnsupportedAssignment`.
 
 Unsupported forms raise identifiers that name the failed step.
 
 | Form | Identifier |
 | :--- | :--- |
-| `P(3)` read, or a selector outside `:`, in-range integers, or a logical vector of the indexed length | `pdvar:InvalidSubscript` |
+| `P(3)` read, or a selector that is not `:`, in-range integers, or a logical vector of the indexed length | `pdvar:InvalidSubscript` |
 | `P(3) = 1`, a subscript count other than two, or an incompatible or nonlinear right-hand side | `pdvar:InvalidAssignment` |
 | `P(1,:) = []` deletion or `P(1,1).Degree = 2` chained assignment | `pdvar:UnsupportedAssignment` |
 | `P.Degree = 2` property assignment, which bypasses `subsasgn` | `MATLAB:class:SetProhibited` |
@@ -110,7 +111,7 @@ Convert integer values explicitly before assigning them.
 
 After slicing or assignment, `ContainsDecision` is recomputed from the surviving
 affine bases in every cell and rate row. Removing the last decision contribution
-sets it to `false`. A selected block containing a decision keeps it `true`.
+sets it to `false`, while a selected block containing a decision keeps it `true`.
 
 ```matlab
 yalmip('clear')
@@ -142,8 +143,8 @@ rows = height(P)
 columns = width(P)
 ```
 
-All report one always-two-dimensional symbolic payload. Cells, labels, and
-rate rows have separate counts.
+All report one always-two-dimensional symbolic payload. None of them counts
+cells, labels, or rate rows.
 
 ## <span id="pdvar-isequal"></span>`isequal`
 
@@ -152,8 +153,8 @@ tf = isequal(P,Q)
 ```
 
 Returns a MATLAB logical requiring identical grids, shapes, degree, metadata
-including `Continuity`, and symbolic coefficient evidence. Each operand
-retains its original grid and degree during this check. Overloaded `P == Q` instead
+including `Continuity`, and symbolic coefficient evidence. This check does not
+align grids or degrees. Overloaded `P == Q` instead
 creates a direct [`pdlmi` equality](/GriD-LMIA/documents/reference/pdvar/comparisons/#pdvar-comparison-eq).
 
 ```matlab
@@ -179,15 +180,16 @@ disp(P)
 P
 ```
 
-Display prints a concise object summary with deterministic fields. Workspace-dependent
-YALMIP variable names. Use
+Display prints a concise object summary with deterministic fields and omits the
+workspace-dependent YALMIP variable names. Use
 [`bernTable`](/GriD-LMIA/documents/reference/pdvar/berntable/)
 for stable row-oriented diagnostics.
 
 ## <span id="pdvar-numArgumentsFromSubscript"></span>`numArgumentsFromSubscript`
 
-The inherited MATLAB protocol returns one so an indexed `pdvar` stays a scalar
-object for chained dot access. Modeling uses the documented public operations.
+MATLAB calls this inherited method internally. It returns one, so an indexed
+`pdvar` stays a scalar object for chained dot access. You never need to call it
+yourself.
 
 ## Validation, Limitations, And See Also
 

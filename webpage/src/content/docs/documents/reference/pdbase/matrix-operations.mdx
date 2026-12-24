@@ -29,7 +29,7 @@ $$
 \mathcal L(\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}B_{\vect i}^{\vect m}(\vect\alpha)A^{(\vect c)}[\vect i])=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}B_{\vect i}^{\vect m}(\vect\alpha)\,\mathcal L(A^{(\vect c)}[\vect i]).
 $$
 
-Applying the map to every coefficient therefore represents $\mathcal L$ of the function exactly. The operations listed as unsupported fall outside this linear-map form.
+Applying the map to every coefficient therefore represents $\mathcal L$ of the function exactly. The operations listed under [Unsupported Operations](#unsupported-operations) always raise an error.
 
 ## Unary Sign And Transpose
 
@@ -76,7 +76,7 @@ out = squeeze(obj)
 
 The method applies MATLAB `squeeze` to every payload, then records the result
 as an always-two-dimensional matrix size. For example, a `1 × n` or `n × 1`
-payload stays a two-dimensional vector object. The payload shape remains two-dimensional.
+payload stays a two-dimensional vector object.
 
 ### <span id="pdbase-vec"></span>`vec`
 
@@ -104,7 +104,7 @@ ans =
      4
 ```
 
-<MatrixGlyphDiagram before={[["a", "b"], ["c", "d"]]} after={[["a"], ["c"], ["b"], ["d"]]} beforeLabel="2 × 2 payload" afterLabel="vec(obj)" caption="The traversal changes matrix-entry placement only; cell and Bernstein-label order stay fixed." />
+<MatrixGlyphDiagram before={[["a", "b"], ["c", "d"]]} after={[["a"], ["c"], ["b"], ["d"]]} beforeLabel="2 × 2 payload" afterLabel="vec(obj)" caption="The traversal changes only the placement of matrix entries, while the cell and Bernstein-label order stays fixed." />
 
 ## Diagonal, Trace, And Reductions
 
@@ -148,7 +148,7 @@ out = mean(obj,"all")
 
 The dimension vector must be nonempty, unique, positive, finite, and integer.
 Dimensions above two are singleton identity operations. `"all"` returns a `1 × 1` payload.
-The accepted syntax uses dimension selectors and `"all"`. MATLAB data flags lie outside this contract.
+Only dimension selectors and `"all"` are accepted, and MATLAB data flags are unsupported.
 Errors use `<dynamic-class>:InvalidSum` or `<dynamic-class>:InvalidMean`.
 
 ### <span id="pdbase-cumsum"></span>`cumsum`
@@ -265,8 +265,8 @@ produces, and each division form returns `obj * (1/s)`. The dynamic class,
 grid, degree, rate rows, and metadata follow the scalar product of the derived
 class. A zero, `NaN`, infinite, or complex divisor raises
 `<dynamic-class>:InvalidDivisor`. Division by an object, a matrix, or a scalar
-object, a scalar numerator, and `times` of two objects or an object with a
-matrix raise `<dynamic-class>:UnsupportedOperator`. For `pdmat` and `pdvar`, a `.*` with a `NaN`, infinite, or complex scalar passes to `mtimes`
+object raises `<dynamic-class>:UnsupportedOperator`, and so do a scalar numerator
+and `times` of two objects or of an object with a matrix. For `pdmat` and `pdvar`, a `.*` with a `NaN`, infinite, or complex scalar passes to `mtimes`
 and raises `<class>:InvalidMultiplication`.
 
 ```matlab
@@ -284,7 +284,7 @@ divisorId = 'pdbase:InvalidDivisor'
 
 ## Unsupported Operations
 
-These maps lack a cell-wise Bernstein meaning, so each call fails explicitly
+These maps are unsupported for gridded objects, so each call fails explicitly
 instead of returning the object unchanged. The identifier prefix is the class of
 the first gridded operand.
 
@@ -336,7 +336,7 @@ lessId = 'pdbase:UnsupportedOperator'
 
 ## Shared Limitations
 
-- Function-only `pdmat` objects lack a coefficient tree for these maps and
+- Function-only `pdmat` objects have no coefficient tree for these maps and
   raise `pdmat:FunctionOnlyAlgebra`.
 - Operations preserve physical cells, local labels, and derivative rate rows.
 - Every operation preserves symbolic YALMIP expressions for a later solver call and preserves the

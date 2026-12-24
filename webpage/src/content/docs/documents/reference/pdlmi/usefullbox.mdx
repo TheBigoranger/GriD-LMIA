@@ -57,13 +57,13 @@ For an entry-wise inequality, each MATLAB column-major scalar entry receives
 an independent scalar certificate. Assembly creates independent Gram variables for every physical cell and every
 active rate-vertex row. Each present Gram matrix is constrained positive
 semidefinite, then exact identities match every Bernstein coefficient. For a
-`<=` relation, the target coefficients are negated before positive-
-semidefinite matching. For `>=`, the residual is matched directly. The model
-contains every requested positivity margin explicitly. The theoretical target is
+`<=` relation, the target coefficients are negated before
+positive-semidefinite matching. For `>=`, the residual is matched directly. The
+method adds no implicit positivity margin. The theoretical target is
 $S^{(\vect c)}\succ0$. Encode strictness in the residual with an explicit
 $\varepsilon I$ margin before selecting this non-strict certificate.
 
-For two parameters the four illustrated blocks correspond to the empty
+For two parameters the four blocks correspond to the empty
 subset, each single generator, and their product. In $\ell$ parameters the
 same pattern has up to $2^\ell$ subset products. The
 [SOS certificate chapter](/GriD-LMIA/documents/math/sos-certificates/)
@@ -71,7 +71,7 @@ develops the Gram and Markov–Lukács background step by step.
 
 ### Finite-SDP Shape: Two Parameters, Degree Three
 
-For one cell and one active rate row, let the sign-normalized residual have
+For one cell and one active rate row, let the target have
 Bernstein coefficients $C^{(\vect c)}[(i,k)]$ at tensor degree $(3,3)$. The default order
 is $\vect r=(2,2)$, so the residual is exactly elevated to degree $(4,4)$. The returned
 constraint list has four PSD Gram constraints, followed by 25 exact affine
@@ -116,7 +116,7 @@ S^{(\vect c)}=\sum_{J\subseteq\{1,\ldots,\ell\}}\left(\prod_{s\in J}g_s\right)Z_
 Q_J\succeq0,
 $$
 
-with $\prod_{s=1}^{\ell}(2r_s+1)$ coefficient identities at degree $2\vect r$. Terms with a negative component of $\vect r-\vect\chi_J$ are absent. For scalar data with $\vect M=(3,1)$ and $\vect r=(2,1)$, the four blocks have dimensions $6$, $4$, $3$, and $2$ for $J=\varnothing,\{1\},\{2\},\{1,2\}$, and the $15$ identities bring the list to $19$ constraints per cell and rate row. [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/) shows that Direct is the block-diagonal case of this identity.
+where $\vect\chi_J$ has the entry $1$ for each $s\in J$ and $0$ elsewhere, with $\prod_{s=1}^{\ell}(2r_s+1)$ coefficient identities at degree $2\vect r$. Terms with a negative component of $\vect r-\vect\chi_J$ are absent. For scalar data with $\vect M=(3,1)$ and $\vect r=(2,1)$, the four blocks have dimensions $6$, $4$, $3$, and $2$ for $J=\varnothing,\{1\},\{2\},\{1,2\}$, and the $15$ identities bring the list to $19$ constraints per cell and rate row. [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/) shows that Direct is the block-diagonal case of this identity.
 
 ## Arguments And Options
 
@@ -223,8 +223,9 @@ parameter box. In one parameter it shares the parity-specific Markov–Lukács
 assembly with
 [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/).
 For two or more parameters it is distinct because the full-box preordering includes every
-generator-subset product. Its supported scope is the local box with the fixed
-selected order and square-free generator products.
+generator-subset product. It supports only the local box, the fixed selected
+order, and square-free generator products. It does not accept general domains or
+generators, and it does not raise the order automatically.
 
 ## See Also
 

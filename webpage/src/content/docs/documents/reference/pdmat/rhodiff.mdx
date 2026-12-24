@@ -70,7 +70,7 @@ D_{\vect\nu}[\vect k]
 \vect k\in\prod_{r=1}^{\ell}\{0,\ldots,m_r\},
 $$
 
-where $E$ is the [elevation operator](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation). For $\ell=1$ elevation is absent and the row keeps the reduced degree $m_1-1$. The vertex rows run over the $N_v=\prod_{s=1}^{\ell}\left(1+\mathbb{1}_{\underline{\dot\rho}_s<\overline{\dot\rho}_s}\right)\le2^\ell$ distinct vertices in lower/upper tensor order with the last axis changing fastest.
+where $E$ is the [elevation operator](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation). For $\ell=1$ no elevation is applied and the row keeps the reduced degree $m_1-1$. The vertex rows run over the $N_v=\prod_{s=1}^{\ell}\left(1+\mathbb{1}_{\underline{\dot\rho}_s<\overline{\dot\rho}_s}\right)\le2^\ell$ distinct vertices in lower/upper tensor order with the last axis changing fastest.
 The same linear maps act on every cell, so the stored rows follow the worked table of [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#worked-example-two-parameter-rate-rows).
 
 ## MATLAB Transcript
@@ -133,19 +133,19 @@ Each row is $\nu_1\,(1,2,1,2)+\nu_2\,(2,2,3,3)$ at its vertex, so the first row 
   `pdmat:InvalidDiff`. Repeated differentiation is unsupported.
 - The output is cell-wise and generally discontinuous at shared faces.
 
-The `Continuity` bound uses only nonzero rate-weighted partials. The
-differentiated direction loses one finite order, down to `-1`, while tangential
-orders and `Inf` are retained. Componentwise minima combine the contributing
-partials and rate rows. Zero rate multipliers and coefficient-wise zero
-partials are omitted. A completely zero derivative has `Inf` in every
-direction. `IsContinuous` is therefore `all(D.Continuity >= 0)`.
+The `Continuity` bound uses only nonzero rate-weighted partials, so zero rate
+multipliers and coefficient-wise zero partials are omitted. The differentiated
+direction loses one finite order, down to `-1`, while tangential orders and `Inf`
+are retained. The stored bound is the componentwise minimum over the contributing
+partials and rate rows, and a completely zero derivative has `Inf` in every
+direction. `IsContinuous` equals `all(D.Continuity >= 0)`.
 
 ## Extreme-Scale Derivatives
 
 Coefficient differences, degrees, rate vertices, and cell widths are scaled
 together when separate intermediate operations could overflow or underflow.
 This avoids specific intermediate range failures when the final rate-weighted
-result is representable. Exact zero rate contributions stay zero. Degree,
+result is representable. Exact zero rate contributions stay zero, and the degree,
 rate-row order, and continuity propagation are unchanged. Results beyond
 floating-point range remain unsupported.
 

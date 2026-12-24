@@ -18,12 +18,13 @@ const terms = masks.flatMap((mask) => {
   if (degree.some((value) => value < 0)) return [];
   const footprint = pairFootprint({ degree, alphaPower: mask, oneMinusAlphaPower: mask });
   const side = degree.reduce((product, value) => product * (value + 1), 1);
-  return [{ name: maskName(mask), block: `${side}×${side}`, pairs: footprint.counts.reduce((sum, value) => sum + value, 0), footprint }];
+  const digits = mask.flatMap((value, axis) => (value ? [String.fromCharCode(0x2081 + axis)] : [])).join("") || "₀";
+  return [{ name: maskName(mask), gram: `Q${digits}`, block: `${side}×${side}`, pairs: footprint.counts.reduce((sum, value) => sum + value, 0), footprint }];
 });
 const targetDegree = terms[0].footprint.targetDegree;
 const total = terms[0].footprint.counts.map((_, index) => terms.reduce((sum, term) => sum + term.footprint.counts[index], 0));
 const panels = [
-  ...terms.map((term) => ({ heading: `J = ${term.name}`, detail: `Q_${term.name}, ${term.block}, ${term.pairs} pairs`, counts: term.footprint.counts })),
+  ...terms.map((term) => ({ heading: `J = ${term.name}`, detail: `${term.gram}, ${term.block}, ${term.pairs} ${term.pairs === 1 ? "pair" : "pairs"}`, counts: term.footprint.counts })),
   { heading: "Sum", detail: `${total.reduce((sum, value) => sum + value, 0)} pairs over ${total.length} labels`, counts: total },
 ];
 // Rows run from k2 = max at the top down to 0, and columns run from k1 = 0 rightward.
@@ -35,7 +36,7 @@ const at = (counts: number[], k1: number, k2: number) => counts[k1 * (targetDegr
 <DiagramFrame
   class="pair-footprint"
   label="Unordered Gram pairs that land on each target label for every FullBox term"
-  caption="Each grid is the target label lattice (k₁, k₂) with k₁ to the right and k₂ upward. A number counts the unordered Gram pairs of that term that land on the label, and only the center label is fed by all four terms."
+  caption="Each square is one coefficient label (k₁, k₂) of the target, with k₁ to the right and k₂ upward. Its number counts the Gram entries that feed this coefficient, with an off-diagonal pair counted once. Only the center label is fed by all four terms."
 >
   <div class="panels">
     {panels.map((panel) => (

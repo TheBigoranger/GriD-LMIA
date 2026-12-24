@@ -43,26 +43,26 @@ elevation. Thus `C.usePolya(2)` and `C.usePolya().usePolya(2)` both use
 an increment of two from the original residual. A prior Putinar or full-box
 selection is replaced in the same way.
 
-The elevated coefficient row is longer than the original row and represents the
+The elevated coefficient row is longer than the original row but represents the
 same residual polynomial. The final test is the ordinary direct sign test on the
-elevated row. Pólya uses degree elevation and coefficient tests.
+elevated row.
 
 With $\vect H=\vect M+\vect d$, the selector replaces the residual coefficients by the elevated ones and applies the Direct test to them. Multiplying the target by $\prod_{s=1}^{\ell}(\lambda_{s,0}+\lambda_{s,1})^{d_s}=1$ and regrouping gives
 
 $$
-\hat C^{(\vect c)}[\vect k]=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,M_s\}}\left[E_{\vect H\leftarrow\vect M}\right]_{\vect k,\vect i}C^{(\vect c)}[\vect i],
+\tilde C^{(\vect c)}[\vect k]=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,M_s\}}\left[E_{\vect H\leftarrow\vect M}\right]_{\vect k,\vect i}C^{(\vect c)}[\vect i],
 \qquad
-\hat C^{(\vect c)}[\vect k]\succeq0\ \text{ for every }\vect k\in\prod_{s=1}^{\ell}\{0,\ldots,H_s\},
+\tilde C^{(\vect c)}[\vect k]\succeq0\ \text{ for every }\vect k\in\prod_{s=1}^{\ell}\{0,\ldots,H_s\},
 $$
 
-with the sparse operator of [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation). Every row of that operator is nonnegative and sums to one, so each elevated coefficient is a convex combination of source coefficients. A passing Direct test therefore passes Pólya for every $\vect d$, and a passing Pólya test passes for every componentwise larger increment. A fixed increment remains a sufficient condition only. For the known coefficients `[0.35, -0.15, 0.35]`, the Direct verdict of `toYalmip` is `false` and the verdict after `usePolya(1)` is `true`, because one elevation step gives $[0.35,\frac1{60},\frac1{60},0.35]$. The [Direct And Pólya page](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/) works the same idea for $\alpha^2-\alpha+0.31$ and an anisotropic increment.
+with the sparse operator of [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation). Every row of that operator is nonnegative and sums to one, so each elevated coefficient is a convex combination of source coefficients. A passing Direct test therefore passes Pólya for every $\vect d$, and a passing Pólya test passes for every componentwise larger increment. A fixed increment remains a sufficient condition only. For the known coefficients `[0.35, -0.15, 0.35]`, the Direct verdict of `toYalmip` is `false` and the verdict after `usePolya(1)` is `true`, because one elevation step gives $[0.35,\frac1{60},\frac1{60},0.35]$. The [Direct And Pólya page](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/) works through $\alpha^2-\alpha+0.31$ in the same way and shows an anisotropic increment.
 
 ## Arguments
 
 | Input | Description |
 | :--- | :--- |
 | `C` | Any inequality `pdlmi`. Its stored `Residual` and `Relation` are the source. |
-| `d` | Finite nonnegative integer scalar shorthand or an $\ell$-element vector. A scalar expands uniformly, the default is one in every direction, and an all-zero increment is valid. |
+| `degreeIncrement` | Finite nonnegative integer scalar shorthand or an $\ell$-element vector. A scalar expands uniformly, the default is one in every direction, and an all-zero increment is valid. |
 | `ValidationMode` | Case-insensitive `"fast"` (default) or `"strict"`. It must be the final pair and applies to this rebuild only. |
 
 ## Returned Object
@@ -103,7 +103,7 @@ $$
 \vect i\in\{0,\ldots,3\}\times\{0,\ldots,3\}.
 $$
 
-The finite output is therefore a $4\times4$ tensor diagram of 16 elevated
+The finite output is therefore a $4\times4$ tensor of 16 elevated
 coefficient tests for each physical cell and stored rate row. The two
 parameter directions are elevated independently.
 
@@ -122,9 +122,10 @@ direct-only, so calling this method on relation `"=="` raises
 `pdlmi:UnsupportedEqualityCertificate` before degree validation.
 
 Pólya elevation is an exact re-expression of the stored residual followed by
-the direct coefficient test. The caller selects the exponent and writes every
-strict margin explicitly. This certificate uses coefficient tests in place of
-SOS multipliers. See the
+the direct coefficient test. The method does not search for an exponent and adds
+no strict margin, so the caller selects the exponent and writes every strict
+margin explicitly. This certificate uses only coefficient tests and no SOS
+multipliers. See the
 [certificate map](/GriD-LMIA/documents/math/sos-certificates/#polya-type-coefficient-relaxation)
 for the theorem's strict-positivity setting and the narrower runtime contract.
 

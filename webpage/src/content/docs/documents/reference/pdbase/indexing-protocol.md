@@ -56,8 +56,8 @@ indexing and the object remains one scalar container.
 ### <span id="pdbase-numArgumentsFromSubscript"></span>`numArgumentsFromSubscript`
 
 The method always returns `1`, so `A.Degree`, `A.coeffs(1)`, and `A(:,1)` produce
-one output even though `numel(A)` can exceed one. It is infrastructure for
-MATLAB indexing with a fixed protocol.
+one output even though `numel(A)` can exceed one. MATLAB calls it during
+indexing, so you never need to call it yourself.
 
 ## Example
 

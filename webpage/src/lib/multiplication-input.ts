@@ -2,12 +2,11 @@ import {
   bernsteinProduct,
   parseCoefficients,
   plotScale,
-  sampleBernstein,
 } from "./bernstein.ts";
 
 export type FactorSide = "left" | "right";
 
-export const maxMultiplicationCoefficients = 256;
+export const maxMultiplicationCoefficients = 9;
 
 export interface MultiplicationInput {
   leftText: string;
@@ -17,10 +16,10 @@ export interface MultiplicationInput {
 }
 
 export const initialMultiplicationInput: MultiplicationInput = {
-  leftText: "4, 2",
-  rightText: "0.5, 3",
+  leftText: "1, 3, 2",
+  rightText: "2, 0, 1",
   errors: { left: "", right: "" },
-  valid: { left: [4, 2], right: [0.5, 3] },
+  valid: { left: [1, 3, 2], right: [2, 0, 1] },
 };
 
 /** Validate one draft independently and commit only when both drafts are valid. */
@@ -55,12 +54,8 @@ export function updateMultiplicationInput(
 
   try {
     const product = bernsteinProduct(left, right);
-    const points = [
-      ...sampleBernstein(left),
-      ...sampleBernstein(right),
-      ...sampleBernstein(product),
-    ];
-    plotScale(points.map((point) => point.y));
+    // Every curve stays between its own coefficients, so these values bound the whole plot.
+    plotScale([left, right, product].flat());
   } catch (cause) {
     const message = cause instanceof Error
       ? cause.message

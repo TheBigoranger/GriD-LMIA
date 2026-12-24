@@ -6,11 +6,12 @@ import Term from "./Term.astro";
 const base = import.meta.env.BASE_URL;
 const local = (path: string) => `${base.replace(/\/?$/, "/")}${path.replace(/^\/+/, "")}`;
 
-const targetTex = String.raw`\mathcal F(\vect\rho,\dot{\vect\rho};\vect y)=F_0(\vect\rho)+\sum_{k=1}^{N}F_k(\vect\rho)y_k(\vect\rho)+\sum_{k=1}^{N}\sum_{s=1}^{\ell}T_{k,s}(\vect\rho)\dot\rho_s\frac{\partial y_k}{\partial\rho_s}(\vect\rho)\preceq0,\quad\forall(\vect\rho,\dot{\vect\rho})\in\mathcal P\times\mathcal R.`;
-
+const targetTex = String.raw`\mathcal F(\vect\rho,\dot{\vect\rho};\vect y)=\nobreak F_0(\vect\rho)+\sum_{k=1}^{N}F_k(\vect\rho)y_k(\vect\rho)+\sum_{k=1}^{N}\sum_{s=1}^{\ell}T_{k,s}(\vect\rho)\dot\rho_s\frac{\partial y_k}{\partial\rho_s}(\vect\rho)\preceq\nobreak0,\allowbreak\quad\forall(\vect\rho,\dot{\vect\rho})\in\nobreak\mathcal P\times\nobreak\mathcal R.`
+  // On a narrow card the formula wraps: keep the relation with its zero, and the quantifier in one piece.
+  .replace(String.raw`\preceq0`, String.raw`\preceq\nobreak 0`).replace(String.raw`\forall`, String.raw`\allowbreak{\forall`).replace(String.raw`\mathcal R.`, String.raw`\mathcal R.}`);
 const primaryLinks = [
   { key: "reference", href: local("documents/#reference"), label: "Reference" },
-  { key: "learn", href: local("documents/#learn"), label: "Learn" },
+  { key: "learn", href: local("documents/math/primer/"), label: "Learn" },
   { key: "examples", href: local("examples/"), label: "Examples" },
   { key: "install", href: local("install/"), label: "Install" },
 ];
@@ -18,18 +19,20 @@ const primaryLinks = [
 const workflow = [
   { key: "model", title: "Model the DPD-LMI", href: local("documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/#general-dpd-lmi-template") },
   { key: "grid", title: "Partition the parameter box", href: local("documents/math/gridding-and-degree/") },
-  { key: "bernstein", title: "Build Bernstein data", href: local("documents/math/coordinates-and-bernstein/coefficient-algebra/") },
+  { key: "bernstein", title: "Build Bernstein data", href: local("documents/math/bernstein-polynomial/") },
   { key: "certificate", title: "Select a certificate", href: local("documents/math/sos-certificates/#certificate-map") },
   { key: "solve", title: "Assemble and solve with YALMIP", href: local("documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/#modeling-path-in-matlab") },
 ];
 
-const citation = "Yicheng Xu and Faryar Jabbari, “GriD-LMIA: A Gridding-Based Assembler for Solving Differentiable Parameter-Dependent Linear Matrix Inequalities,” arXiv:2608.03175, 2026.";
+const citation = "Yicheng Xu and Faryar Jabbari, “GriD-LMIA: The Gridding-Based Differentiable Parameter-Dependent LMI Assembler,” IEEE Open Journal of Control Systems, vol. 5, pp. 718–733, 2026, doi:10.1109/OJCSYS.2026.3747212.";
 const bibtex = String.raw`@article{xu2026gridlmia,
-  title         = {GriD-LMIA: A Gridding-Based Assembler for Solving Differentiable Parameter-Dependent Linear Matrix Inequalities},
-  author        = {Xu, Yicheng and Jabbari, Faryar},
-  year          = {2026},
-  eprint        = {2608.03175},
-  archivePrefix = {arXiv}
+  title   = {GriD-LMIA: The Gridding-Based Differentiable Parameter-Dependent LMI Assembler},
+  author  = {Xu, Yicheng and Jabbari, Faryar},
+  journal = {IEEE Open Journal of Control Systems},
+  volume  = {5},
+  pages   = {718--733},
+  year    = {2026},
+  doi     = {10.1109/OJCSYS.2026.3747212}
 }`;
 ---
 
@@ -96,7 +99,7 @@ const bibtex = String.raw`@article{xu2026gridlmia,
             )}
             {step.key === "solve" && (
               <svg viewBox="0 0 180 190">
-                <rect class="diagram-line diagram-strong diagram-teal" x="25" y="35" width="130" height="105" rx="8"/><path class="diagram-line diagram-teal" d="M25 59h130"/><circle class="diagram-dot" cx="38" cy="47" r="3"/><circle class="diagram-dot" cx="49" cy="47" r="3"/><circle class="diagram-dot" cx="60" cy="47" r="3"/><path class="diagram-line" d="m44 80 10 8-10 8M66 88h28M44 112h75M44 125h58"/><circle class="diagram-line diagram-teal" cx="129" cy="92" r="14"/><path class="diagram-line diagram-teal" d="m122 92 5 5 10-12"/><text class="diagram-caption" x="90" y="171">YALMIP solver</text>
+                <rect class="diagram-line diagram-strong diagram-teal" x="25" y="35" width="130" height="105" rx="8"/><path class="diagram-line diagram-teal" d="M25 59h130"/><circle class="diagram-dot" cx="38" cy="47" r="3"/><circle class="diagram-dot" cx="49" cy="47" r="3"/><circle class="diagram-dot" cx="60" cy="47" r="3"/><path class="diagram-line" d="m44 80 10 8-10 8M66 88h28M44 112h75M44 125h58"/><circle class="diagram-line diagram-teal" cx="129" cy="92" r="14"/><path class="diagram-line diagram-teal" d="m122 92 5 5 10-12"/><text class="diagram-caption" x="90" y="171">YALMIP + solver</text>
               </svg>
             )}
           </span>
@@ -117,7 +120,7 @@ const bibtex = String.raw`@article{xu2026gridlmia,
         <h3>Author and maintainer</h3>
         <p>Created and maintained by Yicheng Xu.</p>
         <p>The package name is <Term id="grid-lmia" definition />.</p>
-        <a href={local("about/")}>About GriD-LMIA <span aria-hidden="true">→</span></a>
+        <a href={local("about/")}>About the project and its author <span aria-hidden="true">→</span></a>
       </article>
 
       <hr class="welcome-info__separator" />
@@ -154,12 +157,21 @@ const bibtex = String.raw`@article{xu2026gridlmia,
   :global(main:has(.welcome) > .content-panel:first-child) { display:none; }
   :global(.sl-markdown-content > .welcome) { margin-block:0 1rem; }
   .welcome { --welcome-accent:#075be8; --welcome-teal:#0a918f; --welcome-ink:#06183c; --welcome-muted:#33466d; --welcome-line:#cbd8eb; --welcome-surface:#fff; overflow:hidden; border:2px solid var(--welcome-accent); border-radius:22px; padding:clamp(1.25rem,2vw,2rem); color:var(--welcome-ink); background:var(--welcome-surface); }
+  /* The card stays white in both themes, so linked terms must not take the theme accent. */
+  .welcome :global(a.term-link) { color:var(--welcome-accent); }
   .welcome-hero { padding-block-end:clamp(1.1rem,1.8vw,1.55rem); border-block-end:1px solid var(--welcome-line); }
   .welcome-platform { margin:0 0 .45rem; color:var(--welcome-accent); font-size:clamp(.82rem,1vw,1rem); font-weight:800; letter-spacing:.09em; }
   .welcome h1 { margin:0; color:var(--welcome-ink); font-size:clamp(3.25rem,6vw,5.8rem); font-weight:850; letter-spacing:-.055em; line-height:.98; }
   .welcome-subtitle { max-width:70rem; margin:clamp(.65rem,1.2vw,.9rem) 0 0; color:var(--welcome-ink); font-size:clamp(1.12rem,1.75vw,1.55rem); font-weight:750; line-height:1.25; }
   .welcome-summary { max-width:50rem; margin:clamp(.6rem,1vw,.8rem) 0 0; color:var(--welcome-muted); font-size:clamp(.96rem,1.2vw,1.1rem); line-height:1.5; }
-  .welcome-target { max-width:100%; margin:clamp(.7rem,1.2vw,.95rem) 0 0; overflow-x:auto; overscroll-behavior-inline:contain; }
+  .welcome-target { max-width:100%; margin:clamp(.7rem,1.2vw,.95rem) 0 0; overflow-x:auto; overscroll-behavior-inline:contain; container-type:inline-size; }
+  /* Narrow card: one row for each of the four terms, so that <= 0 stays visible. Fixed rows keep the height while fonts load. */
+  @container (max-width:40rem) {
+    .welcome-target :global(.formula-fit-size) { width:auto !important; height:auto !important; overflow:visible; }
+    .welcome-target :global(.formula-fit-content) { position:static !important; display:block; width:auto !important; transform:none !important; }
+    .welcome-target :global(.katex-base) { display:block; width:max-content; margin-inline:auto; }
+    .welcome-target :global(.katex-base:nth-child(3) > .mspace:nth-last-child(-n+3)) { display:none; }
+  }
   .welcome-target__legend { margin:.35rem 0 0; color:var(--welcome-muted); font-size:.82rem; line-height:1.4; text-align:center; }
   .welcome-target figcaption { margin:0; color:var(--welcome-muted); font-size:.78rem; font-weight:800; letter-spacing:.06em; text-align:center; text-transform:uppercase; }
   :global(.welcome-target__math.formula-display) { width:100%; min-width:0; max-width:100%; padding-block:.1rem; }
@@ -170,7 +182,7 @@ const bibtex = String.raw`@article{xu2026gridlmia,
   .welcome-action:hover { border-color:var(--welcome-teal); box-shadow:0 8px 22px rgb(7 91 232 / .13); transform:translateY(-2px); }
   .welcome-action:focus-visible,.workflow-step:focus-visible,.welcome-info a:focus-visible { outline:3px solid color-mix(in srgb,var(--welcome-accent) 35%,white); outline-offset:4px; }
   .welcome-workflow { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(1.15rem,2.6vw,2.4rem); margin:0; padding:clamp(1rem,1.7vw,1.4rem) 0 0; list-style:none; }
-  .welcome-workflow > li { position:relative; min-width:0; }
+  .welcome-workflow > li { position:relative; min-width:0; margin:0; }
   .workflow-step { display:grid; height:100%; min-width:0; grid-template-rows:auto minmax(7.5rem,1fr); gap:.4rem; border-radius:12px; padding:.35rem; color:var(--welcome-ink); text-decoration:none; transition:background 160ms ease,transform 160ms ease; }
   .workflow-step:hover { background:#f5f9ff; transform:translateY(-3px); }
   .workflow-heading { display:grid; grid-template-columns:2rem minmax(0,1fr); gap:.6rem; align-items:start; min-height:2.8rem; font-size:clamp(.82rem,.95vw,.95rem); font-weight:800; line-height:1.24; }
@@ -199,7 +211,7 @@ const bibtex = String.raw`@article{xu2026gridlmia,
   .welcome-info__item a:hover { color:var(--welcome-teal); text-decoration:underline; }
   .welcome-info__item .citation-label { margin:.25rem 0 .2rem; color:var(--welcome-ink); font-size:.72rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
   .citation-code { box-sizing:border-box; max-width:100%; margin:0 0 .45rem; overflow-x:auto; overscroll-behavior-inline:contain; border:1px solid #d7e1ef; border-radius:6px; padding:.55rem .65rem; color:var(--welcome-ink); background:#f6f9ff; font-size:.74rem; line-height:1.4; white-space:pre; }
-  .citation-code--bibtex { max-height:8.2rem; }
+  .citation-code--bibtex { max-height:11rem; }
   @media (max-width:1050px) { .welcome-workflow { grid-template-columns:repeat(2,minmax(0,1fr)); } .welcome-workflow > li:last-child { grid-column:1/-1; width:min(50%,22rem); justify-self:center; } .workflow-arrow { display:none; } }
   @media (max-width:620px) { :global(.sl-markdown-content > .welcome) { margin-inline:-.25rem; } .welcome { border-radius:16px; padding:1.15rem; } .welcome h1 { font-size:clamp(2.8rem,18vw,4.4rem); } .welcome-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; } .welcome-action { min-width:0; padding-inline:.75rem; } .welcome-workflow { grid-template-columns:minmax(0,1fr); gap:.85rem; } .welcome-workflow > li:last-child { grid-column:auto; width:100%; } .workflow-step { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; justify-items:center; border-block-start:1px solid var(--welcome-line); border-radius:0; padding-block:1rem; } .workflow-heading { width:100%; min-height:0; } .workflow-heading > span:last-child { overflow-wrap:normal; word-break:normal; hyphens:none; } .workflow-visual { grid-column:1; grid-row:2; } .workflow-visual > svg { width:min(100%,8.5rem); } }
   @media (prefers-reduced-motion:reduce) { .welcome-action,.workflow-step { transition:none; } }

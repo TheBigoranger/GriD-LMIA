@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from "react";
+import { formatNumber, hasModifier } from "../lib/bernstein-plot.ts";
 import {
   buildCellBernsteinModel,
   type Matrix2,
@@ -7,10 +8,8 @@ import {
 } from "../lib/cell-bernstein.ts";
 import { InlineMath } from "./RenderedMath.tsx";
 
-const formatNumber = (value: number) => {
-  const rounded = Math.abs(value) < 5e-10 ? 0 : Number(value.toFixed(4));
-  return `${rounded}`;
-};
+const initial = { cell: 0, alpha1: 0.35, alpha2: 0.6, term: 4 };
+const format = (value: number) => formatNumber(value, 4);
 
 interface MathMarkup {
   globalLhs: string;
@@ -32,7 +31,7 @@ interface MathMarkup {
 }
 
 function MatrixMath({ matrix }: { matrix: Matrix2 }) {
-  const values = matrix.map(formatNumber);
+  const values = matrix.map(format);
   return (
     <span
       aria-label={`matrix ${values[0]}, ${values[1]}; ${values[2]}, ${values[3]}`}
@@ -46,10 +45,10 @@ function MatrixMath({ matrix }: { matrix: Matrix2 }) {
 
 /** Explore the tensor Bernstein expression stored independently on each physical cell. */
 export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMarkup: MathMarkup }) {
-  const [selectedCell, setSelectedCell] = useState(0);
-  const [alpha1, setAlpha1] = useState(0.35);
-  const [alpha2, setAlpha2] = useState(0.6);
-  const [selectedTerm, setSelectedTerm] = useState(4);
+  const [selectedCell, setSelectedCell] = useState(initial.cell);
+  const [alpha1, setAlpha1] = useState(initial.alpha1);
+  const [alpha2, setAlpha2] = useState(initial.alpha2);
+  const [selectedTerm, setSelectedTerm] = useState(initial.term);
   const id = useId();
   const model = useMemo(
     () => buildCellBernsteinModel(selectedCell, alpha1, alpha2),
@@ -80,18 +79,20 @@ export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMa
           <InlineMath markup={mathMarkup.globalDomain} />
         </div>
         <p className="cell-basis-expression__global-note">
-          The tabs below show how this single matrix function is pulled back to local
-          coordinates and represented independently on each physical cell.
+          Each cell writes this one matrix function in its own local coordinates α₁ and α₂,
+          which run from 0 to 1 across the cell. Choose a cell.
         </p>
         <div className="cell-basis-tabs" role="tablist" aria-label="Physical cell for the Bernstein expression">
           {pdmatCellData.map((cell, index) => (
             <button
               aria-controls={`${id}-panel`}
+              aria-label={`Cell ${cell.c1}, rho 1 from ${index / 2} to ${(index + 1) / 2}, rho 2 from 0 to 1`}
               aria-selected={selectedCell === index}
               id={`${id}-cell-${index}`}
               key={cell.c1}
               onClick={() => setSelectedCell(index)}
               onKeyDown={(event) => {
+                if (hasModifier(event)) return;
                 if (["ArrowLeft", "ArrowUp"].includes(event.key)) {
                   event.preventDefault();
                   selectCell((index + pdmatCellData.length - 1) % pdmatCellData.length);
@@ -99,6 +100,10 @@ export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMa
                 if (["ArrowRight", "ArrowDown"].includes(event.key)) {
                   event.preventDefault();
                   selectCell((index + 1) % pdmatCellData.length);
+                }
+                if (event.key === "Home" || event.key === "End") {
+                  event.preventDefault();
+                  selectCell(event.key === "Home" ? 0 : pdmatCellData.length - 1);
                 }
               }}
               role="tab"
@@ -124,31 +129,38 @@ export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMa
           <div className="cell-basis-workspace">
             <div className="cell-basis-coordinate-frame">
               <strong className="cell-basis-coordinate-frame__title">Local coordinates</strong>
-              <label className="cell-basis-axis cell-basis-axis--vertical" htmlFor={`${id}-alpha-2`}>
+              <label className="cell-basis-axis cell-basis-axis--vertical">
                 <InlineMath markup={mathMarkup.alpha2[sliderIndex(alpha2)]} />
-                <input id={`${id}-alpha-2`} max="1" min="0" onChange={(event) => setAlpha2(Number(event.target.value))} step="0.05" type="range" value={alpha2} />
+                <input aria-label="alpha 2" aria-orientation="vertical" max="1" min="0" onChange={(event) => setAlpha2(Number(event.target.value))} step="0.05" type="range" value={alpha2} />
               </label>
-              <div className="cell-basis-term-grid" aria-label="Select one tensor Bernstein term">
+              <div className="cell-basis-term-grid" aria-label="Select one Bernstein term. i1 increases to the right and i2 increases upward." role="group">
                 {displayedTerms.map((item) => {
                   const storageIndex = model.terms.indexOf(item);
                   return (
                   <button
+                    aria-label={`Basis term (${item.i},${item.j}), weight ${format(item.weight)}`}
                     aria-pressed={selectedTerm === storageIndex}
                     key={`${item.i}-${item.j}`}
                     onClick={() => setSelectedTerm(storageIndex)}
                     type="button"
                   >
                     <InlineMath markup={mathMarkup.termBasis[storageIndex]} />
-                    <small>{formatNumber(item.weight)}</small>
+                    <small>{format(item.weight)}</small>
                   </button>
                   );
                 })}
               </div>
-              <label className="cell-basis-axis cell-basis-axis--horizontal" htmlFor={`${id}-alpha-1`}>
-                <input id={`${id}-alpha-1`} max="1" min="0" onChange={(event) => setAlpha1(Number(event.target.value))} step="0.05" type="range" value={alpha1} />
+              <label className="cell-basis-axis cell-basis-axis--horizontal">
+                <input aria-label="alpha 1" max="1" min="0" onChange={(event) => setAlpha1(Number(event.target.value))} step="0.05" type="range" value={alpha1} />
                 <InlineMath markup={mathMarkup.alpha1[sliderIndex(alpha1)]} />
               </label>
-              <p className="cell-basis-coordinate-frame__storage"><code>A.LocalValues{'{'}{model.cell.c1}{'}'}{'{'}1{'}'}</code> stores the nine coefficient matrices above.</p>
+              <p className="cell-basis-coordinate-frame__storage"><code>A.LocalValues{'{'}{model.cell.c1}{'}'}{'{'}1{'}'}</code> stores the nine coefficient matrices of this cell.</p>
+              <button className="figure-reset" onClick={() => {
+                setSelectedCell(initial.cell);
+                setAlpha1(initial.alpha1);
+                setAlpha2(initial.alpha2);
+                setSelectedTerm(initial.term);
+              }} type="button">Reset</button>
             </div>
             <aside className="cell-basis-readout" aria-live="polite">
               <strong>Selected term</strong>
@@ -156,7 +168,7 @@ export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMa
                 <InlineMath markup={cellMath.coefficientLabels[selectedTerm]} />
                 <InlineMath markup={cellMath.coefficientValues[selectedTerm]} />
               </p>
-              <p><InlineMath markup={mathMarkup.termWeightPrefix[selectedTerm]} /><span className="structured-math-number">{formatNumber(term.weight)}</span></p>
+              <p><InlineMath markup={mathMarkup.termWeightPrefix[selectedTerm]} /><span className="structured-math-number">{format(term.weight)}</span></p>
               <span>Weighted contribution</span>
               <p><MatrixMath matrix={contribution} /></p>
               <span>Complete cell value</span>
@@ -169,7 +181,7 @@ export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMa
         </section>
       </div>
       <figcaption>
-        Select a physical cell, move the local coordinates, and inspect how its nine coefficient matrices combine through the tensor degree-two Bernstein basis.
+        Move α₁ and α₂ to choose a point of the cell. Each square shows the weight of one coefficient matrix at that point. The nine weights add up to 1, and the weighted sum of the nine matrices is the value of A.
       </figcaption>
     </figure>
   );

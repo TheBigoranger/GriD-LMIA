@@ -20,8 +20,8 @@ import { Aside } from "@astrojs/starlight/components";
 </nav>
 
 `pdvar` stores affine YALMIP expressions at cell-wise Bernstein labels. The
-examples use deterministic metadata in place of session-dependent YALMIP
-variable names.
+examples print metadata that is the same in every session, in place of
+session-dependent YALMIP variable names.
 
 ## Numeric Constants And Zero Operations
 
@@ -64,7 +64,7 @@ products, concatenation, block assembly, and assignment propagate
 componentwise minima. Numeric constants carry infinite order. Unary matrix
 operations and block selection retain the source bound. Reconstructed
 coefficients with a propagated `-1` are checked for recovered value continuity
-after cancellation or selection. This recovery is limited to order zero,
+after cancellation or selection. This recovery does not go beyond order zero,
 so the stored bound can be weaker than the result's maximal smoothness.
 
 Grid alignment restricts each source cell independently to its subcells. It
@@ -96,8 +96,17 @@ size(+P)
 ```
 
 ```text
-Q: decision=0, degree=0
-R=1-by-1, S=1-by-1, uplus=1-by-1
+ans =
+  logical
+   0
+ans =
+     0
+ans =
+     1     1
+ans =
+     1     1
+ans =
+     1     1
 ```
 
 The same exact degree alignment applies to symbolic rows and numeric rows. Use
@@ -129,9 +138,8 @@ $$
 (PA)[k]=\sum_{i+j=k}\frac{\binom{2}{i}\binom{1}{j}}{\binom{3}{k}}P[i]A[j],\qquad k=0,1,2,3.
 $$
 
-Written matrix order is preserved. $P[i]A[j]$ stays in that order and remains
-distinct from $A[j]P[i]$.
-For tensor operands, the output degree is the componentwise sum of the two
+The written matrix order is preserved, so $P[i]A[j]$ remains distinct from
+$A[j]P[i]$. For tensor operands, the output degree is the componentwise sum of the two
 degree rows.
 
 <ExampleDisclosure
@@ -162,8 +170,8 @@ assert(L.Degree == 1 && R.Degree == 1)
 `mtimes` applies the planned normalized Bernstein convolution cell by cell,
 adds the operand degrees componentwise, and preserves the written
 matrix-factor order. The route is accepted only when decision dependence
-occurs on at most one converted operand. Two decision-bearing sides would
-leave the package's affine YALMIP layer.
+occurs on at most one converted operand. With decisions on both sides, the
+product would no longer be affine in the YALMIP variables.
 </Aside>
 
 ## <span id="pdvar-times"></span><span id="pdvar-rdivide"></span><span id="pdvar-ldivide"></span><span id="pdvar-mrdivide"></span><span id="pdvar-mldivide"></span>Scale And Divide By A Scalar
@@ -196,8 +204,8 @@ ans = 1×2 double
 ```
 
 A zero, `NaN`, infinite, or complex divisor raises `pdvar:InvalidDivisor`.
-Division by a `pdvar`, a `pdmat`, or a matrix, and a scalar numerator such as
-`3 / P`, raise `pdvar:UnsupportedOperator`. Dividing by a decision, as in
+Division by a `pdvar`, a `pdmat`, or a matrix raises `pdvar:UnsupportedOperator`,
+and so does a scalar numerator such as `3 / P`. Dividing by a decision, as in
 `P ./ P`, raises the same identifier. Use `*` for matrix products. Element-wise
 `.*` of two objects or of an object with a matrix raises the same identifier. A
 `.*` with a `NaN`, infinite, or complex scalar passes to `mtimes` and raises
@@ -214,11 +222,11 @@ Division by a `pdvar`, a `pdmat`, or a matrix, and a scalar numerator such as
 - Numeric or known data may multiply a derivative object while preserving its rate rows.
 - Compatible `RateBounds` with zero stored rows is metadata and remains valid in an ordinary product.
 
-Function-only known operands are also rejected after decision cancellation. For `P = pdvar(1,[0 1])`, `Z = P-P`, and `F = pdmat([0 1],@(rho) 1+rho)`, both `Z*F` and `F*Z` raise `pdvar:FunctionOnlyAlgebra`. Explicitly degree-validated known functions remain valid neighbors.
+Function-only known operands are also rejected after decision cancellation. For `P = pdvar(1,[0 1])`, `Z = P-P`, and `F = pdmat([0 1],@(rho) 1+rho)`, both `Z*F` and `F*Z` raise `pdvar:FunctionOnlyAlgebra`. Known functions built with an explicit, validated degree remain valid factors.
 
 ## Unsupported Operations
 
-These maps lack a cell-wise Bernstein meaning, so each call fails explicitly
+These maps are unsupported for gridded objects, so each call fails explicitly
 instead of returning the object unchanged. The identifier prefix is the class of
 the first gridded operand.
 
@@ -248,7 +256,7 @@ plot(P)
 | <span id="pdvar-ipermute"></span>`ipermute` | `ipermute(P,order)` | `pdvar:UnsupportedOperation` |
 | <span id="pdvar-plot"></span>`plot` | `plot(P)` | `pdvar:UnsupportedPlot` |
 
-Division by an object, a matrix, or a `1 × 1` object, a scalar numerator, and `.*` of two objects raise `pdvar:UnsupportedOperator`. A zero, `NaN`, infinite, or complex scalar divisor raises `pdvar:InvalidDivisor`.
+Division by an object, a matrix, or a `1 × 1` object raises `pdvar:UnsupportedOperator`, and so do a scalar numerator and `.*` of two objects. A zero, `NaN`, infinite, or complex scalar divisor raises `pdvar:InvalidDivisor`.
 
 Build a `pdlmi` with `<=`, `>=`, or `==` for comparisons. For `kron`, `permute`,
 and `circshift`, assemble the matrix payload with the supported structural

@@ -19,8 +19,8 @@ import CallGraph from "../../../../../components/CallGraph.astro";
 </nav>
 
 Degree elevation changes the Bernstein representation while preserving the physical grid
-or the represented known-data function. The implementation is inherited from
-`pdbase`. The returned object remains a `pdmat`. For one axis, one elevation step from degree $m$ to $m+1$ replaces the coefficients by $\tilde C[k]=\frac{k}{m+1}C[k-1]+\left(1-\frac{k}{m+1}\right)C[k]$ for $k=0,\ldots,m+1$, where a term with an index outside $0,\ldots,m$ has weight zero, so every new coefficient is a convex combination of old ones. The [two-parameter worked example](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#worked-example-two-parameter-elevation) derives the Kronecker operator.
+and the represented known-data function. The implementation is inherited from
+`pdbase`, and the returned object remains a `pdmat`. For one axis, one elevation step from degree $m$ to $m+1$ replaces the coefficients by $\tilde C[k]=\frac{k}{m+1}C[k-1]+\left(1-\frac{k}{m+1}\right)C[k]$ for $k=0,\ldots,m+1$, where a term with an index outside $0,\ldots,m$ has weight zero, so every new coefficient is a convex combination of old ones. The [two-parameter worked example](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#worked-example-two-parameter-elevation) derives the Kronecker operator.
 
 <CallGraph family="elevation" caption="elevate builds and reuses the exact tensor elevation plan before updating a same-class copy." links={[
   { href: "/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation", label: "Elevation mathematics" },
@@ -61,8 +61,8 @@ The elevated coefficients are
 
 As usual, a binomial coefficient with an index outside its natural range is
 zero. This direct sum is the mathematical coefficient rule: it gives every
-elevated coefficient from the original coefficient tensor while preserving
-an implementation-specific data layout.
+elevated coefficient from the original coefficient tensor, whatever data layout
+the implementation uses.
 
 <Aside type="note" title="Implementation remark: normalized convolution">
 
@@ -96,8 +96,8 @@ of the original coefficient tensor with that kernel:
 </Aside>
 
 This unique degree-$\vect M$ coefficient tensor represents exactly the
-same polynomial. A cell grows from $\prod_{s=1}^{\ell}(m_s+1)$ to
-$\prod_{s=1}^{\ell}(M_s+1)$ local labels. Only the representation changes.
+same polynomial, so only the representation changes. A cell grows from
+$\prod_{s=1}^{\ell}(m_s+1)$ to $\prod_{s=1}^{\ell}(M_s+1)$ local labels.
 
 Relative to the [`pdmat Storage` figure](/GriD-LMIA/documents/reference/pdmat/storage-and-elevation/),
 `cells(A)`, the physical grid, and shared cell interfaces stay fixed.
@@ -112,13 +112,13 @@ then assigns `out = obj` and updates only `out.Degree` and
 `out.LocalValues`. Copying the existing dynamic object preserves its concrete
 class, physical grid, matrix and continuity metadata, `SourceSummary`,
 `FunctionHandle`, rate-row ordering, and any YALMIP variables already stored
-in subclass state. Elevation therefore replaces coefficient evidence while preserving
-reconstructing either a `pdmat` or a `pdvar`.
+in subclass state. Elevation therefore replaces only the degree and the coefficients, and does not
+reconstruct the `pdmat` or `pdvar` object.
 
 </Aside>
 
 Degree elevation is therefore useful when two Bernstein operands need a common
-degree or when a finite certificate requests additional coefficient evidence.
+degree or when a finite certificate needs coefficients at a higher degree.
 It is an exact representation change on a fixed grid and fixed polynomial.
 
 ## <span id="pdmat-elevate"></span>`elevate`
@@ -170,8 +170,8 @@ disp(bernTable(B, 1, "oneLine"))
 An increment is applied componentwise. This example starts from
 `Degree=[1 0]`, so the second parameter is present in the tensor grid but the
 represented function is constant along that axis. Elevating by `[1 2]`
-produces `Degree=[2 2]` and nine local tensor-product labels per cell while
-changing any evaluated value.
+produces `Degree=[2 2]` and nine local tensor-product labels per cell, while
+every evaluated value stays the same.
 
 ```matlab
 A2 = pdmat({[0 1], [0 2]}, @(r1,r2) 1 + r1, Degree=[1 0]);
@@ -187,15 +187,21 @@ disp(bernTable(B2, [1 1], "oneLine"))
 ```
 
 An invalid increment raises `pdbase:InvalidDegreeIncrement`. A function-only
-object constructed with omitted explicit `Degree` raises
-`pdbase:MissingCoefficientEvidence` for both elevation methods. Elevation is
-representation-only. It preserves the physical grid and derives coefficients
-from the stored tensor. Function-only sources require explicit coefficient evidence.
+object, constructed with `Degree` omitted, raises
+`pdbase:MissingCoefficientEvidence`, because elevation derives the new
+coefficients from the stored tensor. Elevation changes only the representation
+and preserves the physical grid.
 
 ## Numerical Degree-Elevation Explorer
 
-Edit one normalized Bernstein row and an increment. The original and elevated
-rows represent the same one-cell polynomial.
+The plot shows one polynomial $S$ on one cell, with local coordinate
+$\alpha\in[0,1]$. Coefficient $C[i]$ of a degree-$m$ row is drawn at height
+$C[i]$ above $\alpha=i/m$. The first example is $S=2aP-q$ on cell 1 of
+[Splines And Bernstein Polynomials From Scratch](/GriD-LMIA/documents/math/primer/).
+
+1. Set $d=0$. The middle coefficient is $-0.15$, so the Direct test for $S\ge0$ fails. The curve stays at or above $0.125$, so this failure is inconclusive.
+2. Set $d=1$. The same curve now has the row $(0.4,\frac{1}{30},\frac{1}{30},0.4)$, and the test passes.
+3. Drag the middle square below $-0.4$. The curve itself now crosses 0, so the test fails at every $d$. If you release a square at the edge of the plot, the axis extends and you can drag further.
 
 <DegreeElevationExplorer client:visible />
 

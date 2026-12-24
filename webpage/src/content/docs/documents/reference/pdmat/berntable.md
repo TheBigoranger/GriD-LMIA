@@ -112,8 +112,8 @@ disp(T)
         3            {[1]}            {[3]}           {[2]}       "α^2"            true          {[3]}
 ```
 
-For degree two, the middle row is the middle
-Bernstein coefficient for the single physical cell.
+For degree two, the middle row holds the middle Bernstein coefficient of the
+single physical cell. The other two rows lie at grid nodes.
 
 ### Tensor-Grid Label Order
 
@@ -168,13 +168,13 @@ expressionCount =
 
 ## Validation And Errors
 
-- Function-only objects that omit Bernstein coefficient evidence raise `pdmat:FunctionOnlyBernsteinTable` when calling `bernTable`. Backend degree elevation instead raises `pdbase:MissingCoefficientEvidence`.
+- Function-only objects, which have no Bernstein coefficient evidence, raise `pdmat:FunctionOnlyBernsteinTable` when calling `bernTable`. Backend degree elevation instead raises `pdbase:MissingCoefficientEvidence`.
 - Invalid cell subscripts raise `pdbase:InvalidCellSubs`.
 - Unknown display modes, such as `"wide"`, raise `pdmat:InvalidBernsteinTableInput`.
 
 ## Multiple Physical Cells
 
-Rows select complete physical-cell blocks in the requested order. The first occurrence of each selector row is retained. Later duplicates are removed. These selectors combine with `"oneLine"`, which emits one expression per selected cell and stored rate vertex. The `coeffs` accessor still selects one physical cell.
+Rows select complete physical-cell blocks in the requested order. When a selector row is repeated, only its first occurrence is kept. These selectors combine with `"oneLine"`, which emits one expression per selected cell and stored rate vertex. The `coeffs` accessor still selects one physical cell.
 
 ```matlab
 A1 = pdmat([0 1 3], @(x) 1+x, Degree=1);

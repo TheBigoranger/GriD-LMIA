@@ -5,7 +5,7 @@ import Term from "./Term.astro";
 const stages = [
   { number: "01", title: "Model the general DPD-LMI", href: "documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/#general-dpd-lmi-template" },
   { number: "02", title: "Partition the parameter box", href: "documents/math/gridding-and-degree/" },
-  { number: "03", title: "Fix a cell and use Bernstein", href: "documents/math/coordinates-and-bernstein/coefficient-algebra/" },
+  { number: "03", title: "Fix a cell and use Bernstein", href: "documents/math/bernstein-polynomial/" },
   { number: "04", title: "Select a finite certificate", href: "documents/math/sos-certificates/" },
   { number: "05", title: "Export, solve, validate", href: "documents/reference/pdlmi/toyalmip/" },
 ];
@@ -14,12 +14,12 @@ const base = import.meta.env.BASE_URL;
 const local = (path) => `${base.replace(/\/?$/, "/")}${path.replace(/^\/+/, "")}`;
 ---
 
-<figure class="journey-pipeline" role="img" aria-labelledby="journey-title" aria-describedby="journey-desc">
+<figure class="journey-pipeline" aria-labelledby="journey-title" aria-describedby="journey-desc">
   <figcaption id="journey-title" class="journey-title">Five-stage <Term id="dpd-lmi" /> modeling and solution workflow</figcaption>
-  <p id="journey-desc" class="journey-description">A forward wave connects the general continuum <Term id="dpd-lmi" />, exact partition of an axis-aligned parameter box, a fixed cell's local Bernstein representation, finite certificate selection, and YALMIP export, solution, status validation, and recovery.</p>
+  <p id="journey-desc" class="journey-description">The workflow starts from the general continuum <Term id="dpd-lmi" /> and uses the exact partition of an axis-aligned parameter box. The functions get a local Bernstein representation on each cell, and a finite certificate is then selected. YALMIP export, solution, status validation, and recovery follow.</p>
 
-  <div class="journey-desktop" aria-hidden="true">
-    <svg viewBox="0 0 1120 310">
+  <div class="journey-desktop">
+    <svg viewBox="0 0 1120 310" aria-hidden="true">
       <defs>
         <marker id="journey-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" /></marker>
       </defs>
@@ -34,7 +34,7 @@ const local = (path) => `${base.replace(/\/?$/, "/")}${path.replace(/^\/+/, "")}
     </ol>
   </div>
 
-  <ol class="journey-mobile" aria-hidden="true">
+  <ol class="journey-mobile">
     {stages.map((stage) => <li><a href={local(stage.href)}><span>{stage.number}</span><strong>{stage.title}{stage.math && <KaTeXMath class="journey-math" tex={stage.math} />}{stage.suffix}</strong></a></li>)}
   </ol>
 </figure>

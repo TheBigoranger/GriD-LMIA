@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { buildGramAssembly } from "../src/lib/assembly-plans.ts";
-import { bernsteinGramCoefficients, pairFootprint, rankOneSum } from "../src/lib/gram-example.ts";
+import { bernsteinGramCoefficients, pairFootprint, quadraticGram, rankOneSum } from "../src/lib/gram-example.ts";
 import { tensorLabels } from "../src/lib/tensor-elevation.ts";
 
 const closeTo = (actual: number, expected: number, tolerance = 1e-12) => {
@@ -79,7 +79,7 @@ test("pair footprints of the four FullBox terms for M = (2, 2) and r = (1, 1) su
 });
 
 test("for M = (3,3) and r = (2,2) the sparse families have 8 and 9 windows of dimension 4", () => {
-  const base = { residualDegree: [3, 3], order: [2, 2], windowSize: 2, matrixSize: 1, entries: 1, cells: 1, rateRows: 1 };
+  const base = { residualDegree: [3, 3], order: [2, 2], windowSize: 2 };
   const putinar = buildGramAssembly({ family: "sparseputinar", ...base });
   const fullBox = buildGramAssembly({ family: "sparsefullbox", ...base });
   assert.equal(putinar.blocks.length, 8);
@@ -101,8 +101,23 @@ test("for M = (3,3) and r = (2,2) the sparse families have 8 and 9 windows of di
 });
 
 test("at window one SparsePutinar keeps 21 one-label blocks over 25 identities", () => {
-  const base = { residualDegree: [3, 3], order: [2, 2], windowSize: 1, matrixSize: 1, entries: 1, cells: 1, rateRows: 1 };
+  const base = { residualDegree: [3, 3], order: [2, 2], windowSize: 1 };
   const putinar = buildGramAssembly({ family: "sparseputinar", ...base });
   assert.equal(putinar.blocks.length, 21);
   assert.equal(putinar.blocks.length + putinar.targetLabels.length, 46);
+});
+
+test("alpha^2 - alpha + 0.35 has a PSD Gram pair exactly for 0 <= q1 <= 0.4", () => {
+  // Matching C[1] = Q01 + q1/2 fixes Q01 = -0.15 - q1/2. The eigenvalues of [a b; b a] are a - |b| and a + |b|.
+  const free = quadraticGram(0.35, 0);
+  closeTo(free.offDiagonal, -0.15);
+  closeTo(free.eigenvalues[0], 0.2);
+  closeTo(free.eigenvalues[1], 0.5);
+  assert.equal(free.feasible, true);
+  const edge = quadraticGram(0.35, 0.4);
+  // The readout prints this number, so rounding noise must not show up as a negative eigenvalue.
+  assert.equal(edge.eigenvalues[0], 0);
+  assert.equal(edge.feasible, true);
+  assert.equal(quadraticGram(0.35, 0.5).feasible, false);
+  assert.equal(quadraticGram(0.35, -0.05).feasible, false);
 });

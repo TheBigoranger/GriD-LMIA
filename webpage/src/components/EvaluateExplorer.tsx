@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -8,12 +7,16 @@ import {
 } from "react";
 
 import BernsteinPlot from "./BernsteinPlot.tsx";
+import SettledStatus from "./SettledStatus.tsx";
 import {
+  bernsteinBasisWeights,
   clientXToUnit,
   evaluateBernstein,
   evaluateTensorBernstein,
   sampleBernstein,
 } from "../lib/bernstein.ts";
+import { clientYToValue, formatNumber, hasModifier, roundToStep } from "../lib/bernstein-plot.ts";
+import { useSvgCanvas } from "../lib/use-svg-canvas.ts";
 import {
   clampPitch,
   fitProjection,
@@ -28,8 +31,8 @@ type Dimension = 1 | 2;
 const cubicCoefficients = [1, 2, 1, 2];
 const quadraticCoefficients = [1, 0.4, 1.8, 2, 2.4, 3.3, 0, 2.4, 3.8];
 const quadraticDegree = 2;
-const tensorGeometry = { width: 640, height: 360, left: 62, right: 22, top: 20, bottom: 42 };
-const surfaceGeometry = { width: 640, height: 360 };
+const tensorMargin = { left: 44, right: 16, top: 14, bottom: 44 };
+const initialViewSize = { width: 400, height: 288 };
 const surfaceValueRange = { min: 0, max: 4 };
 const surfaceRotation = resetRotation();
 const surfaceAxes = [
@@ -87,59 +90,71 @@ const pointsAttribute = (points: readonly { x: number; y: number }[]) => (
 
 function OneDimensionalEvaluation() {
   const [rho, setRho] = useState(0.5);
-  const frame = useRef<number | null>(null);
-  const plot = useRef<HTMLDivElement>(null);
-  const value = evaluateBernstein(cubicCoefficients, rho);
-
-  useEffect(() => () => {
-    if (frame.current !== null) cancelAnimationFrame(frame.current);
-  }, []);
-
-  const selectFromPointer = (clientX: number) => {
-    const bounds = plot.current?.querySelector("svg")?.getBoundingClientRect();
-    if (!bounds) return;
-    const next = clientXToUnit(clientX, bounds);
-    if (frame.current !== null) cancelAnimationFrame(frame.current);
-    // Pointer movement is transient and is coalesced to one state update per frame.
-    frame.current = requestAnimationFrame(() => setRho(next));
-  };
+  const [coefficients, setCoefficients] = useState(cubicCoefficients);
+  const [resets, setResets] = useState(0);
+  const weights = bernsteinBasisWeights(coefficients.length - 1, rho);
+  const value = evaluateBernstein(coefficients, rho);
+  const result = `A(${formatNumber(rho, 3)}) = ${formatNumber(value, 5)}`;
+  const edited = coefficients.some((entry, index) => entry !== cubicCoefficients[index]);
 
   return (
     <section aria-label="One-dimensional evaluation case">
       <div className="evaluate-expression">
-        <strong>A(ρ) = 1 + 3ρ − 6ρ² + 4ρ³</strong>
-        <span>Bernstein coefficients: [1, 2, 1, 2]</span>
-        <output aria-live="polite">ρ = {rho.toFixed(3)} · A(ρ) = {value.toFixed(4)}</output>
+        <strong>{edited ? "A(ρ) with edited coefficients" : "A(ρ) = 1 + 3ρ − 6ρ² + 4ρ³"}</strong>
+        <output aria-live="off">{result}</output>
+        <SettledStatus text={result} />
       </div>
-      <div
-        aria-label="Evaluate A between rho zero and one"
-        aria-valuemax={1}
-        aria-valuemin={0}
-        aria-valuenow={Number(rho.toFixed(3))}
-        className="interactive-plot"
-        onClick={(event) => selectFromPointer(event.clientX)}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            event.preventDefault();
-            setRho((current) => Math.max(0, Math.min(1, current + (event.key === "ArrowRight" ? 0.025 : -0.025))));
-          } else if (event.key === "Home" || event.key === "End") {
-            event.preventDefault();
-            setRho(event.key === "Home" ? 0 : 1);
-          }
+      <p className="input-help">
+        Drag across the plot to choose ρ. Drag a square up or down to change that coefficient. With the keyboard, Tab selects the point or a square and the arrow keys move it.
+      </p>
+      <BernsteinPlot
+        ariaLabel="Cubic A of rho with a movable evaluation point and four draggable coefficients"
+        controls={[{
+          label: "Coefficients C[i] at i/3",
+          coefficients,
+          tone: "second",
+          symbol: "C",
+          hull: true,
+          showValues: true,
+          onChange: (index, next) => setCoefficients((current) => (
+            current.map((old, label) => (label === index ? next : old))
+          )),
+        }]}
+        key={resets}
+        marker={{ x: rho, y: value }}
+        onMarkerChange={setRho}
+        series={[{ label: "A(ρ)", points: sampleBernstein(coefficients), tone: "first" }]}
+      />
+      <table className="evaluate-weights">
+        <caption>Value at ρ = {formatNumber(rho, 3)} as a weighted average</caption>
+        <thead>
+          <tr><th scope="col">i</th><th scope="col">Weight Bᵢ(ρ)</th><th scope="col">C[i]</th><th scope="col">Weight × C[i]</th></tr>
+        </thead>
+        <tbody>
+          {weights.map((weight, index) => (
+            <tr key={index}>
+              <th scope="row">{index}</th>
+              <td>{formatNumber(weight, 4)}</td>
+              <td>{formatNumber(coefficients[index], 4)}</td>
+              <td>{formatNumber(weight * coefficients[index], 4)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">Sum</th><td>1</td><td /><td>{formatNumber(value, 5)}</td></tr>
+        </tfoot>
+      </table>
+      <button
+        className="evaluate-reset"
+        onClick={() => {
+          setRho(0.5);
+          setCoefficients(cubicCoefficients);
+          setResets((count) => count + 1);
         }}
-        onPointerMove={(event) => {
-          if (event.pointerType === "mouse") selectFromPointer(event.clientX);
-        }}
-        ref={plot}
-        role="slider"
-        tabIndex={0}
+        type="button"
       >
-        <BernsteinPlot
-          ariaLabel="Cubic A of rho with a movable evaluation marker"
-          marker={{ x: rho, y: value }}
-          series={[{ label: "A(ρ)", points: sampleBernstein(cubicCoefficients), tone: "first" }]}
-        />
-      </div>
+        Reset
+      </button>
     </section>
   );
 }
@@ -149,21 +164,23 @@ function TwoDimensionalEvaluation() {
   const [rho2, setRho2] = useState(0.65);
   const [yaw, setYaw] = useState(surfaceRotation.yaw);
   const [pitch, setPitch] = useState(surfaceRotation.pitch);
-  const frame = useRef<number | null>(null);
-  const plot = useRef<HTMLDivElement>(null);
+  const [planeRef, plane] = useSvgCanvas(initialViewSize);
+  const [surfaceRef, surface] = useSvgCanvas(initialViewSize);
+  const pointerStart = useRef<[number, number]>([0, 0]);
   const drag = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const value = evaluateTensorBernstein(
     quadraticCoefficients,
     quadraticDegree,
     [rho1, rho2],
   );
-  const innerWidth = tensorGeometry.width - tensorGeometry.left - tensorGeometry.right;
-  const innerHeight = tensorGeometry.height - tensorGeometry.top - tensorGeometry.bottom;
-  const markerX = tensorGeometry.left + rho1 * innerWidth;
-  const markerY = tensorGeometry.top + (1 - rho2) * innerHeight;
+  const result = `A(${rho1.toFixed(2)}, ${rho2.toFixed(2)}) = ${value.toFixed(4)}`;
+  const innerWidth = plane.width - tensorMargin.left - tensorMargin.right;
+  const innerHeight = plane.height - tensorMargin.top - tensorMargin.bottom;
+  const markerX = tensorMargin.left + rho1 * innerWidth;
+  const markerY = tensorMargin.top + (1 - rho2) * innerHeight;
   const surfaceProjection = useMemo(() => {
     const projectedFitPoints = surfaceFitPoints.map((point) => projectPoint(point, yaw, pitch));
-    const fit = fitProjection(projectedFitPoints, surfaceGeometry, 22, 9);
+    const fit = fitProjection(projectedFitPoints, surface, 22, 9);
     const project = (point: Point3) => mapProjection(projectPoint(point, yaw, pitch), fit);
     const cells = surfaceMesh.map((cell) => {
       const points = cell.points.map(project);
@@ -186,24 +203,14 @@ function TwoDimensionalEvaluation() {
       marker: project([rho1, normalizeSurfaceValue(value), rho2]),
       markerBase: project([rho1, 0, rho2]),
     };
-  }, [pitch, rho1, rho2, value, yaw]);
+  }, [pitch, rho1, rho2, surface, value, yaw]);
 
-  useEffect(() => () => {
-    if (frame.current !== null) cancelAnimationFrame(frame.current);
-  }, []);
-
-  const selectFromPointer = (clientX: number, clientY: number) => {
-    const bounds = plot.current?.querySelector("svg")?.getBoundingClientRect();
-    if (!bounds) return;
-    const viewX = (clientX - bounds.left) / bounds.width * tensorGeometry.width;
-    const viewY = (clientY - bounds.top) / bounds.height * tensorGeometry.height;
-    const nextRho1 = Math.max(0, Math.min(1, (viewX - tensorGeometry.left) / innerWidth));
-    const nextRho2 = Math.max(0, Math.min(1, 1 - (viewY - tensorGeometry.top) / innerHeight));
-    if (frame.current !== null) cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      setRho1(nextRho1);
-      setRho2(nextRho2);
-    });
+  const selectFromPointer = (event: PointerEvent<SVGSVGElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const geometry = { ...plane, margin: tensorMargin };
+    // The step of the two sliders, so that the printed point is the evaluated point.
+    setRho1(roundToStep(clientXToUnit(event.clientX, bounds, geometry), 0.01));
+    setRho2(roundToStep(clientYToValue(event.clientY, bounds, geometry, { min: 0, max: 1 }), 0.01));
   };
 
   const rotateSurface = (event: PointerEvent<SVGSVGElement>) => {
@@ -228,6 +235,7 @@ function TwoDimensionalEvaluation() {
   };
 
   const rotateSurfaceFromKeyboard = (event: KeyboardEvent<SVGSVGElement>) => {
+    if (hasModifier(event)) return;
     const step = 8;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
@@ -247,20 +255,34 @@ function TwoDimensionalEvaluation() {
       <div className="evaluate-expression">
         <strong>A(ρ₁,ρ₂) = 1 + 2ρ₁ − 1.2ρ₂ − 3ρ₁² + 2ρ₂² + 4ρ₁ρ₂ + 2ρ₁²ρ₂ − 3ρ₁ρ₂²</strong>
         <span>Tensor Bernstein degree: 2 · 3 × 3 coefficients</span>
-        <output aria-live="polite">A({rho1.toFixed(2)}, {rho2.toFixed(2)}) = {value.toFixed(4)}</output>
+        <output aria-live="off">{result}</output>
+        <SettledStatus text={result} />
       </div>
       <div className="evaluate-two-dimensional">
         <div className="evaluate-view">
           <p className="evaluate-view__label">Parameter plane</p>
-          <div
-            className="interactive-plot evaluate-surface"
-            onClick={(event) => selectFromPointer(event.clientX, event.clientY)}
-            onPointerMove={(event) => {
-              if (event.pointerType === "mouse") selectFromPointer(event.clientX, event.clientY);
-            }}
-            ref={plot}
-          >
-            <svg viewBox={`0 0 ${tensorGeometry.width} ${tensorGeometry.height}`} role="img" aria-label="Bivariate A over rho one and rho two with a movable evaluation marker">
+          <div className="evaluate-surface evaluate-surface--plane">
+            <svg
+              aria-label="Bivariate A over rho one and rho two with a movable evaluation marker"
+              onPointerCancel={(event) => {
+                // A vertical swipe scrolls the page, so undo the tap that started it.
+                if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                setRho1(pointerStart.current[0]);
+                setRho2(pointerStart.current[1]);
+              }}
+              onPointerDown={(event) => {
+                if (!event.isPrimary || event.button !== 0) return;
+                pointerStart.current = [rho1, rho2];
+                event.currentTarget.setPointerCapture(event.pointerId);
+                selectFromPointer(event);
+              }}
+              onPointerMove={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) selectFromPointer(event);
+              }}
+              ref={planeRef}
+              role="img"
+              viewBox={`0 0 ${plane.width} ${plane.height}`}
+            >
               {tensorSamples.map((sample) => (
                 <rect
                   className="evaluate-surface__cell"
@@ -268,20 +290,26 @@ function TwoDimensionalEvaluation() {
                   height={innerHeight / 12 + 0.4}
                   key={`${sample.row}-${sample.column}`}
                   width={innerWidth / 12 + 0.4}
-                  x={tensorGeometry.left + sample.column * innerWidth / 12}
-                  y={tensorGeometry.top + (11 - sample.row) * innerHeight / 12}
+                  x={tensorMargin.left + sample.column * innerWidth / 12}
+                  y={tensorMargin.top + (11 - sample.row) * innerHeight / 12}
                 />
               ))}
-              <rect className="evaluate-surface__frame" height={innerHeight} width={innerWidth} x={tensorGeometry.left} y={tensorGeometry.top} />
-              <line className="evaluate-surface__guide" x1={markerX} x2={markerX} y1={tensorGeometry.top} y2={tensorGeometry.top + innerHeight} />
-              <line className="evaluate-surface__guide" x1={tensorGeometry.left} x2={tensorGeometry.left + innerWidth} y1={markerY} y2={markerY} />
+              <rect className="evaluate-surface__frame" height={innerHeight} width={innerWidth} x={tensorMargin.left} y={tensorMargin.top} />
+              <line className="evaluate-surface__guide" x1={markerX} x2={markerX} y1={tensorMargin.top} y2={tensorMargin.top + innerHeight} />
+              <line className="evaluate-surface__guide" x1={tensorMargin.left} x2={tensorMargin.left + innerWidth} y1={markerY} y2={markerY} />
+              <circle className="evaluate-surface__grip" data-drag cx={markerX} cy={markerY} r="22" />
               <circle className="evaluate-surface__marker" cx={markerX} cy={markerY} r="7" />
-              <text className="plot-axis-label" x={tensorGeometry.left} y={tensorGeometry.height - 12}>0</text>
-              <text className="plot-axis-label" textAnchor="end" x={tensorGeometry.width - tensorGeometry.right} y={tensorGeometry.height - 12}>1 · ρ₁</text>
-              <text className="plot-axis-label" x={18} y={tensorGeometry.top + 5}>1</text>
-              <text className="plot-axis-label" x={8} y={tensorGeometry.top + innerHeight}>0 · ρ₂</text>
+              {[0, 0.5, 1].map((tick) => (
+                <g key={tick}>
+                  <text className="plot-axis-label" textAnchor="middle" x={tensorMargin.left + tick * innerWidth} y={tensorMargin.top + innerHeight + 17}>{tick}</text>
+                  <text className="plot-axis-label" textAnchor="end" x={tensorMargin.left - 7} y={tensorMargin.top + (1 - tick) * innerHeight + 5}>{tick}</text>
+                </g>
+              ))}
+              <text className="plot-axis-title" textAnchor="middle" x={tensorMargin.left + innerWidth / 2} y={plane.height - 7}>ρ₁</text>
+              <text className="plot-axis-title" textAnchor="middle" x={10} y={tensorMargin.top + innerHeight / 4 + 5}>ρ₂</text>
             </svg>
           </div>
+          <p className="evaluate-surface-3d__hint">Drag or tap · Stronger color means larger A</p>
         </div>
         <div className="evaluate-view">
           <div className="evaluate-view__heading">
@@ -299,9 +327,10 @@ function TwoDimensionalEvaluation() {
               onPointerDown={rotateSurface}
               onPointerMove={rotateSurface}
               onPointerUp={rotateSurface}
-              role="img"
+              ref={surfaceRef}
+              role="group"
               tabIndex={0}
-              viewBox={`0 0 ${surfaceGeometry.width} ${surfaceGeometry.height}`}
+              viewBox={`0 0 ${surface.width} ${surface.height}`}
             >
               <polygon
                 className="evaluate-surface-3d__base"
@@ -379,6 +408,7 @@ export default function EvaluateExplorer() {
               key={item}
               onClick={() => setDimension(item)}
               onKeyDown={(event) => {
+                if (hasModifier(event)) return;
                 const current = dimensions.indexOf(item);
                 if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
                   event.preventDefault();
@@ -401,7 +431,7 @@ export default function EvaluateExplorer() {
         </div>
       </div>
       <figcaption>
-        Select 1D or 2D, then move the plot marker or use the coordinate controls to inspect the evaluated value.
+        A value of A is a weighted average of its Bernstein coefficients. The 1D view lists the weights at the chosen ρ. The end squares lie on the curve, and the inner squares pull the curve toward them.
       </figcaption>
     </figure>
   );

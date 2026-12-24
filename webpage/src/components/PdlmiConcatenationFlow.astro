@@ -3,7 +3,7 @@ import DiagramFrame from "./DiagramFrame.astro";
 ---
 
 <DiagramFrame
-  caption="Each scalar pdlmi wrapper is exported independently, then YALMIP combines every resulting list in the caller's original order. The returned list is terminal solver input."
+  caption="Each scalar pdlmi wrapper is exported independently, then YALMIP combines every resulting list in the caller's original order. The returned list is solver input, and its certificates can no longer be changed."
   label="pdlmi terminal concatenation flow"
   class="pdlmi-concatenation-flow"
 >

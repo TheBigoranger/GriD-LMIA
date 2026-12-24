@@ -3,6 +3,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
@@ -16,8 +17,11 @@ import {
   mapProjection,
   projectPoint,
   resetRotation,
+  rotationForKey,
   type Point3,
 } from "../lib/grid-partition.ts";
+import { hasModifier } from "../lib/bernstein-plot.ts";
+import { useSvgCanvas } from "../lib/use-svg-canvas.ts";
 import { InlineMath } from "./RenderedMath.tsx";
 
 type Dimension = 1 | 2 | 3;
@@ -31,8 +35,7 @@ const defaults: Record<Dimension, number[]> = {
 
 const axisLabels = ["ρ₁", "ρ₂", "ρ₃"];
 const initialRotation = resetRotation();
-const cubeViewBox = { width: 420, height: 300 };
-const cubePadding = 28;
+const cubePadding = 22;
 const selectionRadius = 7;
 const cubeCorners: Point3[] = [
   [0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1],
@@ -42,6 +45,8 @@ const cubeCorners: Point3[] = [
 interface GridPartitionMathMarkup {
   cellPrefixes: Record<string, string>;
   gridPrefixes: string[];
+  /** nodes[axis][j - 1] is node j of that axis. */
+  nodes: string[][];
 }
 
 function formatNumber(value: number): string {
@@ -105,49 +110,108 @@ function CellDefinition({
   );
 }
 
-function Grid1D({ knots, selected }: { knots: number[]; selected: number[] }) {
+interface DrawingProps {
+  knots: number[];
+  mathMarkup: GridPartitionMathMarkup;
+  onMove: (axis: number, value: number) => void;
+  onSelect: (cell: number[]) => void;
+  selected: number[];
+}
+
+/** One parameter axis. The middle node is the thumb of a native range input that ends at the node limits. */
+function NodeAxis({ axis, knots, mathMarkup, onMove, vertical = false }: Omit<DrawingProps, "onSelect" | "selected"> & {
+  axis: number;
+  vertical?: boolean;
+}) {
+  const knot = knots[axis];
   return (
-    <div className="partition-one" aria-label="One-dimensional nonuniform partition">
-      <div
-        className="partition-one__cells"
-        style={{ gridTemplateColumns: `${knots[0]}fr ${1 - knots[0]}fr` }}
-      >
-        {[0, 1].map((index) => (
-          <span className={selected[0] === index ? "is-selected" : ""} key={index}>
-            Cell {index + 1}
-          </span>
-        ))}
-      </div>
-      <div className="partition-one__axis" aria-hidden="true">
-        <span>0</span><span>{formatNumber(knots[0])}</span><span>1</span>
-      </div>
+    <div
+      className={`node-axis ${vertical ? "node-axis--vertical" : "node-axis--horizontal"}`}
+      style={{ "--node": knot, "--node-min": KNOT_MIN, "--node-max": KNOT_MAX } as CSSProperties}
+    >
+      <input
+        aria-label={`Middle node of axis rho ${axis + 1}`}
+        aria-orientation={vertical ? "vertical" : "horizontal"}
+        max={KNOT_MAX}
+        min={KNOT_MIN}
+        onChange={(event) => onMove(axis, Number(event.currentTarget.value))}
+        step="0.01"
+        type="range"
+        value={knot}
+      />
+      {[0, knot, 1].map((value, index) => (
+        <span aria-hidden="true" className="node-axis__label" data-near={Math.abs(value - knot) < 0.155 && index !== 1 ? "" : undefined} key={index} style={{ "--at": value } as CSSProperties}>
+          {index === 1 ? <output>{formatNumber(value)}</output> : <b>{value}</b>}
+          <InlineMath markup={mathMarkup.nodes[axis][index]} />
+        </span>
+      ))}
     </div>
   );
 }
 
-function Grid2D({ knots, selected }: { knots: number[]; selected: number[] }) {
-  const cells = enumerateCells(knots);
+function CellButton({ cell, knots, onSelect, selected, style }: Omit<DrawingProps, "mathMarkup" | "onMove"> & {
+  cell: number[];
+  style?: CSSProperties;
+}) {
+  const extent = getCellBounds(knots, cell)
+    .map(([lower, upper], axis) => `rho ${axis + 1} from ${formatNumber(lower)} to ${formatNumber(upper)}`)
+    .join(", ");
   return (
-    <div className="partition-two" aria-label="Two-dimensional nonuniform tensor partition">
-      <div className="partition-two__y" aria-hidden="true"><span>1</span><span>{formatNumber(knots[1])}</span><span>0</span></div>
+    <button
+      aria-label={`Cell ${labelCell(cell)}, ${extent}`}
+      aria-pressed={cell.every((index, axis) => index === selected[axis])}
+      onClick={() => onSelect(cell)}
+      style={style}
+      type="button"
+    >
+      <span>{cell.length === 1 ? `Cell ${cell[0] + 1}` : labelCell(cell)}</span>
+    </button>
+  );
+}
+
+function Grid1D({ knots, mathMarkup, onMove, onSelect, selected }: DrawingProps) {
+  return (
+    <div className="partition-one">
       <div
-        className="partition-two__cells"
+        aria-label="Cells of the one-dimensional grid"
+        className="partition-cells"
+        role="group"
+        style={{ gridTemplateColumns: `${knots[0]}fr ${1 - knots[0]}fr` }}
+      >
+        {enumerateCells(knots).map((cell) => (
+          <CellButton cell={cell} key={cell[0]} knots={knots} onSelect={onSelect} selected={selected} />
+        ))}
+      </div>
+      <NodeAxis axis={0} knots={knots} mathMarkup={mathMarkup} onMove={onMove} />
+    </div>
+  );
+}
+
+function Grid2D({ knots, mathMarkup, onMove, onSelect, selected }: DrawingProps) {
+  return (
+    <div className="partition-two">
+      <NodeAxis axis={1} knots={knots} mathMarkup={mathMarkup} onMove={onMove} vertical />
+      <div
+        aria-label="Cells of the two-dimensional grid"
+        className="partition-cells"
+        role="group"
         style={{
           gridTemplateColumns: `${knots[0]}fr ${1 - knots[0]}fr`,
           gridTemplateRows: `${1 - knots[1]}fr ${knots[1]}fr`,
         }}
       >
-        {cells.map((cell) => (
-          <span
-            className={cell.every((index, axis) => index === selected[axis]) ? "is-selected" : ""}
+        {enumerateCells(knots).map((cell) => (
+          <CellButton
+            cell={cell}
             key={cell.join("-")}
-            style={{ gridColumn: cell[0] + 1, gridRow: cell[1] === 0 ? 2 : 1 }}
-          >
-            {labelCell(cell)}
-          </span>
+            knots={knots}
+            onSelect={onSelect}
+            selected={selected}
+            style={{ gridColumn: cell[0] + 1, gridRow: 2 - cell[1] }}
+          />
         ))}
       </div>
-      <div className="partition-two__x" aria-hidden="true"><span>0</span><span>{formatNumber(knots[0])}</span><span>1</span></div>
+      <NodeAxis axis={0} knots={knots} mathMarkup={mathMarkup} onMove={onMove} />
     </div>
   );
 }
@@ -192,13 +256,16 @@ function Grid3D({
   yaw,
   pitch,
   onDrag,
+  onKeyDown,
 }: {
   knots: number[];
   selected: number[];
   yaw: number;
   pitch: number;
   onDrag: (event: PointerEvent<SVGSVGElement>) => void;
+  onKeyDown: (event: KeyboardEvent<SVGSVGElement>) => void;
 }) {
+  const [svgRef, size] = useSvgCanvas({ width: 420, height: 288 });
   const axes = useMemo(() => axisLabels.map((label, axis) => {
     const from: [number, number, number] = [-0.12, -0.12, -0.12];
     const to = [...from] as [number, number, number];
@@ -210,8 +277,8 @@ function Grid3D({
     [axes, yaw, pitch],
   );
   const fit = useMemo(
-    () => fitProjection(projectedCorners, cubeViewBox, cubePadding, selectionRadius),
-    [projectedCorners],
+    () => fitProjection(projectedCorners, size, cubePadding, selectionRadius),
+    [projectedCorners, size],
   );
   const lines = useMemo(() => cubeSegments(knots).map((segment) => {
     const from = projectPoint(segment.from, yaw, pitch);
@@ -243,15 +310,17 @@ function Grid3D({
 
   return (
     <svg
-      aria-label={`Rotatable three-dimensional tensor grid. Selected cell ${labelCell(selected)}.`}
+      aria-label={`Three-dimensional grid with cell ${labelCell(selected)} shaded. Arrow keys rotate it.`}
       className="partition-cube"
+      onKeyDown={onKeyDown}
       onPointerCancel={onDrag}
       onPointerDown={onDrag}
       onPointerMove={onDrag}
       onPointerUp={onDrag}
-      role="img"
+      ref={svgRef}
+      role="group"
       tabIndex={0}
-      viewBox={`0 0 ${cubeViewBox.width} ${cubeViewBox.height}`}
+      viewBox={`0 0 ${size.width} ${size.height}`}
     >
       {/* Translucent faces reveal the chosen volume without hiding the tensor lines. */}
       {faces.map((face, index) => (
@@ -297,7 +366,7 @@ function Grid3D({
   );
 }
 
-/** Explore one independently movable internal knot on each active parameter axis. */
+/** Move one interior node per parameter axis and select the cells that the nodes cut out. */
 export default function GridPartitionExplorer({
   mathMarkup,
 }: {
@@ -330,6 +399,7 @@ export default function GridPartitionExplorer({
   };
 
   const moveTab = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (hasModifier(event)) return;
     let next = index;
     if (event.key === "ArrowLeft") next = (index + dimensions.length - 1) % dimensions.length;
     else if (event.key === "ArrowRight") next = (index + 1) % dimensions.length;
@@ -347,8 +417,25 @@ export default function GridPartitionExplorer({
     }));
   };
 
+  const selectCell = (cell: number[]) => setSelected((current) => ({ ...current, [dimension]: cell }));
+
+  const resetNodes = () => {
+    setKnots((current) => ({ ...current, [dimension]: [...defaults[dimension]] }));
+    selectCell(activeKnots.map(() => 0));
+  };
+
+  const rotateFromKeyboard = (event: KeyboardEvent<SVGSVGElement>) => {
+    if (hasModifier(event)) return;
+    const view = rotationForKey({ yaw, pitch }, event.key);
+    if (!view) return;
+    event.preventDefault();
+    setYaw(view.yaw);
+    setPitch(view.pitch);
+  };
+
   const handleDrag = (event: PointerEvent<SVGSVGElement>) => {
     if (event.type === "pointerdown") {
+      if (!event.isPrimary || event.button !== 0) return;
       event.currentTarget.setPointerCapture(event.pointerId);
       drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       return;
@@ -401,47 +488,13 @@ export default function GridPartitionExplorer({
           id={`${uid}-panel`}
           role="tabpanel"
         >
-          <div className="grid-partition-controls">
-            <fieldset>
-              <legend>Move one internal knot per axis</legend>
-              {activeKnots.map((knot, axis) => (
-                <label key={axis}>
-                  <span>{axisLabels[axis]} knot <output>{formatNumber(knot)}</output></span>
-                  <input
-                    max={KNOT_MAX}
-                    min={KNOT_MIN}
-                    onChange={(event) => updateKnot(axis, Number(event.currentTarget.value))}
-                    step="0.01"
-                    type="range"
-                    value={knot}
-                  />
-                </label>
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend>Select a physical cell</legend>
-              <div className="grid-cell-controls">
-                {cells.map((cell) => (
-                  <button
-                    aria-pressed={cell.every((index, axis) => index === activeCell[axis])}
-                    key={cell.join("-")}
-                    onClick={() => setSelected((current) => ({ ...current, [dimension]: cell }))}
-                    type="button"
-                  >
-                    {labelCell(cell)}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-
           <div className="grid-partition-visual">
-            {dimension === 1 && <Grid1D knots={activeKnots} selected={activeCell} />}
-            {dimension === 2 && <Grid2D knots={activeKnots} selected={activeCell} />}
+            {dimension === 1 && <Grid1D knots={activeKnots} mathMarkup={mathMarkup} onMove={updateKnot} onSelect={selectCell} selected={activeCell} />}
+            {dimension === 2 && <Grid2D knots={activeKnots} mathMarkup={mathMarkup} onMove={updateKnot} onSelect={selectCell} selected={activeCell} />}
             {dimension === 3 && (
               <>
-                <Grid3D knots={activeKnots} onDrag={handleDrag} pitch={pitch} selected={activeCell} yaw={yaw} />
-                <div aria-label="Rotate three-dimensional grid" className="grid-rotation-controls">
+                <Grid3D knots={activeKnots} onDrag={handleDrag} onKeyDown={rotateFromKeyboard} pitch={pitch} selected={activeCell} yaw={yaw} />
+                <div aria-label="Rotate three-dimensional grid" className="grid-rotation-controls" role="group">
                   <button onClick={() => rotate(-10, 0)} type="button">Rotate left</button>
                   <button onClick={() => rotate(10, 0)} type="button">Rotate right</button>
                   <button onClick={() => rotate(0, 10)} type="button">Tilt up</button>
@@ -455,6 +508,44 @@ export default function GridPartitionExplorer({
               </>
             )}
           </div>
+          <div className="grid-partition-hint">
+            <p>
+              {dimension === 3
+                ? "Drag the cube sideways to turn it, or select it with Tab and press the arrow keys."
+                : "Drag a large round node along its axis, or select it with Tab and press the arrow keys. Click a cell to select it."}
+            </p>
+            <button onClick={resetNodes} type="button">Reset nodes</button>
+          </div>
+
+          {dimension === 3 && (
+            <div className="grid-partition-controls">
+              <fieldset>
+                <legend>Middle node of each axis</legend>
+                {activeKnots.map((knot, axis) => (
+                  <label key={axis}>
+                    <span>{axisLabels[axis]} <output>{formatNumber(knot)}</output></span>
+                    <input
+                      aria-label={`Middle node of axis rho ${axis + 1}`}
+                      max={KNOT_MAX}
+                      min={KNOT_MIN}
+                      onChange={(event) => updateKnot(axis, Number(event.currentTarget.value))}
+                      step="0.01"
+                      type="range"
+                      value={knot}
+                    />
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset>
+                <legend>Select a cell</legend>
+                <div className="grid-cell-controls">
+                  {cells.map((cell) => (
+                    <CellButton cell={cell} key={cell.join("-")} knots={activeKnots} onSelect={selectCell} selected={activeCell} />
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          )}
 
           <div aria-live="polite" className="grid-partition-readout">
             <div className="grid-partition-readout__definitions">
@@ -462,18 +553,18 @@ export default function GridPartitionExplorer({
               <CellDefinition bounds={bounds} cell={activeCell} mathMarkup={mathMarkup} />
             </div>
             <p>
-              <strong>Cell {labelCell(activeCell)}:</strong>{" "}
+              <strong>Cell {labelCell(activeCell)}</strong> has{" "}
               {bounds.map(([lower, upper], axis) => (
-                <span key={axis}>{axisLabels[axis]} ∈ [{formatNumber(lower)}, {formatNumber(upper)}]{axis < bounds.length - 1 ? ", " : ""}</span>
+                <span key={axis}>width h{"₁₂₃"[axis]} = {formatNumber(upper - lower)}{axis < bounds.length - 1 ? ", " : "."}</span>
               ))}
             </p>
           </div>
         </section>
       </div>
       <figcaption>
-        The tensor grid exactly partitions the box. Moving a knot changes the
-        physical cells independently along each axis. The modeling approximation
-        comes from restricting the decision-function space on those cells.
+        The end nodes are fixed at 0 and 1. The cells fill the whole box wherever you put the middle
+        nodes, so the grid itself adds no approximation. The approximation enters later, when the
+        unknown function is restricted to one polynomial per cell.
       </figcaption>
     </figure>
   );

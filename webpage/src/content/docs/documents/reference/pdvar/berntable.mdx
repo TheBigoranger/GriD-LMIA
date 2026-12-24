@@ -19,8 +19,8 @@ import DiagramFrame from "../../../../../components/DiagramFrame.astro";
 
 Inspect a `pdvar` object's local Bernstein coefficient rows. This is a diagnostic
 view for checking tensor labels, symbolic payloads, and the rate rows produced
-by [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/). The view
-preserves the decision expression, and solver handoff remains a separate step.
+by [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/). The view does not
+change the decision expression and does not pass anything to a solver.
 
 ## Syntax
 
@@ -41,9 +41,9 @@ basis, and a symbolic or numeric value representation. The optional
 when a full symbolic table would be too wide. Supplying a cell subscript limits
 the inspection to one physical cell.
 
-For a rate-dependent object, each rate vertex is represented as a separate row
-family. Use this page together with `rhodiff` when checking how a rate-bound
-box becomes finite vertex rows.
+For a rate-dependent object, each rate vertex has its own family of rows. The
+table therefore also shows how `rhodiff` turns a rate box into finitely many
+vertex rows.
 
 ## Arguments And Options
 
@@ -51,16 +51,16 @@ box becomes finite vertex rows.
 | :--- | :--- |
 | `P` | A `pdvar` object. |
 | `cellSubscript` | Nonempty numeric or cell-array matrix with one finite-real integer physical-cell subscript per row and one column per parameter. Cell-array entries are numeric scalars. Omit it to inspect every cell. |
-| `"oneLine"` | Optional display mode that prints one compact expression per local row. The default is the expanded table. |
+| `"oneLine"` | Optional display mode that prints one compact expression per selected cell and stored rate vertex. The default is the expanded table. |
 
 Unsupported names, malformed cell subscripts, and unsupported display modes are
-rejected by the current validation path.
+rejected.
 
 ## Returned Table
 
 `T` is a MATLAB `table`. Use `disp(T)` for a stable command-window view, or
 select the metadata columns when comparing adjacent cells. The table is a
-snapshot of the object state. Editing the table preserves `P`.
+snapshot of the object state, so editing the table leaves `P` unchanged.
 
 <span id="example"></span>
 
@@ -89,20 +89,19 @@ T =
 
   4×7 table
 
-    TermIndex    CellSubscript    CoeffSubscript    LocalIndex              Basis              IsPhysicalNode          Value
-    _________    _____________    ______________    __________    _________________________    ______________    _________________
+    TermIndex    CellSubscript    CoeffSubscript    LocalIndex          Basis          IsPhysicalNode          Value
+    _________    _____________    ______________    __________    _________________    ______________    _________________
 
-        1           {[2 1]}          {[2 1]}         {[0 0]}      "(1-alpha1) * (1-alpha2)"        true          {["internal(4)"]}
-        2           {[2 1]}          {[2 2]}         {[0 1]}      "(1-alpha1) * alpha2"            true          {["internal(5)"]}
-        3           {[2 1]}          {[3 1]}         {[1 0]}      "alpha1 * (1-alpha2)"            true          {["internal(7)"]}
-        4           {[2 1]}          {[3 2]}         {[1 1]}      "alpha1 * alpha2"                true          {["internal(8)"]}
+        1           {[2 1]}          {[2 1]}         {[0 0]}      "(1-α1) * (1-α2)"        true          {["internal(4)"]}
+        2           {[2 1]}          {[2 2]}         {[0 1]}      "(1-α1) * α2"            true          {["internal(5)"]}
+        3           {[2 1]}          {[3 1]}         {[1 0]}      "α1 * (1-α2)"            true          {["internal(7)"]}
+        4           {[2 1]}          {[3 2]}         {[1 1]}      "α1 * α2"                true          {["internal(8)"]}
 ```
 
 These blocks reproduce one clean MATLAB session in its original command-window
 format. The `internal(4)`, `internal(5)`, `internal(7)`, and
-`internal(8)` identifiers are session-local YALMIP names. The stable contract
-is the four-slot storage order and its table metadata, independently of those
-identifier numbers.
+`internal(8)` identifiers are session-local YALMIP names, and their numbers may
+change. Only the four-slot storage order and its table metadata are stable.
 
 <DiagramFrame caption="The four LocalValues slots and the four table rows use the same last-axis-fastest tensor order." label="LocalValues slots compared with bernTable rows">
   <div class="coefficient-row-map" role="img" aria-label="Four LocalValues slots map in order to local labels zero zero, zero one, one zero, and one one in table rows one through four">
@@ -132,13 +131,13 @@ ans =
     RateVertexIndex    RateVertex    LocalIndex
     _______________    __________    __________
 
-           1             {[-1]}         {[0]}
-           2             {[ 2]}         {[0]}
+           1             {[-1]}        {[0]}
+           2             {[ 2]}        {[0]}
 ```
 
 The derivative has degree zero, so each rate vertex contributes one local
-label. Selecting metadata columns makes the ordering reproducible while
-promising the workspace-dependent YALMIP text in `Value`.
+label. The listing selects only metadata columns, because the YALMIP text in
+`Value` depends on the workspace.
 
 ## Validation And Errors
 
@@ -146,17 +145,17 @@ promising the workspace-dependent YALMIP text in `Value`.
 - A requested cell must exist in the tensor grid.
 - Rate-row inspection requires the derivative object's rate metadata to be
   present and internally consistent.
-- The table helper is diagnostic. Product and relaxation support follows the
-  owning APIs.
+- The table helper is diagnostic only. It does not show which products or
+  relaxations are supported. The owning APIs decide that.
 
 `pdvar` accepts any nonnegative constructor degree, and products may elevate
 coefficient degree further. `bernTable` reports the resulting stored rows.
-It is an inspection aid. Serialization uses the documented object state and
-constructor contracts.
+It is an inspection aid, so save an object through its documented state and
+constructor instead.
 
 ## Multiple Physical Cells
 
-Rows select complete physical-cell blocks in the requested order. The first occurrence of each selector row is retained. Later duplicates are removed. These selectors combine with `"oneLine"`, which emits one expression per selected cell and stored rate vertex. The `coeffs` accessor still selects one physical cell.
+Rows select complete physical-cell blocks in the requested order. When a selector row is repeated, only its first occurrence is kept. These selectors combine with `"oneLine"`, which emits one expression per selected cell and stored rate vertex. The `coeffs` accessor still selects one physical cell.
 
 ```matlab
 yalmip('clear')

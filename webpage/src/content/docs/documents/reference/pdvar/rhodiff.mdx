@@ -36,7 +36,7 @@ D = rhodiff(P)
 
 | Argument | Description |
 | :--- | :--- |
-| `P` | An ordinary `pdvar` expression before rate-vertex differentiation. |
+| `P` | An ordinary `pdvar` expression without rate-vertex rows. |
 | `rb` | Finite $\ell\times2$ rate-bound table, such as `[-1 1]` or `[-1 2; -3 5]`. Required unless `P` already carries matching `RateBounds`. |
 
 ## Output
@@ -47,12 +47,12 @@ stored-row count, and `SourceSummary="derivative"`. It inherits the usual read-o
 `RateBounds`, and the rest) and is inspected with ordinary dot syntax or
 `coeffs`.
 
-The `Continuity` bound uses only nonzero rate-weighted partials. The
-differentiated direction loses one finite order, down to `-1`, while tangential
-orders and `Inf` are retained. Componentwise minima combine the contributing
-partials and rate rows. Zero rate multipliers and coefficient-wise zero
-partials are omitted. A completely zero derivative has `Inf` in every
-direction. `IsContinuous` is therefore `all(D.Continuity >= 0)`.
+The `Continuity` bound uses only nonzero rate-weighted partials, so zero rate
+multipliers and coefficient-wise zero partials are omitted. The differentiated
+direction loses one finite order, down to `-1`, while tangential orders and `Inf`
+are retained. The stored bound is the componentwise minimum over the contributing
+partials and rate rows, and a completely zero derivative has `Inf` in every
+direction. `IsContinuous` equals `all(D.Continuity >= 0)`.
 
 Each physical cell stores one coefficient row per distinct `rho_dot` vertex.
 An axis contributes two choices only when its lower and upper bounds differ.
@@ -64,9 +64,10 @@ follow the Bernstein label order returned by `D.lbls()`.
 
 <RateVertexExplorer client:load />
 
-The forward differences stay inside physical cell $c$. Rate rows retain the
-same cells and local Bernstein labels. They enumerate the vertices needed
-because the derivative expression is affine in $\dot{\vect\rho}$.
+The forward differences stay inside physical cell $c$, and the rate rows retain
+the same cells and local Bernstein labels. Because the derivative expression is
+affine in $\dot{\vect\rho}$, its values at the vertices of the rate box
+determine it on the whole box.
 For several parameters, the partial along each nonconstant axis is elevated
 exactly to `P.Degree` before the rate-weighted rows are added. A zero-degree
 axis contributes the zero partial, so it keeps the vertex count and produces
@@ -102,7 +103,7 @@ D_{\vect\nu}[\vect k]
 \vect k\in\prod_{r=1}^{\ell}\{0,\ldots,m_r\},
 $$
 
-where $E$ is the [elevation operator](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation). For $\ell=1$ elevation is absent and the row keeps the reduced degree $m_1-1$. The vertex rows run over the $N_v=\prod_{s=1}^{\ell}\left(1+\mathbb{1}_{\underline{\dot\rho}_s<\overline{\dot\rho}_s}\right)\le2^\ell$ distinct vertices in lower/upper tensor order with the last axis changing fastest.
+where $E$ is the [elevation operator](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#sparse-tensor-elevation). For $\ell=1$ no elevation is applied and the row keeps the reduced degree $m_1-1$. The vertex rows run over the $N_v=\prod_{s=1}^{\ell}\left(1+\mathbb{1}_{\underline{\dot\rho}_s<\overline{\dot\rho}_s}\right)\le2^\ell$ distinct vertices in lower/upper tensor order with the last axis changing fastest.
 The same linear maps act on affine YALMIP coefficients, so every stored entry is an affine expression in the decision variables. The [Rate-Box page](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/#why-vertices-suffice) explains why the vertex rows suffice.
 
 ## Example
@@ -137,8 +138,8 @@ ans =
 ```
 
 The `2 x 1` coefficient table has two rate rows because the scalar rate box
-has two vertices, `-1` and `1`. It has one coefficient column because scalar
-degree-1 derivatives become degree-0 coefficient rows.
+has two vertices, `-1` and `1`. It has one coefficient column because
+differentiating a scalar degree-1 expression leaves degree 0.
 
 For multiple parameters, the rate vertices are ordered as the same
 lower/upper Cartesian-product order used by `helper.combRows`. For example,
@@ -168,9 +169,9 @@ ans =
 
 The first `8` is the number of rate vertices. The second `8` is
 `prod(D.Degree+1)`. Multivariate derivatives are elevated into a common tensor
-degree basis before the rate-weighted sum is stored. This design keeps
-derivative evidence cell-wise and lets `pdlmi` later check affine
-`rho_dot` dependence by finite rate-box vertices.
+degree basis before the rate-weighted sum is stored. The derivative therefore
+stays cell-wise, and `pdlmi` can later check the affine `rho_dot` dependence at
+finitely many rate-box vertices.
 
 Fixed axes collapse before storage. For `rb = [1 1; -3 5]`, the first rate is
 always `1`, the second rate has two endpoints, and `D.NumRateRows` is `2`.
@@ -191,8 +192,8 @@ Coefficient differences, degrees, rate vertices, and cell widths are scaled
 together when separate intermediate operations could overflow or underflow.
 The same safeguard applies to numeric coefficients and complete affine YALMIP
 bases. This avoids specific intermediate range failures when the final
-rate-weighted result is representable. Exact zero rate contributions stay zero.
-Degree, rate-row order, and continuity propagation are unchanged. Results beyond
+rate-weighted result is representable. Exact zero rate contributions stay zero,
+and the degree, rate-row order, and continuity propagation are unchanged. Results beyond
 floating-point range remain unsupported.
 
 ## See Also

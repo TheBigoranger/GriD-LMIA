@@ -1,0 +1,54 @@
+---
+import DiagramFrame from "./DiagramFrame.astro";
+
+// P_safe at the nodes 0, 0.5, 1. One viewBox unit is about one CSS pixel on a phone.
+const x = (rho: number) => 30 + 290 * rho;
+const y = (value: number) => 150 - 150 * value;
+const nodes = [{ rho: 0, value: 0.7 }, { rho: 0.5, value: 0.8 }, { rho: 1, value: 0.35 }];
+const cells = [{ left: 30, right: 165 }, { left: 185, right: 320 }];
+---
+
+<DiagramFrame
+  caption="Three nodes cut [0, 1] into two cells that cover it completely. Each cell has its own local coordinate α. The marked point ρ = 0.6 is α = 0.2 in cell 2."
+  label="Piecewise linear function on two cells and the local coordinate of each cell"
+>
+  <svg class="primer-grid" role="img" aria-label="Nodes 0, 0.5, and 1 with values 0.7, 0.8, and 0.35" viewBox="0 0 350 262">
+    <line class="plot-axis" x1={x(0)} x2="335" y1="150" y2="150" />
+    <text class="plot-axis-title" x="341" y="154">ρ</text>
+    {nodes.map(({ rho, value }) => (
+      <line class="primer-grid__drop" x1={x(rho)} x2={x(rho)} y1={y(value)} y2="150" />
+      <text class="plot-axis-label" text-anchor="middle" x={x(rho)} y="168">{rho}</text>
+    ))}
+    <text class="plot-axis-label" text-anchor="middle" x={x(0.25)} y="118">cell 1</text>
+    <text class="plot-axis-label" text-anchor="middle" x={x(0.82)} y="142">cell 2</text>
+    <polyline class="plot-line plot-tone--first" points={nodes.map(({ rho, value }) => `${x(rho)},${y(value)}`).join(" ")} />
+    {nodes.map(({ rho, value }) => (
+      <circle class="plot-glyph plot-tone--first" cx={x(rho)} cy={y(value)} r="5" />
+      <text class="plot-value" text-anchor="middle" x={x(rho)} y={y(value) - 11}>{value}</text>
+    ))}
+    <g class="plot-tone--result">
+      <line class="primer-grid__mark" x1={x(0.6)} x2={x(0.6)} y1={y(0.71)} y2="150" />
+      <circle class="plot-glyph plot-glyph--filled" cx={x(0.6)} cy={y(0.71)} r="4" />
+      <text class="plot-curve-label" x={x(0.6) + 9} y={y(0.71) - 4}>P(0.6) = 0.71</text>
+      <line class="primer-grid__mark" x1={x(0.6)} x2="212" y1="150" y2="222" />
+      <circle class="plot-glyph plot-glyph--filled" cx="212" cy="222" r="4" />
+      <text class="plot-curve-label" text-anchor="middle" x="238" y="210">α = 0.2</text>
+    </g>
+    {cells.map(({ left, right }, index) => (
+      <line class="plot-axis" x1={left} x2={right} y1="222" y2="222" />
+      <text class="plot-axis-label" text-anchor="middle" x={left + 4} y="240">0</text>
+      <text class="plot-axis-label" text-anchor="middle" x={right - 4} y="240">1</text>
+      <text class="plot-axis-label" text-anchor="middle" x={(left + right) / 2} y="256">α in cell {index + 1}</text>
+    ))}
+  </svg>
+</DiagramFrame>
+
+<style>
+  .primer-grid { display: block; width: 100%; max-width: 32rem; height: auto; margin-inline: auto; }
+  .primer-grid :is(.plot-axis-label, .plot-value, .plot-curve-label) { font-size: 12px; }
+  @media (max-width: 24rem) {
+    .primer-grid :is(.plot-axis-label, .plot-value, .plot-curve-label) { font-size: 15px; }
+  }
+  .primer-grid__drop { stroke: var(--sl-color-gray-4); stroke-dasharray: 2 4; }
+  .primer-grid__mark { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 4; }
+</style>

@@ -51,8 +51,7 @@ out = squeeze(P)
 ```
 
 Applies squeeze coefficient-wise while preserving the always-two-dimensional
-`MatrixSize`. Coefficient storage and rate rows remain separate from payload
-dimensions.
+`MatrixSize`. It does not squeeze the coefficient storage or the rate rows.
 
 ### <span id="pdvar-vec"></span>`vec`
 
@@ -273,13 +272,13 @@ shapes =
      3     2
 ```
 
-<MatrixGlyphDiagram before={[["x₁", "x₂"], ["x₃", "x₄"]]} after={[["x₄", "x₃"], ["x₂", "x₁"]]} beforeLabel="symbolic payload" afterLabel="rot90(P,2)" caption="Only matrix-entry positions change; coefficient labels and derivative rate rows retain their order." />
+<MatrixGlyphDiagram before={[["x₁", "x₂"], ["x₃", "x₄"]]} after={[["x₄", "x₃"], ["x₂", "x₁"]]} beforeLabel="symbolic payload" afterLabel="rot90(P,2)" caption="Only matrix-entry positions change, while coefficient labels and derivative rate rows retain their order." />
 
 ## Limitations And See Also
 
-These methods preserve affine decision dependence and operate on the symbolic
-expressions before any `value` call,
-`optimize`, or a solver. Physical cells, local labels, and rate vertices retain
+These methods preserve affine decision dependence. They act on the symbolic
+expressions themselves and do not call `value`, `optimize`, or a solver.
+Physical cells, local labels, and rate vertices retain
 their order.
 
 [`pdvar algebra`](/GriD-LMIA/documents/reference/pdvar/algebra/) ·

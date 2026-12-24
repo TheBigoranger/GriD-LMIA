@@ -8,17 +8,17 @@ import {
 
 test("enumerates tensor and rate rows with the last axis fastest", () => {
   assert.deepEqual(combinationRows([[0, 1], [10, 20]]), [[0, 10], [0, 20], [1, 10], [1, 20]]);
-  assert.deepEqual(parseRateBounds("-1 2; -3 5", 3).vertices, [[-1, -3], [-1, 5], [2, -3], [2, 5]]);
-  assert.equal(parseRateBounds("-1 1; -2 2; 0 4", 8).vertices.length, 8);
-  assert.deepEqual(parseRateBounds("3 3", 1).vertices, [[3]]);
-  assert.deepEqual(parseRateBounds("1 1; -3 5", 2).vertices, [[1, -3], [1, 5]]);
+  assert.deepEqual(parseRateBounds("-1 2; -3 5").vertices, [[-1, -3], [-1, 5], [2, -3], [2, 5]]);
+  assert.equal(parseRateBounds("-1 1; -2 2; 0 4").vertices.length, 8);
+  assert.deepEqual(parseRateBounds("3 3").vertices, [[3]]);
+  assert.deepEqual(parseRateBounds("1 1; -3 5").vertices, [[1, -3], [1, 5]]);
 });
 
 test("rejects malformed or adversarial rate inputs", () => {
-  assert.throws(() => parseRateBounds("", 1), /one to three/i);
-  assert.throws(() => parseRateBounds("2 -1", 1), /lower/i);
-  assert.throws(() => parseRateBounds("0 1; 0 1; 0 1; 0 1", 1), /one to three/i);
-  assert.throws(() => parseRateBounds("0 Infinity", 1), /finite/i);
+  assert.throws(() => parseRateBounds(""), /one to three/i);
+  assert.throws(() => parseRateBounds("2 -1"), /lower/i);
+  assert.throws(() => parseRateBounds("0 1; 0 1; 0 1; 0 1"), /one to three/i);
+  assert.throws(() => parseRateBounds("0 Infinity"), /finite/i);
 });
 
 test("degree elevation preserves endpoints, samples, zero increment, and composition", () => {
@@ -32,6 +32,40 @@ test("degree elevation preserves endpoints, samples, zero increment, and composi
   assert.ok(buildElevation("1 -2 4", 4).maximumSampleError < 1e-12);
   assert.throws(() => buildElevation("1 nope", 1), /finite/i);
   assert.throws(() => elevateBernstein([1], -1), /0 to 8/i);
+});
+
+test("elevation reports the coefficient test beside the true minimum of the curve", () => {
+  // Hand elevation of (0.4, -0.15, 0.4): the inner entries become 0.4/3 - 0.15*2/3 = 1/30.
+  const once = buildElevation("0.4 -0.15 0.4", 1);
+  once.elevated.forEach((value, index) => {
+    assert.ok(Math.abs(value - [0.4, 1 / 30, 1 / 30, 0.4][index]) < 1e-12);
+  });
+  assert.ok(Math.abs(once.minimum - 1 / 30) < 1e-12);
+  assert.ok(Math.abs(once.curveMinimum.y - 0.125) < 1e-12);
+  assert.equal(once.verdict, "passes");
+
+  const before = buildElevation("0.4 -0.15 0.4", 0);
+  assert.equal(before.minimum, -0.15);
+  assert.equal(before.verdict, "inconclusive");
+
+  // (1, -1, 3) becomes (1, -1/3, 1/3, 3) and then (1, 0, 0, 1, 3).
+  assert.equal(buildElevation("1 -1 3", 1).verdict, "inconclusive");
+  assert.equal(buildElevation("1 -1 3", 2).verdict, "passes");
+  // Rounding must not print as a negative minimum beside "passes".
+  assert.equal(buildElevation("1 -1 3", 2).minimum, 0);
+  assert.equal(buildElevation("0.4 -0.2 0.4", 1).minimum, 0);
+  // (1, -2, 4) is (1 - 3a)^2, whose minimum 0 lies between the samples.
+  assert.equal(buildElevation("1 -2 4", 0).curveMinimum.y, 0);
+  // The last coefficient is the value at the right end, so the violation is real.
+  assert.equal(buildElevation("2 1 -0.1", 8).verdict, "negative");
+  // (1, -1, 1) is (1 - 2a)^2, which touches zero.
+  assert.equal(buildElevation("1 -1 1", 8).verdict, "touches");
+});
+
+test("elevation rejects rows that cannot be drawn", () => {
+  assert.throws(() => buildElevation("1e308 -1e308", 2), /finite plot range/i);
+  assert.equal(buildElevation("1 2 3 4 5 6 7 8 9", 8).elevated.length, 17);
+  assert.throws(() => buildElevation("1 2 3 4 5 6 7 8 9 10", 1), /at most 9/i);
 });
 
 test("reports tensor counts, paths, and last-axis-fastest selections", () => {

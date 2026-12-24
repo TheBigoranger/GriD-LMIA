@@ -136,7 +136,7 @@ test("authors the approved lightweight Welcome copy, target, navigation, and not
     homePortal,
     /<KaTeXMath[\s\S]*class="welcome-target__math formula-block formula-one-line"[\s\S]*tex=\{targetTex\}[\s\S]*\sdisplay\s*\/>/,
   );
-  assert.match(homePortal, /\\mathcal F\(\\vect\\rho,\\dot\{\\vect\\rho\};\\vect y\)=F_0\(\\vect\\rho\)[\s\S]*\\sum_\{k=1\}\^\{N\}F_k\(\\vect\\rho\)y_k\(\\vect\\rho\)[\s\S]*\\sum_\{k=1\}\^\{N\}\\sum_\{s=1\}\^\{\\ell\}T_\{k,s\}\(\\vect\\rho\)\\dot\\rho_s\\frac\{\\partial y_k\}\{\\partial\\rho_s\}\(\\vect\\rho\)\\preceq0,\\quad\\forall\(\\vect\\rho,\\dot\{\\vect\\rho\}\)\\in\\mathcal P\\times\\mathcal R\./);
+  assert.match(homePortal, /\\mathcal F\(\\vect\\rho,\\dot\{\\vect\\rho\};\\vect y\)=\\nobreak F_0\(\\vect\\rho\)[\s\S]*\\sum_\{k=1\}\^\{N\}F_k\(\\vect\\rho\)y_k\(\\vect\\rho\)[\s\S]*\\sum_\{k=1\}\^\{N\}\\sum_\{s=1\}\^\{\\ell\}T_\{k,s\}\(\\vect\\rho\)\\dot\\rho_s\\frac\{\\partial y_k\}\{\\partial\\rho_s\}\(\\vect\\rho\)\\preceq\\nobreak0,\\allowbreak\\quad\\forall\(\\vect\\rho,\\dot\{\\vect\\rho\}\)\\in\\nobreak\\mathcal P\\times\\nobreak\\mathcal R\./);
   assert.match(homePortal, />𝓕 ≼ 0<\/text>/u);
   assert.match(homePortal, /ρ ∈ 𝒫/);
   assert.match(homePortal, />Σ<\/text>/);
@@ -148,13 +148,15 @@ test("authors the approved lightweight Welcome copy, target, navigation, and not
 
 test("keeps Welcome author, v1.6.0 highlights, and citation source-grounded", () => {
   const homePortal = read("src/components/HomePortal.astro");
-  const citation = "Yicheng Xu and Faryar Jabbari, “GriD-LMIA: A Gridding-Based Assembler for Solving Differentiable Parameter-Dependent Linear Matrix Inequalities,” arXiv:2608.03175, 2026.";
+  const citation = "Yicheng Xu and Faryar Jabbari, “GriD-LMIA: The Gridding-Based Differentiable Parameter-Dependent LMI Assembler,” IEEE Open Journal of Control Systems, vol. 5, pp. 718–733, 2026, doi:10.1109/OJCSYS.2026.3747212.";
   const bibtex = `@article{xu2026gridlmia,
-  title         = {GriD-LMIA: A Gridding-Based Assembler for Solving Differentiable Parameter-Dependent Linear Matrix Inequalities},
-  author        = {Xu, Yicheng and Jabbari, Faryar},
-  year          = {2026},
-  eprint        = {2608.03175},
-  archivePrefix = {arXiv}
+  title   = {GriD-LMIA: The Gridding-Based Differentiable Parameter-Dependent LMI Assembler},
+  author  = {Xu, Yicheng and Jabbari, Faryar},
+  journal = {IEEE Open Journal of Control Systems},
+  volume  = {5},
+  pages   = {718--733},
+  year    = {2026},
+  doi     = {10.1109/OJCSYS.2026.3747212}
 }`;
 
   for (const copy of [
@@ -233,7 +235,7 @@ test("centered component formulas use display mode and keep the storage RHS inta
   assert.match(storageFigure, /degree:\s*renderMath\("\\\\vect m=\(2,2\)",\s*\{ displayMode:\s*true \}\)/);
   assert.match(
     storageFigure,
-    /bernstein:\s*renderMath\(`A\^\{\(\$\{cell\.c1\},1\)\}\(\\\\vect\\\\alpha\)=\\\\sum_[^`]* C_[^`]*B_[^`]*`,\s*\{ displayMode:\s*true \}\)/,
+    /bernstein:\s*renderMath\(`A\^\{\(\$\{cell\.c1\},1\)\}\(\\\\vect\\\\alpha\)=\\\\sum_[^`]* C\^\{\(\$\{cell\.c1\},1\)\}\[\\\\vect i\][^`]*B_[^`]*`,\s*\{ displayMode:\s*true \}\)/,
   );
   assert.doesNotMatch(storageFigure, /bernstein:[^\n]*\\\\begin\{|bernstein:[^\n]*\\\\\\\\/);
 
@@ -268,7 +270,7 @@ test("home-only interactive explorers migrate once to their detailed mathematics
   assert.match(explorer, /Bernstein basis and final representation[\s\S]*cell-bernstein-readout/);
   assert.match(explorer, /cell-bernstein-readout[\s\S]*cell-bernstein-formula-group[\s\S]*cellMath\.degree[\s\S]*cellMath\.bernstein/);
   assert.match(explorer, /ArrowLeft[\s\S]*ArrowRight[\s\S]*ArrowUp[\s\S]*ArrowDown/);
-  assert.match(explorer, /A\.LocalValues[\s\S]*cell\.coefficients\.map/);
+  assert.match(explorer, /orderCellBernsteinTermsForAxes\(cell\.coefficients\.map[\s\S]*A\.LocalValues[\s\S]*lattice\.map/);
 });
 
 test("outer formula frames provide bounded scrolling while internal math stays native", () => {
@@ -382,9 +384,9 @@ test("the current production build contains local formula CSS and fonts", () => 
   assert.doesNotMatch(css, /url\((?:["'])?(?:https?:)?\/\//i);
 });
 
-test("all 62 binomials use two explicit braced arguments", () => {
+test("all 61 binomials use two explicit braced arguments", () => {
   const { count, failures } = unbracedBinomials();
-  assert.equal(count, 62, `expected the audited 62 binomials, found ${count}`);
+  assert.equal(count, 61, `expected the audited 61 binomials, found ${count}`);
   assert.deepEqual(failures, []);
 });
 
@@ -499,13 +501,13 @@ test("commits the clean-session bernTable transcripts byte for byte", () => {
     "",
     "  4×7 table",
     "",
-    "    TermIndex    CellSubscript    CoeffSubscript    LocalIndex              Basis              IsPhysicalNode          Value",
-    "    _________    _____________    ______________    __________    _________________________    ______________    _________________",
+    "    TermIndex    CellSubscript    CoeffSubscript    LocalIndex          Basis          IsPhysicalNode          Value",
+    "    _________    _____________    ______________    __________    _________________    ______________    _________________",
     "",
-    "        1           {[2 1]}          {[2 1]}         {[0 0]}      \"(1-alpha1) * (1-alpha2)\"        true          {[\"internal(4)\"]}",
-    "        2           {[2 1]}          {[2 2]}         {[0 1]}      \"(1-alpha1) * alpha2\"            true          {[\"internal(5)\"]}",
-    "        3           {[2 1]}          {[3 1]}         {[1 0]}      \"alpha1 * (1-alpha2)\"            true          {[\"internal(7)\"]}",
-    "        4           {[2 1]}          {[3 2]}         {[1 1]}      \"alpha1 * alpha2\"                true          {[\"internal(8)\"]}",
+    "        1           {[2 1]}          {[2 1]}         {[0 0]}      \"(1-α1) * (1-α2)\"        true          {[\"internal(4)\"]}",
+    "        2           {[2 1]}          {[2 2]}         {[0 1]}      \"(1-α1) * α2\"            true          {[\"internal(5)\"]}",
+    "        3           {[2 1]}          {[3 1]}         {[1 0]}      \"α1 * (1-α2)\"            true          {[\"internal(7)\"]}",
+    "        4           {[2 1]}          {[3 2]}         {[1 1]}      \"α1 * α2\"                true          {[\"internal(8)\"]}",
   ].join("\n");
   const rateRows = [
     "ans =",
@@ -514,8 +516,8 @@ test("commits the clean-session bernTable transcripts byte for byte", () => {
     "    RateVertexIndex    RateVertex    LocalIndex",
     "    _______________    __________    __________",
     "",
-    "           1             {[-1]}         {[0]}",
-    "           2             {[ 2]}         {[0]}",
+    "           1             {[-1]}        {[0]}",
+    "           2             {[ 2]}        {[0]}",
   ].join("\n");
 
   for (const transcript of [localValues, table, rateRows]) {
@@ -605,27 +607,24 @@ test("the lightweight root has no React islands and detailed explorers hydrate l
   const home = read("src/components/HomePortal.astro");
   const gridFigure = read("src/components/GridPartitionFigure.astro");
   const storageFigure = read("src/components/CellStorageFigure.astro");
-  const certificateWrapper = read("src/components/CertificateFlow.astro");
+  const certificateWrapper = read("src/components/CertificateChooser.astro");
   const certificateConcept = read("src/content/docs/documents/math/sos-certificates.mdx");
 
   assert.doesNotMatch(home, /client:|GridPartitionExplorer|CellStorageExplorer|CertificateFlow/);
   assert.match(gridFigure, /<GridPartitionExplorer client:visible mathMarkup=\{mathMarkup\}\s*\/>/);
   assert.match(storageFigure, /<CellStorageExplorer client:visible mathMarkup=\{mathMarkup\}\s*\/>/);
-  assert.match(
-    certificateWrapper,
-    /eager\s*\?\s*<CertificateFlow compact=\{compact\} options=\{options\} residualMarkup=\{residualMarkup\} client:load\s*\/>\s*:\s*<CertificateFlow compact=\{compact\} options=\{options\} residualMarkup=\{residualMarkup\} client:visible\s*\/>/,
-  );
-  assert.match(certificateConcept, /<CertificateFlow\s*\/>/);
-  assert.doesNotMatch(certificateConcept, /<CertificateFlow\b[^>]*\beager\b/);
+  assert.match(certificateWrapper, /<CertificateChooser options=\{options\} client:visible\s*\/>/);
+  assert.doesNotMatch(certificateWrapper, /client:load|eager/);
+  assert.match(certificateConcept, /<CertificateChooser\s*\/>/);
+  assert.match(certificateConcept, /<GramExampleExplorer client:visible\s*\/>/);
+  assert.doesNotMatch(certificateConcept, /CertificateFlow|client:load/);
 
   for (const { file, source } of sourceEntries) {
-    if (file === "src/components/CertificateFlow.astro") {
-      continue;
-    }
+    assert.doesNotMatch(source, /CertificateFlow/, `${file} must not mount the removed certificate flow`);
     assert.doesNotMatch(
       source,
-      /<CertificateFlow\b[^>]*\beager\b/,
-      `${file} must retain lazy CertificateFlow hydration`,
+      /<CertificateChooser\b[^>]*client:load/,
+      `${file} must retain lazy CertificateChooser hydration`,
     );
   }
 });
@@ -647,7 +646,7 @@ test("browser geometry resources install cleanup guards before fallible follow-u
   );
 });
 
-test("the rhodiff editor alone is eager and preserves accessible draft/commit state", () => {
+test("the rhodiff editor alone is eager and applies each edit at once with an accessible error", () => {
   const page = read("src/content/docs/documents/reference/pdvar/rhodiff.mdx");
   const explorer = read("src/components/RateVertexExplorer.tsx");
   const lazyPeers = [
@@ -658,23 +657,12 @@ test("the rhodiff editor alone is eager and preserves accessible draft/commit st
   ];
 
   assert.match(page, /<RateVertexExplorer client:load\s*\/>/);
-  assert.match(explorer, /boundsDraft[\s\S]*columnsDraft[\s\S]*model/);
-  assert.match(
-    explorer,
-    /Draft changed\. Select Update vertices to validate and apply it\./,
-  );
-  assert.match(
-    explorer,
-    /Updated to \$\{next\.vertices\.length\} rate rows and \$\{next\.coefficientColumns\} coefficient columns\./,
-  );
-  assert.match(
-    explorer,
-    /Draft not applied\. The last valid rate table remains visible\./,
-  );
-  assert.match(explorer, /aria-invalid=\{errorField === "bounds"\}/);
-  assert.match(explorer, /aria-invalid=\{errorField === "columns"\}/);
-  assert.match(explorer, /aria-describedby=\{`\$\{id\}-status \$\{id\}-error`\}/);
-  assert.match(explorer, /role="status"/);
+  assert.match(explorer, /model = parseRateBounds\(text\)/);
+  assert.match(explorer, /onChange=\{\(event\) => update\(event\.target\.value\)\}/);
+  assert.match(explorer, /The vertices appear here once the bounds are complete\./);
+  assert.doesNotMatch(explorer, /Draft|coefficientColumns|Update vertices/);
+  assert.match(explorer, /aria-invalid=\{Boolean\(error\)\}/);
+  assert.match(explorer, /aria-describedby=\{`\$\{id\}-error`\}/);
   assert.match(explorer, /role="alert"/);
   assert.match(explorer, /className="explorer-readout" aria-live="polite"/);
   assert.match(explorer, /model\.vertices\.map/);

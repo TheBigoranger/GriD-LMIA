@@ -52,8 +52,8 @@ import { referenceEntries, referenceGroups } from "../data/reference-index.js";
     .reference-category-hub tbody { display: grid; gap: 0.65rem; margin-block-start: 0.65rem; }
     .reference-category-hub tbody tr { display: grid; min-width: 0; border: 1px solid var(--diagram-border); border-radius: 8px; background: var(--diagram-surface); overflow: hidden; }
     .reference-category-hub tbody th,
-    .reference-category-hub tbody td { display: grid; grid-template-columns: minmax(6.5rem, 0.42fr) minmax(0, 1fr); width: auto; padding: 0.58rem 0.68rem; }
-    .reference-category-hub tbody th { display: block; width: auto; border-block-start: 0; }
+    .reference-category-hub tbody td { display: grid; grid-template-columns: minmax(6.5rem, 0.42fr) minmax(0, 1fr); width: auto; margin: 0; border-block-end: 0; padding: 0.58rem 0.68rem; }
+    .reference-category-hub tbody th:nth-child(1) { display: block; width: auto; border-block-start: 0; }
     .reference-category-hub tbody td::before { content: attr(data-label); color: var(--sl-color-gray-2); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
   }
 </style>

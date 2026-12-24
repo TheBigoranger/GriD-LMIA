@@ -1,13 +1,9 @@
-import {
-  parseCoefficients,
-  plotScale,
-  sampleBernstein,
-} from "./bernstein.ts";
+import { dropNoise, parseCoefficients, plotScale } from "./bernstein.ts";
 import { elevateBernstein } from "./manual-explorers.ts";
 
 export type AddendSide = "left" | "right";
 
-export const maxAdditionCoefficients = 256;
+export const maxAdditionCoefficients = 9;
 
 export interface AlignedAddition {
   left: number[];
@@ -23,10 +19,10 @@ export interface AdditionInput {
 }
 
 export const initialAdditionInput: AdditionInput = {
-  leftText: "1, 2",
-  rightText: "10, 20, 30",
+  leftText: "0, 3, 0",
+  rightText: "3, 0, 1, 2",
   errors: { left: "", right: "" },
-  valid: { left: [1, 2], right: [10, 20, 30] },
+  valid: { left: [0, 3, 0], right: [3, 0, 1, 2] },
 };
 
 /** Elevate both normalized Bernstein rows to one degree and add labelwise. */
@@ -38,7 +34,9 @@ export function alignAndAdd(
   const targetLength = Math.max(left.length, right.length);
   const alignedLeft = elevateToLength(left, targetLength);
   const alignedRight = elevateToLength(right, targetLength);
-  const sum = alignedLeft.map((value, index) => value + alignedRight[index]);
+  const sum = alignedLeft.map((value, index) => (
+    dropNoise(value + alignedRight[index], Math.abs(value))
+  ));
   if (sum.some((value) => !Number.isFinite(value))) {
     throw new RangeError("Bernstein addition produced non-finite coefficients.");
   }
@@ -77,12 +75,8 @@ export function updateAdditionInput(
 
   try {
     const aligned = alignAndAdd(left, right);
-    const points = [
-      ...sampleBernstein(aligned.left),
-      ...sampleBernstein(aligned.right),
-      ...sampleBernstein(aligned.sum),
-    ];
-    plotScale(points.map((point) => point.y));
+    // Every curve stays between its own coefficients, so these values bound the whole plot.
+    plotScale([left, right, aligned.sum].flat());
   } catch (cause) {
     const message = cause instanceof Error
       ? cause.message

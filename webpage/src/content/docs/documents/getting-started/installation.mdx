@@ -13,7 +13,7 @@ import ApiInventory from "../../../../components/ApiInventory.astro";
   <span>install_pd_lmi</span>
 </nav>
 
-`install_pd_lmi` validates the current MATLAB and YALMIP environment, adds the package root through an idempotent path update, probes the supported solver candidates, and returns a structured report. The [installation guide](/GriD-LMIA/install/) gives the complete setup workflow and failure recovery. The same guide documents the verification entry points `tests.run_all` and `tests.run_coverage`, which this inventory also lists.
+`install_pd_lmi` checks YALMIP, finds a working SDP solver, adds the package root to the MATLAB path once, saves the path, and returns a report. The [installation guide](/GriD-LMIA/install/) shows the setup steps, a first model, and how to fix errors. The same guide documents the verification entry points `tests.run_all` and `tests.run_coverage`, which this inventory also lists.
 
 <ApiInventory owner="root" />
 

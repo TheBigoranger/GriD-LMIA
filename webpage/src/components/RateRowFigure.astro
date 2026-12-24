@@ -3,7 +3,7 @@ import DiagramFrame from "./DiagramFrame.astro";
 import { rateRowTable, vertexWeights } from "../lib/rate-rows.ts";
 
 interface Props {
-  /** Interior rate drawn as a star, written as a convex combination of the vertex rows. */
+  /** Interior rate drawn as a star, written as a convex combination of the vertices. */
   interior?: [number, number];
 }
 
@@ -40,13 +40,13 @@ const labels = (rows: number[][]) => rows.map((vertex) => `(${vertex.join(", ")}
 ---
 
 <DiagramFrame
-  class="rate-row-figure"
+  class="rate-row-figure not-content"
   label="Rate box vertices and the stored rate rows of a two-parameter derivative"
-  caption="Each stored row evaluates ν₁ ∂P/∂ρ₁ + ν₂ ∂P/∂ρ₂ at one vertex. Every rate in the box is a convex combination of the vertex rows, and a fixed direction collapses the box to a segment with fewer stored rows."
+  caption="Each stored row evaluates ν₁ ∂P/∂ρ₁ + ν₂ ∂P/∂ρ₂ at one vertex. The row of every other rate in the box is a convex combination of these vertex rows. When one rate is fixed, the box becomes a segment with fewer stored rows."
 >
   <div class="rate-panels">
     <section>
-      <h4>Box [−1, 1] × [−2, 3]: N_v = 4 rows</h4>
+      <h4>Box [−1, 1] × [−2, 3]: four rows</h4>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Rate box with four numbered vertices and one interior rate marked by a star">
         <path class="axis" d={`M${margin.left - 16} ${height - margin.bottom + 6} H${width - margin.right} M${margin.left - 16} ${height - margin.bottom + 6} V${margin.top - 8}`} />
         <rect class="rate-box" x={x(-1)} y={y(3)} width={x(1) - x(-1)} height={y(-2) - y(3)} />
@@ -63,7 +63,7 @@ const labels = (rows: number[][]) => rows.map((vertex) => `(${vertex.join(", ")}
       <p class="legend"><span>Numbers: stored row index</span><span>Star: ν = ({interior.join(", ")}), weights {weights.map(fraction).join(", ")}</span></p>
     </section>
     <section>
-      <h4>Fixed ν₂ = 2: N_v = 2 rows</h4>
+      <h4>Fixed ν₂ = 2: two rows</h4>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Rate box collapsed to a segment with two numbered vertices">
         <path class="axis" d={`M${margin.left - 16} ${height - margin.bottom + 6} H${width - margin.right} M${margin.left - 16} ${height - margin.bottom + 6} V${margin.top - 8}`} />
         <path class="segment" d={`M${x(-1)} ${y(2)} H${x(1)}`} />
@@ -104,7 +104,7 @@ const labels = (rows: number[][]) => rows.map((vertex) => `(${vertex.join(", ")}
 <style>
   .rate-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
   section { min-width: 0; }
-  h4 { margin: 0 0 0.4rem; color: var(--sl-color-gray-2); font-size: 0.8rem; }
+  h4 { margin: 0 0 0.4rem; color: var(--sl-color-gray-2); font-size: 0.85rem; }
   svg { display: block; width: 100%; height: auto; }
   text { fill: var(--sl-color-gray-2); font: 13px system-ui, sans-serif; }
   .vertex-label { fill: var(--sl-color-text); font-weight: 700; }
@@ -121,7 +121,7 @@ const labels = (rows: number[][]) => rows.map((vertex) => `(${vertex.join(", ")}
   thead th { color: var(--sl-color-gray-2); font-weight: 600; }
   @media (max-width: 760px) {
     .rate-panels { grid-template-columns: minmax(0, 1fr); }
-    table { font-size: 0.72rem; }
+    table { font-size: 0.75rem; }
     th, td { padding-inline: 0.15rem; }
   }
 </style>

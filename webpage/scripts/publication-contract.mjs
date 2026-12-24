@@ -7,8 +7,8 @@ export const expectedPublication = Object.freeze({
   documentationVersion: "v1.6.0",
   latestTaggedRelease: "v1.6.0",
   apiRecordCount: 244,
-  manualSha256: "827470F16412763310573E48A260B72828E63D6895B48684B34C0066DCAE87DA",
-  manualPageCount: 258,
+  manualSha256: "37444466B8B850A507E62A6BDE548E99058D3E0B0A7965E72C82C2CEC5F0FCE2",
+  manualPageCount: 260,
 });
 
 const fixedArtifacts = [
@@ -19,6 +19,10 @@ const fixedArtifacts = [
   "public/plots/pdmat-plot-1d.png",
   "public/plots/pdmat-plot-2d.png",
   "public/plots/pdmat-plot-2d-matrix.png",
+  "public/plots/example-lower-bound.png",
+  "public/plots/example-lyapunov.png",
+  "public/plots/example-gamma-sweep.png",
+  "public/plots/example-state-feedback.png",
 ];
 
 const fail = (message) => {

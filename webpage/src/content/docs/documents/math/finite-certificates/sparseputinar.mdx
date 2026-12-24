@@ -1,215 +1,130 @@
 ---
 title: SparsePutinar Tensor Windows
-description: SOS, Putinar, and overlapping tensor-window Gram mathematics used by SparsePutinar.
+description: Split the Gram matrices of Putinar into small overlapping blocks, and see what the smaller blocks cost.
 ---
 
 import CertificateSpectrum from "../../../../../components/CertificateSpectrum.astro";
+import GramAssemblyExplorer from "../../../../../components/GramAssemblyExplorer.tsx";
+import Term from "../../../../../components/Term.astro";
 import { Aside } from "@astrojs/starlight/components";
 
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <a href="/GriD-LMIA/documents/math/sos-certificates/">Finite Certificates</a>
+  <a href="/GriD-LMIA/documents/#finite-certificates">Finite Certificates</a>
   <span>/</span>
   <span>SparsePutinar Tensor Windows</span>
 </nav>
 
-<CertificateSpectrum selected="sparseputinar" />
+<CertificateSpectrum selected={["sparseputinar"]} />
 
-SparsePutinar starts from the same local positive target $S^{(\vect c)}(\vect\alpha)$ as dense Putinar. It keeps the Putinar generator family and exact coefficient identities, but it replaces each dense Bernstein Gram basis by overlapping tensor windows. We first define the SOS and Gram objects, then give the dense Putinar form, the window decomposition, and the resulting dimension tradeoff.
+Solve time grows quickly with the size of the largest <Term id="psd" /> block. SparsePutinar keeps the terms and the coefficient identities of [Putinar](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/) and replaces each Gram matrix by several smaller ones that overlap. The price is a weaker test.
+
+## One Matrix, Two Windows
+
+Take one parameter, a scalar target of degree $M_1=4$, and order $r_1=2$. Putinar uses the Bernstein functions $B_0^2,B_1^2,B_2^2$ and one $3\times3$ Gram matrix $Q_0$ for the weight $1$. With window side $b=2$, SparsePutinar uses the tensor windows $\{0,1\}$ and $\{1,2\}$. Each window has its own $2\times2$ block, and $Q_0$ is their sum:
+
+$$
+Q_0=
+\Biggl[\begin{matrix}p_{00}&p_{01}&0\\p_{01}&p_{11}&0\\0&0&0\end{matrix}\Biggr]
++\Biggl[\begin{matrix}0&0&0\\0&t_{11}&t_{12}\\0&t_{12}&t_{22}\end{matrix}\Biggr],
+\qquad
+\begin{bmatrix}p_{00}&p_{01}\\p_{01}&p_{11}\end{bmatrix}\succeq0,
+\quad
+\begin{bmatrix}t_{11}&t_{12}\\t_{12}&t_{22}\end{bmatrix}\succeq0 .
+$$
+
+The sum is positive semidefinite, so the proof stays valid. The test is weaker because the entry that couples labels $0$ and $2$ is fixed at zero. The other Gram matrix $Q_1$ already has size $2\times2$ and stays whole. In all, the certificate stores $3$ blocks and $5$ identities.
+
+<GramAssemblyExplorer client:visible start={{ family: "sparseputinar", degree: "4" }} />
+
+Set the window side to $3$ to recover Putinar, and to $1$ to recover Direct. Then switch to two parameters and compare.
 
 ## Scalar And Matrix SOS
 
-A scalar polynomial $s(\vect\alpha)$ is a sum of squares when there are polynomial functions $h_1,\ldots,h_N$ such that
+The [Certificate Map](/GriD-LMIA/documents/math/sos-certificates/#sums-of-squares-and-gram-matrices) introduces sums of squares and Gram matrices. The rest of this page uses the following notation for an $n\times n$ target. The vector $\vect b_{\vect a}$ lists the tensor Bernstein functions of degree $\vect a$, with labels $\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,a_s\}$, and $Z_{\vect a}=\vect b_{\vect a}\otimes I_n$. A Gram term is
 
 $$
-s(\vect\alpha)=\sum_{j=1}^{N} h_j(\vect\alpha)^2.
+Z_{\vect a}(\vect\alpha)^\top QZ_{\vect a}(\vect\alpha),
+\qquad Q\succeq0 .
 $$
 
-A symmetric polynomial matrix $S(\vect\alpha)$ is a matrix SOS when there is a polynomial matrix $H(\vect\alpha)$ such that $S=H^\top H$. Both definitions admit a Gram representation. Let $\vect b_{\vect d}$ contain the tensor Bernstein basis functions with labels $\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,d_s\}$, and define $Z_{\vect d}=\vect b_{\vect d}\otimes I_n$. Then
-
-$$
-S(\vect\alpha)=Z_{\vect d}(\vect\alpha)^\top QZ_{\vect d}(\vect\alpha),
-\qquad Q\succeq0.
-$$
-
-The PSD condition makes the represented matrix positive semidefinite at every $\vect\alpha$. However, the representation equals the target only after coefficient matching. The assembler therefore converts the Gram expression to the normalized Bernstein basis and equates every resulting coefficient matrix with the corresponding target coefficient.
+It is a matrix sum of squares, because it equals $H^\top H$ with $H=RZ_{\vect a}$ and $Q=R^\top R$. We call $\vect a$ the **Gram degree** of the term.
 
 ## Dense Putinar Terms
 
-In one parameter, the package keeps the parity-specific Markov–Lukács form.
-Write $\vect M=(M_1)$ and $\vect r=(r_1)$. For
-$M_1=2r_1$, define the two Gram terms
+The dense certificate is $S^{(\vect c)}=\sum_{q\in\mathcal Q_{\mathrm P}}g_q\,Z_{\vect a_q}^\top Q_qZ_{\vect a_q}$ with $Q_q\succeq0$. The set $\mathcal Q_{\mathrm P}$ lists the terms, $g_q$ is the weight, and $\vect a_q$ is the Gram degree.
 
-$$
-\begin{aligned}
-G_0(\alpha)&=Z_{\vect r}(\alpha)^\top Q_0Z_{\vect r}(\alpha),\\
-G_1(\alpha)&=Z_{\vect r-\vect e_1}(\alpha)^\top Q_1Z_{\vect r-\vect e_1}(\alpha).
-\end{aligned}
-$$
+| Case | Term $q$ | Weight $g_q$ | Gram degree $\vect a_q$ |
+| :--- | :-: | :-: | :-: |
+| $\ell=1$, $M_1$ even | $0$ | $1$ | $(r_1)$ |
+| | $1$ | $\alpha(1-\alpha)$ | $(r_1-1)$ |
+| $\ell=1$, $M_1$ odd | $0$ | $1-\alpha$ | $(r_1)$ |
+| | $1$ | $\alpha$ | $(r_1)$ |
+| $\ell\ge2$ | $0$ | $1$ | $\vect r$ |
+| | $s=1,\ldots,\ell$ | $\alpha_s(1-\alpha_s)$ | $\vect r-\vect e_s$ |
 
-Here, $Q_0\succeq0$ and $Q_1\succeq0$. The even-degree representation is
-
-$$
-S(\alpha)=G_0(\alpha)+\alpha(1-\alpha)G_1(\alpha).
-$$
-
-For target component $M_1=2r_1+1$, define the two Gram terms
-
-$$
-H_0(\alpha)=Z_{\vect r}(\alpha)^\top Q_0Z_{\vect r}(\alpha).
-$$
-
-Here, $Q_0\succeq0$.
-
-$$
-H_1(\alpha)=Z_{\vect r}(\alpha)^\top Q_1Z_{\vect r}(\alpha).
-$$
-
-Here, $Q_1\succeq0$.
-
-The odd-degree representation is
-
-$$
-S(\alpha)=(1-\alpha)H_0(\alpha)+\alpha H_1(\alpha).
-$$
-
-In two or more parameters, define $g_0=1$ and $g_s=\alpha_s(1-\alpha_s)$ for $s=1,\ldots,\ell$. Let $\mathcal Q_{\mathrm P}\subseteq\{0,1,\ldots,\ell\}$ index the empty and singleton Putinar specifications whose Gram degrees are nonnegative. For each active specification, suppress the common argument $\vect\alpha$ and define the dense Gram term by
-
-$$
-D_q=Z_{\vect d_q}^\top Q_qZ_{\vect d_q},
-$$
-
-where $Q_q\succeq0$. Putinar uses only these active terms, so
-
-$$
-S^{(\vect c)}=\sum_{q\in\mathcal Q_{\mathrm P}}g_qD_q.
-$$
-
-Here, $\vect d_0=\vect r$ and $\vect d_s=\vect r-\vect e_s$. Terms with a negative degree component are omitted. This singleton family distinguishes Putinar from FullBox, which includes every square-free product of the axis generators.
+The one-parameter rows are the parity-specific Markov–Lukács forms. The rows for $\ell\ge2$ are the unweighted term and the singleton terms, one for each parameter, where $\vect e_s$ is the $s$-th unit vector. A term with a negative degree is omitted.
 
 ## Tensor-Window Label Sets
 
-Fix one active Gram specification with degree vector $\vect d$. For the
-implemented `CliqueSize` value $b$, the window side on axis $s$ is
+Fix one term with Gram degree $\vect a$. For the `CliqueSize` value $b$, the window side in parameter $s$ is
 
 $$
-w_s=\min(b,d_s+1).
+w_s=\min\{b,a_s+1\}.
 $$
 
-The start index satisfies $u_s\in\{0,\ldots,d_s-w_s+1\}$. For $\vect u=(u_1,\ldots,u_\ell)$, define the label set on axis $s$ by
+A window starts at $u_s\in\{0,\ldots,a_s-w_s+1\}$ and contains the $w_s$ consecutive labels from $u_s$ to $u_s+w_s-1$. In several parameters a tensor window is the product of one such interval for each parameter. Write $\mathcal U_q$ for the set of start labels of term $q$, and let $Z_{q,\vect u}$ contain the Bernstein functions of term $q$ whose labels lie in the window that starts at $\vect u$. SparsePutinar replaces $Q_q$ by one independent block for each window:
 
 $$
-\mathcal W_s=\{u_s,\ldots,u_s+w_s-1\}.
+S^{(\vect c)}=\sum_{q\in\mathcal Q_{\mathrm P}}g_q\sum_{\vect u\in\mathcal U_q}Z_{q,\vect u}^\top Q_{q,\vect u}Z_{q,\vect u},
+\qquad Q_{q,\vect u}\succeq0 .
 $$
-
-The tensor-window label set is the Cartesian product
-
-$$
-\mathcal W(\vect d,\vect u,b)=\prod_{s=1}^{\ell}\mathcal W_s.
-$$
-
-For the multidimensional empty and singleton family, let $\vect b_{\vect d,\vect u}$ contain only the Bernstein basis functions whose labels lie in $\mathcal W(\vect d,\vect u,b)$, and define $Z_{q,\vect u}=\vect b_{\vect d_q,\vect u}\otimes I_n$. SparsePutinar replaces the dense block $Q_q$ by one independent PSD block $Q_{q,\vect u}$ for each start vector. Suppressing the common argument $\vect\alpha$, define the contribution from one window by
-
-$$
-T_{q,\vect u}
-=Z_{q,\vect u}^\top Q_{q,\vect u}Z_{q,\vect u},
-$$
-
-where $Q_{q,\vect u}\succeq0$. Accumulating all windows for one active specification gives
-
-$$
-T_q=\sum_{\vect u}T_{q,\vect u}.
-$$
-
-The complete representation is therefore
-
-$$
-S^{(\vect c)}=\sum_{q\in\mathcal Q_{\mathrm P}}g_qT_q.
-$$
-
-In one parameter, the package applies the same tensor-window split to the two
-Markov–Lukács parity blocks shown above. Their weights are $1$ and
-$\alpha(1-\alpha)$ for even target degree, or $1-\alpha$ and $\alpha$ for odd
-target degree. The one-dimensional odd form therefore uses its parity-specific
-generator in place of the multidimensional $g_q$ definition.
 
 ## Overlapping Coefficient Accumulation
 
-Windows overlap, so one target Bernstein coefficient may receive contributions from several blocks. Let $\vect H$ be the matching degree of the certificate. It equals $2\vect r$ for $\ell\ge2$, and in one parameter it equals $(2r_1)$ for an even target and $(2r_1+1)$ for an odd target. The assembler first elevates the target exactly from $\vect M$ to $\vect H$ and calls the result $\tilde C^{(\vect c)}$. For the displayed multidimensional empty and singleton family, let $\mathcal A_{q,\vect u}(Q_{q,\vect u})[\vect k]$ denote the normalized Bernstein coefficient at target label $\vect k$ contributed by one weighted window, and write this quantity as $a_{q,\vect u}[\vect k]$. First accumulate all windows for one active specification:
-
-$$
-a_q[\vect k]=\sum_{\vect u}a_{q,\vect u}[\vect k].
-$$
-
-The exact accumulated equality is then
+The identities compare Bernstein coefficients at the matching degree $\vect H$, which equals $2\vect r$ for $\ell\ge2$. In one parameter it is $(2r_1)$ for an even $M_1$ and $(2r_1+1)$ for an odd $M_1$. The assembler first writes the target at degree $\vect H$, with coefficients $\tilde C^{(\vect c)}$. Because windows overlap, several blocks can contribute to one coefficient, and their contributions add up:
 
 $$
 \tilde C^{(\vect c)}[\vect k]
-=\sum_{q\in\mathcal Q_{\mathrm P}}a_q[\vect k].
+=\sum_{q\in\mathcal Q_{\mathrm P}}\sum_{\vect u\in\mathcal U_q}\mathcal A_{q,\vect u}(Q_{q,\vect u})[\vect k],
+\qquad \vect k\in\prod_{s=1}^{\ell}\{0,\ldots,H_s\},
 $$
 
-This equality holds for every $\vect k\in\prod_{s=1}^{\ell}\{0,\ldots,H_s\}$.
-
-This accumulated equality combines every window contribution. Therefore, each certificate copy keeps exactly
-
-$$
-\prod_{s=1}^{\ell}(H_s+1)
-$$
-
-target coefficient identities. For $\vect M=(3,3)$ the minimum order is $\vect r=(2,2)$, so $\vect H=(4,4)$ and every copy has $25$ identities in place of $16$. The two counts agree only when $\vect M=2\vect r$.
-
-In one parameter, the assembler performs the identical accumulation over the two active Markov–Lukács parity blocks and all of their windows.
+where $\mathcal A_{q,\vect u}(Q_{q,\vect u})[\vect k]$ is the coefficient with label $\vect k$ of the weighted term from one window. The number of coefficient identities is $\prod_{s=1}^{\ell}(H_s+1)$ for every window side. For $\vect M=(3,3)$ the minimum order is $\vect r=(2,2)$, so $\vect H=(4,4)$ and there are $25$ identities.
 
 <Aside type="note" title="Implementation remark: independent copies">
-The package builds a separate window family for every physical cell and stored rate row. Symmetric inequalities use matrix-valued Gram blocks, while an entrywise inequality creates a scalar certificate for each matrix entry in MATLAB column-major order.
+The package builds a separate window family for every physical cell and stored rate row. Symmetric inequalities use matrix-valued Gram blocks, while an entry-wise inequality creates a scalar certificate for each matrix entry in MATLAB column-major order.
 </Aside>
 
 ## Block Dimensions And Counts
 
-For a symmetric $n\times n$ target, one window block has dimension
+For an $n\times n$ target, one term of Gram degree $\vect a$ has
 
 $$
-n\prod_{s=1}^{\ell}\min(b,d_s+1).
+\prod_{s=1}^{\ell}(a_s-w_s+2)\ \text{ windows, each of size }\ n\prod_{s=1}^{\ell}w_s .
 $$
 
-The number of windows for that Gram specification is
+A smaller $b$ lowers the block size and usually raises the number of blocks. The next table uses $\vect M=(3,3)$, $\vect r=(2,2)$, and $n=1$. The three terms have Gram degrees $(2,2)$, $(1,2)$, and $(2,1)$.
 
-$$
-\prod_{s=1}^{\ell}(d_s-w_s+2).
-$$
+| Window side | Blocks | Block sizes | Identities | Stored state |
+| :-: | :-: | :-: | :-: | :--- |
+| $b=1$ | $9+6+6=21$ | $1$ | $25$ | SparsePutinar |
+| $b=2$ | $4+2+2=8$ | $4$ | $25$ | SparsePutinar |
+| $b=3$ | $1+1+1=3$ | $9$, $6$, $6$ | $25$ | Putinar |
 
-Thus, reducing $b$ lowers the maximum PSD-block dimension but usually increases
-the block count. Total SDP size and solve time depend on the complete block and
-equality structure. The coefficient-identity count stays fixed because the
-assembled polynomial must still match the full target tensor.
-
-For example, a scalar two-parameter target with $\vect M=(3,3)$ at the minimum order $\vect r=(2,2)$ has three Putinar specifications and the matching degree $\vect H=(4,4)$. At $b=1$, the specifications contribute $9+6+6=21$ scalar PSD windows and 25 identities. At $b=2$, they contribute $4+2+2=8$ PSD windows of dimension four and the same 25 identities. At $b=3$, every basis saturates and the request normalizes to dense Putinar, whose Gram dimensions are $9$, $6$, and $6$.
-
-For the anisotropic target degree $\vect M=(2,4)$ at order $\vect r=(1,2)$ and $b=2$, the empty term has two windows of dimension $4$, the $g_1$ term has two of dimension $2$, and the $g_2$ term has one of dimension $4$, so the window block dimensions are
-
-$$
-4,4,2,2,4.
-$$
-
-The five blocks and the $15$ identities store $20$ constraints. The two axes may have different degrees and different numbers of window starts. [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#where-sparseputinar-and-sparsefullbox-differ) compares the two sparse families for $\vect M=(3,3)$.
+The parameters may have different degrees. For $\vect M=(2,4)$, $\vect r=(1,2)$, and $b=2$, the unweighted term has two windows of size $4$, the $g_1$ term has two of size $2$, and the $g_2$ term has one of size $4$. The five blocks and $15$ identities give $20$ constraints. [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#where-sparseputinar-and-sparsefullbox-differ) compares the two sparse families.
 
 ## Endpoint Interpretation
 
-In one parameter, `CliqueSize=1` returns the Direct state at the assembled degree $\vect M$ after order validation and discards the order. In two or more parameters, size one remains SparsePutinar because the singleton Putinar generator family still differs from a direct coefficient test. Window size one reaches only the labels of $2\vect\eta$, $2\vect\eta+\vect e_1$, and $2\vect\eta+\vect e_2$, so the labels with both coordinates odd can only be matched by zero. The state is therefore outside the Direct nesting and can be infeasible for a residual that Direct certifies. If $b>1$ and $b\ge\max_{s=1}^{\ell}(r_s+1)$, every active window covers its full Gram basis and the state normalizes to dense Putinar.
-
-## Further Reading
-
-This tensor-window construction is distinct from the graph-chordal method of
-[Zheng and Fantuzzi](https://arxiv.org/abs/2007.11410). Their method starts
-from a polynomial-matrix sparsity graph. SparsePutinar instead uses
-user-selected sliding windows over Bernstein Gram-basis labels. Graph-derived
-cliques and chordal completion belong to the distinct structural-matrix method.
+- **$b>1$ and $b\ge r_s+1$ for every $s$.** Each window covers its whole basis, and the result is Putinar.
+- **$b=1$ in one parameter.** The result is Direct at the original degree $\vect M$. The order is checked and then dropped.
+- **$b=1$ in two or more parameters.** The state stays SparsePutinar and can be infeasible for a residual that Direct certifies. A window with one label $\vect i$ reaches only the coefficients $2\vect i$ and $2\vect i+\vect e_s$. For $\ell=2$, a coefficient with two odd indices, such as $[1,1]$, is then forced to zero. Choose two parameters, degree 2, and window side 1 in the figure above to see this label.
 
 ## Software Selection
 
 ```matlab
-selected = L.useSpPut();
+selected = L.useSpPut();       % b = 2, minimum order
 selected = L.useSpPut(b);
 selected = L.useSpPut(b, r);
 F = selected.toYalmip();
@@ -217,11 +132,11 @@ F = selected.toYalmip();
 
 ## Limitations
 
-SparsePutinar is a fixed-order sufficient certificate. A failure may reflect
-the selected order, `CliqueSize` value, grid, or numerical conditioning, so it
-remains inconclusive about the continuous inequality. The caller selects the
-order, strict margin, and solver. Sparse blocks trade maximum dimension against
-block count, which makes solve time problem dependent.
+SparsePutinar is a sufficient test at a fixed order and window. A failure may come from the order, the window, the grid, or the solver, so it is inconclusive about the continuous inequality. You choose the order and the solver. The package adds no strictness margin, so write every margin yourself. Solve time also depends on the number of blocks, so a smaller window can be slower.
+
+## Further Reading
+
+[Zheng and Fantuzzi](https://doi.org/10.1007/s10107-021-01728-w) also split large Gram matrices. Their blocks follow the graph of the nonzero entries of a polynomial matrix, while the windows here group neighboring Bernstein labels and do not depend on zeros in the matrix.
 
 ## See Also
 

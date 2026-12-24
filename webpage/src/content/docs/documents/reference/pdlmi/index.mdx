@@ -45,11 +45,14 @@ FullBox Bernstein-Gram preordering are explicit alternatives.
 
 The six paths begin with the same stored residual. **Direct** tests every
 local coefficient and is the default. The `useDirect` method returns any relaxed wrapper to it. **Pólya** exactly elevates that residual
-before repeating the direct test. In one parameter, **Putinar** and
+before repeating the direct test.
+
+In one parameter, **Putinar** and
 **FullBox** dispatch to the same parity-specific Markov–Lukács form with
 minimum order `floor(M1/2)` for $\vect M=(M_1)$. In two or more parameters, Putinar uses an
 unweighted Gram term plus one generator-weighted term per axis at minimum
 componentwise `ceil(Degree/2)`, while FullBox includes every generator-subset product.
+
 **SparsePutinar** retains the Putinar parity or singleton-generator terms and
 uses overlapping tensor windows over each Bernstein Gram basis. In one
 parameter, `CliqueSize=1` normalizes to Direct. In higher dimensions it
@@ -58,10 +61,10 @@ Putinar. **SparseFullBox** retains the FullBox parity/generator-mask terms and e
 coefficient identities while replacing each dense tensor basis by
 overlapping tensor windows of side length $w$. Side length one
 canonicalizes to Direct, and a side at least
-  `max(order + 1)` canonicalizes to FullBox. Every Gram path matches exact
+`max(order + 1)` canonicalizes to FullBox. Every Gram path matches exact
 box-polynomial identities. The
 [SOS certificate chapter](/GriD-LMIA/documents/math/sos-certificates/)
-derives these ideas. The API pages below stay focused on callable syntax.
+derives these ideas, and the API pages below give the call syntax.
 
 ## Reference Index
 
@@ -70,7 +73,7 @@ derives these ideas. The API pages below stay focused on callable syntax.
 | Reference | Task |
 | :--- | :--- |
 | [`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) | Select Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, or FullBox assembly. |
-| [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) | Create known-data inequalities with `<=`/`>=`. Logical `pdmat == pdmat` remains separate. |
+| [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) | Create known-data inequalities with `<=`/`>=`. Logical `pdmat == pdmat` creates no certificate. |
 | [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) | Create semidefinite or entry-wise inequalities with `<=`/`>=`, and direct equalities with `==`. |
 | [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) | Rebuild the original residual with default Direct coefficient assembly and clear any relaxation. |
 | [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) | Rebuild the original residual with a selected Pólya degree increment. |
@@ -90,8 +93,8 @@ derives these ideas. The API pages below stay focused on callable syntax.
 
 ## Terminal Constraint Concatenation
 
-The `horzcat` and `vertcat` overloads let a scalar `pdlmi` wrapper participate
-directly in an ordinary YALMIP constraint list. Both forms export every
+The `horzcat` and `vertcat` overloads let you put a scalar `pdlmi` wrapper
+directly into an ordinary YALMIP constraint list. Both forms export every
 `pdlmi` operand with `toYalmip`, preserve the caller's operand order, and
 return a YALMIP `constraint` or `lmi` list.
 
@@ -104,8 +107,8 @@ F = [C1; C2; ...]
 
 Each operand may be a scalar `pdlmi`, a YALMIP `constraint`, or a YALMIP `lmi`
 list. Horizontal and vertical forms have the same list semantics. An
-identity equality such as `P == P` exports an empty list, so it contributes
-the YALMIP empty-list identity and leaves adjacent constraints unchanged.
+identity equality such as `P == P` exports an empty list, so it adds no
+constraint and does not change the adjacent ones.
 
 <PdlmiConcatenationFlow />
 
@@ -137,14 +140,15 @@ when explicit conversion is clearer than bracket syntax.
 
 ### Validation And Errors
 
-`pdlmi:InvalidConcatenation` identifies three rejected operand boundaries:
+Three kinds of operand raise `pdlmi:InvalidConcatenation`:
 
 - A logical known-data certificate produced by a `pdmat` comparison.
-- A MATLAB value outside the accepted `pdlmi`, `constraint`, and `lmi` classes.
+- A MATLAB value that is not a `pdlmi`, `constraint`, or `lmi`.
 - A nonscalar `pdlmi` array.
 
 Concatenation is terminal: the returned value belongs to YALMIP rather than
-`pdlmi`. Apply `usePolya`, `usePutinar`, `useSpPut`, `useSpBox`, or
+`pdlmi`, so it has no certificate selectors. Apply `usePolya`, `usePutinar`,
+`useSpPut`, `useSpBox`, or
 `useFullBox` before forming the final list.
 
 ## Implemented Behavior
@@ -158,8 +162,9 @@ non-Hermitian residuals. Direct
 coefficient-wise assembly is the default. Pólya assembly performs exact degree
 elevation before applying the coefficient test. Putinar, SparsePutinar, SparseFullBox, and
 FullBox assembly create independent positive-semidefinite Gram blocks for
-every physical cell, active rate row, and column-major matrix entry, together
-with exact Bernstein coefficient identities.
+every physical cell and active rate row, together with exact Bernstein
+coefficient identities. An entry-wise inequality also gives every matrix entry
+its own blocks, in column-major order.
 
 In one parameter, Putinar and FullBox share the parity-specific
 Markov–Lukács interval construction. For two or more parameters, Putinar uses
@@ -186,8 +191,8 @@ original residual, and replaces any earlier selection.
 | `useFullBox(order)` | minimum absolute Gram order | [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) |
 
 Gram orders are absolute values, while only Pólya takes an increment above the residual degree. The minimum
-order is $\lfloor d/2\rfloor$ for one parameter and $\lceil d/2\rceil$ for two or
-more, where $d$ is the residual degree. Each call also accepts a trailing
+order is $\lfloor M_1/2\rfloor$ for one parameter and $\lceil M_s/2\rceil$ in each direction for two or
+more, where $\vect M$ is the residual degree. Each call also accepts a trailing
 `ValidationMode` pair with the value `"fast"` or `"strict"`.
 
 ## Properties
@@ -286,6 +291,6 @@ higher dimensions.
 
 ## See Also
 
-[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`horzcat`](#api-horzcat) · [`vertcat`](#api-vertcat) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/) · [Solver Smoke Cases](/GriD-LMIA/examples/solver-smoke/)
+[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`horzcat`](#api-horzcat) · [`vertcat`](#api-vertcat) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [Compare The Six Certificates](/GriD-LMIA/examples/certificate-selection/) · [Prove Stability, Bound A Gain, Design A Controller](/GriD-LMIA/examples/solver-smoke/)
 
 <ApiInventory owner="pdlmi" />

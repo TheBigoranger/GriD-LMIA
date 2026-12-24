@@ -1,76 +1,46 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 
-import { buildElevationPlan, updateLastValid } from "../lib/assembly-plans.ts";
+import { readElevationDraft } from "../lib/assembly-plans.ts";
+import { formatList, formatNumber } from "../lib/bernstein-plot.ts";
+import { ExplorerField } from "./ExplorerField.tsx";
+import { currentLabel, LabelPicker } from "./LabelPicker.tsx";
 
-const initial = buildElevationPlan({ sourceDegree: [1], targetDegree: [2], coefficients: [1, 3] });
-
-function parseVector(draft: string, name: string): number[] {
-  const values = draft.split(/[\s,]+/).filter(Boolean).map(Number);
-  if (values.length < 1 || values.length > 2 || values.some((value) => !Number.isInteger(value) || value < 0 || value > 4)) {
-    throw new RangeError(`${name} needs one or two integers from 0 to 4.`);
-  }
-  return values;
-}
-
-function parseCoefficients(draft: string): number[] {
-  const values = draft.split(/[\s,]+/).filter(Boolean).map(Number);
-  if (values.length < 1 || values.some((value) => !Number.isFinite(value))) {
-    throw new TypeError("Coefficients must be a nonempty finite list.");
-  }
-  return values;
-}
-
-/** Inspect the sparse numeric plan behind tensor Bernstein degree elevation. */
+/** Show how one elevated coefficient averages the old ones, in one or two parameters. */
 export default function ElevationPlanExplorer() {
-  const id = useId();
-  const [draft, setDraft] = useState({ source: "1", target: "2", coefficients: "1 3" });
-  const [model, setModel] = useState(() => initial);
-  const [error, setError] = useState("");
+  const [draft, setDraft] = useState({ source: "2", target: "3", coefficients: "0.4 -0.15 0.4" });
+  const [chosen, setChosen] = useState([1]);
+  const { plan, errors } = readElevationDraft(draft);
+  const change = (next: Partial<typeof draft>) => setDraft((current) => ({ ...current, ...next }));
 
-  const calculate = () => {
-    const next = updateLastValid(model, () => buildElevationPlan({
-      sourceDegree: parseVector(draft.source, "Source degree"),
-      targetDegree: parseVector(draft.target, "Target degree"),
-      coefficients: parseCoefficients(draft.coefficients),
-    }));
-    setModel(next.model);
-    setError(next.error);
-  };
+  const target = plan ? currentLabel(chosen, plan.targetDegree) : [0];
+  const entries = plan ? plan.entries.filter((entry) => entry.target.join() === target.join()) : [];
+  const valueAt = (label: readonly number[], degree: readonly number[], values: readonly number[]) =>
+    values[label.reduce((index, value, axis) => index * (degree[axis] + 1) + value, 0)];
 
   return (
-    <figure className="diagram-frame interactive-figure plan-explorer">
+    <figure aria-label="Weights of one elevated coefficient" className="diagram-frame interactive-figure plan-explorer">
       <div className="diagram-frame__body explorer-stack">
-        <form className="explorer-controls plan-controls" onSubmit={(event) => { event.preventDefault(); calculate(); }}>
-          <label htmlFor={`${id}-source`}>Source tensor degree</label>
-          <input id={`${id}-source`} aria-describedby={`${id}-error`} aria-invalid={Boolean(error)} value={draft.source}
-            onChange={(event) => setDraft((current) => ({ ...current, source: event.target.value }))} />
-          <label htmlFor={`${id}-target`}>Target tensor degree</label>
-          <input id={`${id}-target`} aria-describedby={`${id}-error`} aria-invalid={Boolean(error)} value={draft.target}
-            onChange={(event) => setDraft((current) => ({ ...current, target: event.target.value }))} />
-          <label htmlFor={`${id}-coefficients`}>Packed source coefficients</label>
-          <input id={`${id}-coefficients`} aria-describedby={`${id}-error`} aria-invalid={Boolean(error)} value={draft.coefficients}
-            onChange={(event) => setDraft((current) => ({ ...current, coefficients: event.target.value }))} />
-          <button type="submit">Build elevation plan</button>
-          <p className="explorer-error" id={`${id}-error`} role="alert">{error}</p>
-        </form>
-        <section className="plan-summary" aria-live="polite">
-          <p><strong>Packed shape:</strong> [{model.packedShape.join(" × ")}] → [{model.targetShape.join(" × ")}]</p>
-          <p><strong>Sparse entries:</strong> {model.nnz}</p>
-          <p><strong>Transformed coefficients:</strong> [{model.transformed.map((value) => Number(value.toPrecision(6))).join(", ")}]</p>
-          <p><strong>Maximum sampled identity error:</strong> {model.maximumSampleError.toExponential(2)}</p>
-        </section>
-        <div className="plan-entry-grid" aria-label="Nonzero elevation operator entries">
-          {model.entries.map((entry, index) => (
-            <div className="plan-entry" key={`${entry.target.join("-")}-${entry.source.join("-")}-${index}`}>
-              <code>target [{entry.target.join(", ")}]</code>
-              <span>←</span>
-              <code>source [{entry.source.join(", ")}]</code>
-              <strong>{Number(entry.weight.toPrecision(6))}</strong>
-            </div>
-          ))}
+        <div className="explorer-fields">
+          <ExplorerField error={errors.source} hint="0 to 4 per parameter, such as 2 or 1 1" label="Old degree" onChange={(source) => change({ source })} value={draft.source} />
+          <ExplorerField error={errors.target} hint="At most 4 per parameter" label="New degree" onChange={(value) => change({ target: value })} value={draft.target} />
+          <ExplorerField error={errors.coefficients} hint="Last label varies fastest" label="Old coefficients" onChange={(coefficients) => change({ coefficients })} value={draft.coefficients} />
         </div>
+        {plan === null ? <p className="explorer-pending">The weights appear when every marked field is valid.</p> : <>
+          <p aria-live="polite" className="plan-row"><strong>New coefficients:</strong> <code>[{formatList(plan.transformed)}]</code></p>
+          <LabelPicker degree={plan.targetDegree} legend="New coefficient" onChange={setChosen} value={target} />
+          <table className="plan-weights">
+            <caption>Coefficient [{target.join(",")}] is {formatNumber(valueAt(target, plan.targetDegree, plan.transformed))}, the weighted average of these old coefficients</caption>
+            <thead><tr><th scope="col">Old label</th><th scope="col">Weight</th><th scope="col">Value</th><th scope="col">Weight × value</th></tr></thead>
+            <tbody>
+              {entries.map((entry) => {
+                const value = valueAt(entry.source, plan.sourceDegree, plan.sourceCoefficients);
+                return <tr key={entry.source.join()}><th scope="row">[{entry.source.join(",")}]</th><td>{formatNumber(entry.weight)}</td><td>{formatNumber(value)}</td><td>{formatNumber(entry.weight * value)}</td></tr>;
+              })}
+            </tbody>
+          </table>
+        </>}
       </div>
-      <figcaption>The operator is numeric and sparse. An invalid draft leaves the last valid transformation visible.</figcaption>
+      <figcaption>The weights are at least 0 and sum to 1. They depend on the two degrees only, so the package computes them once and reuses them on every cell.</figcaption>
     </figure>
   );
 }

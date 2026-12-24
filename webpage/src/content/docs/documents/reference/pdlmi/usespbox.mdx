@@ -25,7 +25,7 @@ Gram bases, absolute order $\vect r$, and target coefficients follow the
 ## Purpose
 
 Create a new `pdlmi` that represents the stored residual with the SparseFullBox
-certificate. SparseFullBox keeps the FullBox generator-mask terms and replaces
+certificate. SparseFullBox keeps the FullBox terms, one for each product of box weights, and replaces
 each dense tensor Bernstein Gram basis by overlapping sliding tensor windows of
 side length $w$. The represented residual, relation orientation, absolute order,
 and target coefficient degree stay unchanged.
@@ -50,34 +50,35 @@ Csp = pdlmi(expr, relation, BandWidth=w, SparseFullBoxOrder=r)
 
 A width-only or order-only constructor call warns with
 `pdlmi:ImplicitUseSparseFullBox`. The method form passes the flags explicitly
-and runs warning-free.
+and does not warn.
 
 ## Description
 
 For one active term $J\subseteq\{1,\ldots,\ell\}$, the Gram basis has degree
-$\vect d_J=\vect r-\vect\chi_J$. A term whose degree has a negative component
+$\vect a_J=\vect r-\vect\chi_J$, where $\chi_{J,s}$ is $1$ for $s\in J$ and $0$ otherwise. A term whose degree has a negative component
 is absent. With window side $w$, define the side on axis $s$ by
 
 $$
-h_s=\min(w,d_s+1).
+w_{J,s}=\min\{w,a_{J,s}+1\}.
 $$
 
-Each start tuple $\vect u$ with $0\le u_s\le d_s-h_s+1$ selects one tensor
+Each start tuple $\vect u$ with $0\le u_s\le a_{J,s}-w_{J,s}+1$ selects one tensor
 label window. A window receives its own positive semidefinite block of
 dimension
 
 $$
-n\prod_{s=1}^{\ell}h_s
+n\prod_{s=1}^{\ell}w_{J,s}
 $$
 
 for an $n\times n$ symmetric inequality, and the term has
 
 $$
-\prod_{s=1}^{\ell}\left(d_s-h_s+2\right)
+\prod_{s=1}^{\ell}\left(a_{J,s}-w_{J,s}+2\right)
 $$
 
 windows. The target identities are exact at tensor degree $2\vect r$, one for
-each of the $\prod_{s=1}^{\ell}(2r_s+1)$ labels. Every identity adds the
+each of the $\prod_{s=1}^{\ell}(2r_s+1)$ labels. In one parameter with odd $M_1$ the
+degree is $2r_1+1$ and there are $2r_1+2$ labels. Every identity adds the
 contributions of all overlapping windows and all active terms. The
 [SparseFullBox derivation](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/)
 gives the full construction.
@@ -87,19 +88,19 @@ gives FullBox. The method rebuilds from `C.Residual` and `C.Relation`, returns a
 object, and leaves `C` unchanged. A new call replaces any earlier Pólya,
 Putinar, SparsePutinar, SparseFullBox, or FullBox selection. Every physical
 cell, stored rate row, matrix entry of an entry-wise inequality, active term,
-and window receives fresh Gram variables. The certificate uses a zero implicit
+and window receives fresh Gram variables. The certificate adds no implicit
 margin, so a strict condition needs an explicit $\varepsilon I$ in the residual.
 
 <Aside type="note" title="Implementation remark: canonical endpoint normalization">
 `pdlmi` normalizes the endpoints after order validation (`BandWidth == 1`, and
-`BandWidth >= max(r + 1)`). Width one stores the Direct coefficient constraints of
+a greater `BandWidth >= max(r + 1)`). Width one stores the Direct coefficient constraints of
 the assembled residual at degree $\vect M$, so the order is validated and then
-discarded and no Gram variable is created. A width with `BandWidth >= max(r + 1)`
-stores FullBox state and keeps the order. The width-one state equals the literal
-width-one certificate at target degree $2\vect r$ only when elevation is absent,
-that is, for $\ell=1$ at the minimum order and for $\ell\ge2$ when $\vect M=2\vect r$.
-Otherwise the literal certificate would test the exactly elevated coefficients and
-certify at least as much.
+discarded and no Gram variable is created. A greater width with `BandWidth >= max(r + 1)`
+stores FullBox state and keeps the order. Windows of one label at the matching
+degree $\vect H$ would test the elevated coefficients, which is Pólya with the
+increment $\vect d=\vect H-\vect M$. The width-one state is the same test when
+$\vect H=\vect M$, that is, for $\ell=1$ at the minimum order and for $\ell\ge2$ when
+$\vect M=2\vect r$. Otherwise it is the more conservative test.
 </Aside>
 
 ## Arguments And Options
@@ -119,7 +120,7 @@ and `BandWidth=w`. `Constraints` stores the PSD blocks before the exact
 coefficient identities. The endpoints change the state:
 
 - `w = 1` returns the Direct state at the assembled degree, and the order is discarded. The sparse properties are zero or false.
-- `w >= max(r + 1)` returns actual FullBox state with `FullBoxOrder=r`.
+- `w > 1` with `w >= max(r + 1)` returns actual FullBox state with `FullBoxOrder=r`.
 - Every other valid width keeps SparseFullBox state.
 
 Inspect `UseSparseFullBoxPreorder`, `UseFullBoxPreorder`, `BandWidth`, and
@@ -127,7 +128,7 @@ Inspect `UseSparseFullBoxPreorder`, `UseFullBoxPreorder`, `BandWidth`, and
 [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/), width one is the Direct state
 in every dimension.
 
-The window counts and dimensions of one term are those of SparsePutinar, applied to every FullBox term. For scalar data with $\vect M=(3,1)$, $\vect r=(2,1)$, and $w=2$, the terms $\varnothing$, $\{1\}$, $\{2\}$, and $\{1,2\}$ own two windows of dimension $4$, one of dimension $4$, two of dimension $2$, and one of dimension $2$, so the list holds six PSD blocks and $15$ identities, $21$ constraints in all. The [SparseFullBox page](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#where-sparseputinar-and-sparsefullbox-differ) compares the two sparse families for $\vect M=(3,3)$.
+The window counts and dimensions of one term are those of SparsePutinar, applied to every FullBox term. For scalar data with $\vect M=(3,1)$, $\vect r=(2,1)$, and $w=2$, the terms $\varnothing$, $\{1\}$, $\{2\}$, and $\{1,2\}$ have two windows of dimension $4$, one of dimension $4$, two of dimension $2$, and one of dimension $2$, so the list holds six PSD blocks and $15$ identities, $21$ constraints in all. The [SparseFullBox page](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#where-sparseputinar-and-sparsefullbox-differ) compares the two sparse families for $\vect M=(3,3)$.
 
 <span id="deterministic-transcript"></span>
 
@@ -239,8 +240,8 @@ ans = 6×1 string array
 
 A fixed order and window side give a sufficient certificate, and a failure is
 inconclusive for the continuous inequality. Larger widths form a nested
-sufficient hierarchy, but strict improvement is not guaranteed. The windows
-live in tensor-label space, a support pattern distinct from a band constraint on
+sufficient hierarchy, but strict improvement is not guaranteed. Each window is a
+box of tensor labels, which is not the same support as a band constraint on
 one flattened Gram matrix.
 
 ## See Also

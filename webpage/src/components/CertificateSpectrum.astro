@@ -1,24 +1,25 @@
 ---
 import DiagramFrame from "./DiagramFrame.astro";
-import { certificateSources } from "../data/certificate-data";
+import { certificateSources, type CertificateKey } from "../data/certificate-data";
 
 interface Props {
-  selected: "direct" | "polya" | "putinar" | "sparseputinar" | "sparsefullbox" | "fullbox";
+  /** The methods that the page explains. */
+  selected: CertificateKey[];
 }
 
 const { selected } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-const notes = { direct: "coefficient test", polya: "exact elevation", putinar: "axis generators", sparseputinar: "tensor windows", sparsefullbox: "tensor windows", fullbox: "all subsets" } as const;
+const notes = { direct: "signs of the coefficients", polya: "Direct at a higher degree", putinar: "one weight per parameter", sparseputinar: "Putinar, smaller blocks", sparsefullbox: "FullBox, smaller blocks", fullbox: "all products of weights" } as const;
 ---
 
 <DiagramFrame
-  caption="One residual, six finite certificate choices. The highlighted method is the one used on this page."
-  label={`Certificate spectrum with ${selected} selected`}
+  caption={`The six certificates of pdlmi. This page explains the highlighted ${selected.length === 1 ? "one" : "ones"}.`}
+  label={`Six certificates, with ${certificateSources.filter((option) => selected.includes(option.key)).map((option) => option.label).join(" and ")} highlighted`}
   class="certificate-spectrum-figure"
 >
   <div class="certificate-spectrum" role="list">
     {certificateSources.map((option) => {
-      const isSelected = option.key === selected;
+      const isSelected = selected.includes(option.key);
       return (
         <a class:list={{ selected: isSelected }} aria-current={isSelected ? "page" : undefined} href={`${base}${option.detailRoute}`} role="listitem">
           <strong>{option.label}</strong>

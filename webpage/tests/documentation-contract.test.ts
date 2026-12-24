@@ -8,9 +8,6 @@ import remarkTerminologyLinks from "../src/lib/remark-terminology-links.js";
 import {
   componentUserVisibleEntries,
   hasLowercaseSentenceStart,
-  isAllowedBoundaryHeading,
-  markdownProseLines,
-  stripAllowedComponentContexts,
 } from "../scripts/documentation-prose-policy.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -83,38 +80,6 @@ test("mounts the contract inventory on every authoritative owner route", () => {
   for (const [owner, file] of routes) assert.match(read(file), new RegExp(`<ApiInventory owner="${owner}" \\/>`));
 });
 
-test("allows negative prose only in explicit documentation boundary contexts", () => {
-  const prose = markdownProseLines([
-    "---",
-    "title: Policy fixture",
-    "description: A direct policy fixture.",
-    "---",
-    "## Overview",
-    "The overview does not qualify as a boundary.",
-    "## Validation And Errors",
-    "The input cannot omit the required grid.",
-    "## Failure Interpretation And Limits",
-    "A failed certificate does not prove infeasibility.",
-  ].join("\n"));
-
-  assert.equal(prose.find((line) => line.text.includes("overview does not"))?.allowedNegative, false);
-  assert.equal(prose.find((line) => line.text.includes("input cannot"))?.allowedNegative, true);
-  assert.equal(prose.find((line) => line.text.includes("does not prove"))?.allowedNegative, true);
-  assert.equal(isAllowedBoundaryHeading("Boundaries And Related APIs"), true);
-  assert.equal(isAllowedBoundaryHeading("Overview"), false);
-});
-
-test("requires an explicit component context marker for negative boundary copy", () => {
-  const source = [
-    "<section><p>This copy cannot pass.</p></section>",
-    '<section data-doc-context="status"><p>This status cannot pass yet.</p></section>',
-  ].join("\n");
-  const remaining = stripAllowedComponentContexts(source);
-
-  assert.match(remaining, /This copy cannot pass/);
-  assert.doesNotMatch(remaining, /This status cannot pass yet/);
-});
-
 test("extracts rendered component controls, attributes, and data-driven copy", () => {
   const source = [
     "---",
@@ -145,7 +110,7 @@ test("detects lowercase ordinary sentence starts and preserves identifiers", () 
   assert.equal(hasLowercaseSentenceStart("`run.m` selects the example."), false);
 });
 
-test("extracts rendered TSX bindings with explicit boundary classification", () => {
+test("extracts rendered TSX bindings only", () => {
   const source = [
     'const ordinaryCopy = "This copy cannot pass.";',
     'const statusCopy = "This status cannot pass yet.";',
@@ -163,9 +128,9 @@ test("extracts rendered TSX bindings with explicit boundary classification", () 
   const entries = componentUserVisibleEntries(source, "Fixture.tsx");
   const entry = (text: string) => entries.find((candidate) => candidate.text === text);
 
-  assert.equal(entry("This copy cannot pass.")?.allowedNegative, false);
-  assert.equal(entry("This status cannot pass yet.")?.allowedNegative, true);
-  assert.equal(entry("The draft is not applied.")?.allowedNegative, true);
-  assert.equal(entry("The result is not ready.")?.allowedNegative, true);
+  assert.ok(entry("This copy cannot pass."));
+  assert.ok(entry("This status cannot pass yet."));
+  assert.ok(entry("The draft is not applied."));
+  assert.ok(entry("The result is not ready."));
   assert.equal(entry("This implementation does not render."), undefined);
 });

@@ -10,6 +10,7 @@ import {
   normalizeKnots,
   projectPoint,
   resetRotation,
+  rotationForKey,
 } from "../src/lib/grid-partition.ts";
 
 test("enumerates one-, two-, and three-dimensional cells with the last axis fastest", () => {
@@ -48,6 +49,16 @@ test("resets the three-dimensional view to the documented finite rotation", () =
   const reset = resetRotation();
   const projected = projectPoint([0.5, 0.5, 0.5], reset.yaw, reset.pitch);
   assert.ok([projected.x, projected.y, projected.depth].every(Number.isFinite));
+});
+
+test("turns the three-dimensional view with the arrow keys and resets it with Home", () => {
+  const view = { yaw: 35, pitch: 65 };
+  assert.deepEqual(rotationForKey(view, "ArrowRight"), { yaw: 45, pitch: 65 });
+  assert.deepEqual(rotationForKey(view, "ArrowLeft"), { yaw: 25, pitch: 65 });
+  assert.deepEqual(rotationForKey(view, "ArrowUp"), { yaw: 35, pitch: 70 });
+  assert.deepEqual(rotationForKey(view, "ArrowDown"), { yaw: 35, pitch: 55 });
+  assert.deepEqual(rotationForKey(view, "Home"), { yaw: 35, pitch: 25 });
+  assert.equal(rotationForKey(view, "Tab"), null);
 });
 
 test("fits rotated cube, axis endpoints, and selected marker inside the padded viewBox", () => {

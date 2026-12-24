@@ -6,7 +6,7 @@ import { installFormulaFit } from "../src/lib/formula-fit.ts";
 import { renderMath } from "../src/lib/katex-renderer.js";
 
 test("whole-formula layout preserves scripts, clamps and recovers after resize and markup changes", async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL });
   try {
     const page = await browser.newPage();
     const css = readFileSync(new URL("../src/styles/manual.css", import.meta.url), "utf8");

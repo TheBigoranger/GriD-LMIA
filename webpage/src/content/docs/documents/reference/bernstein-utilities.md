@@ -13,11 +13,10 @@ description: Current protected elevation, product, storage, rate-row, indexing, 
   <span>Bernstein Backend Utilities</span>
 </nav>
 
-These methods are protected implementation utilities for maintainers. The public
-modeling API enters them through the owning class methods. The current
-implementation consolidates elevation in `elevData` and `elevRow`,
-multiplication in `prodVals`, and shared unary reconstruction in `mapUnary` and
-`mkUnOp`.
+These protected methods are implementation utilities for maintainers, and the
+public modeling API reaches them through the class methods. Elevation is
+implemented in `elevData` and `elevRow`, multiplication in `prodVals`, and shared
+unary reconstruction in `mapUnary` and `mkUnOp`.
 
 ## <span id="pdbase-elevrow"></span>`elevRow`
 
@@ -25,11 +24,11 @@ Builds the sparse numeric operator for one source and target tensor degree, then
 
 ## <span id="pdbase-elevdata"></span>`elevData`
 
-Groups compatible source degrees and reuses each `elevRow` plan across physical cells and active rate rows. Public [`elevate`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/#pdbase-elevate) owns validation and class-preserving reconstruction.
+Groups compatible source degrees and reuses each `elevRow` plan across physical cells and active rate rows. Public [`elevate`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/#pdbase-elevate) validates the input and reconstructs an object of the same class.
 
 ## <span id="pdbase-prodvals"></span>`prodVals`
 
-Applies one weighted block contraction to numeric and affine coefficient payloads, reusing planned label pairs and weights across physical cells and rate rows. Public `pdmat` and `pdvar` multiplication own dimension and affinity validation.
+Applies one weighted block contraction to numeric and affine coefficient payloads, reusing planned label pairs and weights across physical cells and rate rows. The public `pdmat` and `pdvar` multiplication methods validate dimensions and affinity.
 
 ## <span id="pdbase-berntbl"></span>`bernTbl`
 
@@ -45,7 +44,7 @@ Normalizes two-dimensional numeric, logical, colon, and `end` matrix subscripts 
 
 ## <span id="pdbase-chkscalarcmp"></span>`chkScalarCmp`
 
-Raises `<dynamic-class>:AmbiguousScalarComparison` when a square `n × n` object (`n > 1`) meets a nonzero real finite scalar or a nonzero `1 × 1` `pdmat` in `<=`, `>=`, or `==`. Zero scalars, nonsquare objects, `1 × 1` objects, and invalid scalars (`NaN`, `Inf`, complex) skip the check, and the operation-owned error handles the invalid scalars. The `eq`, `ge`, and `le` methods of `pdmat` and `pdvar` call it before subtraction. See [scalar operands](/GriD-LMIA/documents/reference/pdmat/comparisons/#scalar-operands).
+Raises `<dynamic-class>:AmbiguousScalarComparison` when `<=`, `>=`, or `==` compares a square `n × n` object (`n > 1`) with a nonzero real finite scalar or a nonzero `1 × 1` `pdmat`. Zero scalars, nonsquare objects, `1 × 1` objects, and invalid scalars (`NaN`, `Inf`, complex) skip the check, and the comparison itself then reports the invalid scalars. The `eq`, `ge`, and `le` methods of `pdmat` and `pdvar` call it before subtraction. See [scalar operands](/GriD-LMIA/documents/reference/pdmat/comparisons/#scalar-operands).
 
 ## <span id="pdbase-mergegrid"></span>`mergeGrid`
 
@@ -76,8 +75,9 @@ C = A + B;
 D = A * A;
 ```
 
-The example reaches grid merging, elevation alignment, planned multiplication,
-and class-preserving reconstruction through the public owning-class methods.
+Through the public class methods, the sum and the product use grid merging,
+elevation alignment, planned multiplication, and class-preserving
+reconstruction.
 
 ## See Also
 

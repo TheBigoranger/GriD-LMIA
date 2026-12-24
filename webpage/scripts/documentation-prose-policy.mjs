@@ -1,5 +1,3 @@
-export const negativePattern = /\b(?:is not|are not|was not|were not|does not|do not|did not|cannot|can't|without|rather than|not|no|never|neither|nor|none|nothing)\b/i;
-
 const sourceIdentifierStarts = new Set([
   "de", "helper", "pdbase", "pdmat", "pdvar", "pdlmi", "rhodiff", "toYalmip",
   "usePolya", "usePutinar", "useSparsePutinar", "useSparseFullBox", "useFullBox",
@@ -12,32 +10,6 @@ const nonProseDataKeys = new Set([
   "formulaMarkup", "fullCode", "href", "id", "inlineMath", "manual", "math", "number",
   "sourceOfTruth", "tex", "type", "updateRule", "value", "visual",
 ]);
-
-const boundaryHeadingPattern =
-  /^(?:remarks?|implementation remarks?|validation and errors|diagnostics?|limitations?|status|failure interpretation(?: and limits?)?|boundaries and related apis)$/i;
-const boundaryContextValues = new Set([
-  "remark",
-  "remarks",
-  "implementation-remark",
-  "validation-errors",
-  "diagnostics",
-  "limitations",
-  "status",
-  "failure-interpretation",
-  "boundaries-related-apis",
-]);
-
-function plainHeading(source) {
-  return source
-    .replace(/<[^>]+>/g, "")
-    .replace(/[\x60*_~]/g, "")
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .trim();
-}
-
-export function isAllowedBoundaryHeading(heading) {
-  return boundaryHeadingPattern.test(plainHeading(heading));
-}
 
 function cleanMarkdownLine(line) {
   if (/^[\][{}(),;]+$/.test(line.trim())) return "";
@@ -91,9 +63,9 @@ export function hasLowercaseSentenceStart(text, startsSentence = true) {
 
 export function componentUserVisibleEntries(source, file = "") {
   const entries = [];
-  const add = (value, offset, origin, allowedNegative = false) => {
+  const add = (value, offset, origin) => {
     const text = decodeLiteral(value);
-    if (text) entries.push({ text, line: sourceLine(source, offset), origin, allowedNegative });
+    if (text) entries.push({ text, line: sourceLine(source, offset), origin });
   };
 
   const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -105,11 +77,9 @@ export function componentUserVisibleEntries(source, file = "") {
       const key = line.match(/^\s*([A-Za-z][\w]*):/i)?.[1] ?? "";
       if (/^(?:inlineNoteParts|textParts)$/.test(key)) arrayKey = key;
       const activeKey = key || arrayKey;
-      const dataContext = line.match(/data-doc-context=["']([^"']+)["']/i)?.[1] ?? "";
-      const allowedNegative = boundaryContextValues.has(dataContext);
       if (!/^\s*import\b/.test(line) && !nonProseDataKeys.has(activeKey)) {
         for (const literal of line.matchAll(/(["'])(.*?)\1/g)) {
-          if (likelyUserCopy(literal[2])) add(literal[2], offset + literal.index, `data:${activeKey || "literal"}`, allowedNegative);
+          if (likelyUserCopy(literal[2])) add(literal[2], offset + literal.index, `data:${activeKey || "literal"}`);
         }
       }
       if (arrayKey && /^\s*\],?\s*$/.test(line)) arrayKey = "";
@@ -144,34 +114,22 @@ export function componentUserVisibleEntries(source, file = "") {
   }
 
   if (/\.tsx$/.test(file)) {
-    const renderedContexts = (name) => {
-      const contexts = [];
+    const isRendered = (name) => {
       const escaped = name.replace(/[.*+?^{}$()|[\]\\]/g, "\\$&");
       const textPattern = new RegExp(
         "<(" + textTag.slice(3, -1) + ")\\b([^>]*)>[^<]*\\{\\s*" +
           escaped + "\\s*\\}[^<]*<\\/\\1>",
         "gi",
       );
-      for (const match of source.matchAll(textPattern)) contexts.push(match[2]);
+      if (textPattern.test(source)) return true;
       const attributePattern = new RegExp(
         "\\b(" + [...userFacingAttributes].join("|") + ")=\\{\\s*" + escaped + "\\s*\\}",
         "gi",
       );
-      for (const match of source.matchAll(attributePattern)) {
-        const openingTag = source.slice(source.lastIndexOf("<", match.index), source.indexOf(">", match.index) + 1);
-        contexts.push(openingTag);
-      }
-      return contexts;
-    };
-    const contextAllowsNegative = (context) => {
-      const marker = context.match(/\bdata-doc-context=["']([^"']+)["']/i)?.[1];
-      return (marker && boundaryContextValues.has(marker)) ||
-        /\brole=["'](?:alert|status)["']/i.test(context);
+      return attributePattern.test(source);
     };
     const addRenderedBinding = (name, value, offset, origin) => {
-      const contexts = renderedContexts(name);
-      if (!contexts.length || !likelyUserCopy(value)) return;
-      add(value, offset, origin, contexts.every(contextAllowsNegative));
+      if (isRendered(name) && likelyUserCopy(value)) add(value, offset, origin);
     };
 
     for (const binding of source.matchAll(/\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*(["'])(.*?)\2\s*;/g)) {
@@ -201,8 +159,6 @@ export function componentUserVisibleEntries(source, file = "") {
 export function markdownProseLines(source) {
   const lines = source.split(/\r?\n/);
   const prose = [];
-  const headings = [];
-  const asideContexts = [];
   let inFence = false;
   let inDisplayMath = false;
   let inFrontmatter = lines[0]?.trim() === "---";
@@ -218,7 +174,7 @@ export function markdownProseLines(source) {
         continue;
       }
       const field = line.match(/^\s*(title|description):\s*(.+?)\s*$/);
-      if (field) prose.push({ text: field[2], allowedNegative: false, line: index + 1, startsSentence: true });
+      if (field) prose.push({ text: field[2], line: index + 1, startsSentence: true });
       continue;
     }
 
@@ -237,42 +193,20 @@ export function markdownProseLines(source) {
       continue;
     }
 
-    const heading = line.match(/^(#{1,6})\s+(.+?)\s*$/);
-    if (heading) {
-      const level = heading[1].length;
-      headings.length = level - 1;
-      headings[level - 1] = plainHeading(heading[2]);
+    if (/^#{1,6}\s+.+/.test(line)) {
       startsSentence = true;
       continue;
     }
 
-    const asideStart = line.match(/<Aside\b[^>]*\btitle=["']([^"']+)["'][^>]*>/i);
-    if (asideStart) asideContexts.push(isAllowedBoundaryHeading(asideStart[1].split(":")[0]));
-    const allowedNegative =
-      asideContexts.some(Boolean) || headings.some((item) => item && isAllowedBoundaryHeading(item)) ||
-      /^<p data-prose-context="limitations">/.test(trimmed);
-
     if (!/^(?:import|export)\b/.test(trimmed)) {
       const text = cleanMarkdownLine(line);
       if (text) {
-        prose.push({ text, allowedNegative, line: index + 1, startsSentence });
+        prose.push({ text, line: index + 1, startsSentence });
         startsSentence = /[.!?]["')\]]?$/.test(text);
       }
     }
 
-    if (/<\/Aside>/.test(line)) asideContexts.pop();
   }
 
   return prose;
-}
-
-export function stripAllowedComponentContexts(source) {
-  const explicit = source.replace(
-    /<([A-Za-z][\w:.-]*)\b[^>]*\bdata-doc-context=["']([^"']+)["'][^>]*>[\s\S]*?<\/\1>/gi,
-    (block, _tag, context) => boundaryContextValues.has(context) ? block.replace(/[^\r\n]/g, " ") : block,
-  );
-  return explicit.replace(
-    /<([A-Za-z][\w:.-]*)\b[^>]*\brole=["'](?:alert|status)["'][^>]*>[\s\S]*?<\/\1>/gi,
-    (block) => block.replace(/[^\r\n]/g, " "),
-  );
 }

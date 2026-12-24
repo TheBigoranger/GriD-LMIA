@@ -43,8 +43,8 @@ test("pins the accepted printable manual identity", async () => {
     documentationVersion: "v1.6.0",
     latestTaggedRelease: "v1.6.0",
     apiRecordCount: 244,
-    manualSha256: "827470F16412763310573E48A260B72828E63D6895B48684B34C0066DCAE87DA",
-    manualPageCount: 258,
+    manualSha256: "37444466B8B850A507E62A6BDE548E99058D3E0B0A7965E72C82C2CEC5F0FCE2",
+    manualPageCount: 260,
   });
 });
 
@@ -64,7 +64,7 @@ test("validates the committed publication manifest", async () => {
   const manifest = await validatePublicationManifest(webpageRoot);
   assert.equal(manifest.documentationVersion, "v1.6.0");
   assert.equal(manifest.apiRecordCount, 244);
-  assert.equal(manifest.manual.pageCount, 258);
+  assert.equal(manifest.manual.pageCount, 260);
 });
 
 test("normalizes generated text line endings without normalizing binary artifacts", () => {

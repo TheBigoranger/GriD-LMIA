@@ -8,8 +8,7 @@ import {
   updateAdditionInput,
 } from "../lib/addition-input.ts";
 import { sampleBernstein } from "../lib/bernstein.ts";
-
-const format = (value: number) => Number(value.toPrecision(7)).toString();
+import { formatList, formatNumber } from "../lib/bernstein-plot.ts";
 
 /** Explore exact common-degree addition while retaining the last valid plot. */
 export default function AdditionExplorer() {
@@ -47,24 +46,29 @@ export default function AdditionExplorer() {
           </label>
         </div>
         <p className="input-help" id="addition-help">
-          Enter nonempty finite lists separated by commas and/or spaces. Use at most {maxAdditionCoefficients} coefficients per addend.
+          Type 1 to {maxAdditionCoefficients} numbers per row, separated by commas or spaces. The rows may have different lengths.
         </p>
         <section className="addition-readout" aria-live="polite">
-          <p><strong>Common degree {degree}</strong></p>
-          <p><span>Elevated A</span><code>[{aligned.left.map(format).join(", ")}]</code></p>
-          <p><span>Elevated B</span><code>[{aligned.right.map(format).join(", ")}]</code></p>
-          <p><span>A + B</span><code>[{aligned.sum.map(format).join(", ")}]</code></p>
+          <p><span>Common degree</span><code>{degree}</code></p>
+          <p><span>Elevated A</span><code>[{formatList(aligned.left)}]</code></p>
+          <p><span>Elevated B</span><code>[{formatList(aligned.right)}]</code></p>
+          <p><span>A + B</span><code>[{aligned.sum.map((value) => formatNumber(value)).join(", ")}]</code></p>
         </section>
         <BernsteinPlot
-          ariaLabel={`Aligned degree ${degree} addends and their sum`}
+          ariaLabel={`A, B, and their sum, each with its ${degree + 1} coefficients of degree ${degree}`}
+          controls={[
+            { label: `Coefficients of A at degree ${degree}`, coefficients: aligned.left, tone: "first" },
+            { label: `Coefficients of B at degree ${degree}`, coefficients: aligned.right, tone: "second" },
+            { label: "Coefficients of A + B", coefficients: aligned.sum, tone: "result", filled: true },
+          ]}
           series={[
-            { label: `A · degree ${degree}`, points: sampleBernstein(aligned.left), tone: "first" },
-            { label: `B · degree ${degree}`, points: sampleBernstein(aligned.right), tone: "second" },
-            { label: `A + B · degree ${degree}`, points: sampleBernstein(aligned.sum), tone: "result" },
+            { label: "A", points: sampleBernstein(aligned.left), tone: "first" },
+            { label: "B", points: sampleBernstein(aligned.right), tone: "second" },
+            { label: "A + B", points: sampleBernstein(aligned.sum), tone: "result" },
           ]}
         />
       </div>
-      <figcaption>Both rows are elevated exactly to a common degree before labelwise addition. Malformed edits leave the last jointly valid plot in place.</figcaption>
+      <figcaption>Elevation gives both rows the same number of coefficients. Points in the same column then add, so each filled diamond has the height of the circle plus the height of the square. While an input is invalid, the plot keeps the last valid pair.</figcaption>
     </figure>
   );
 }

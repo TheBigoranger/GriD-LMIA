@@ -94,11 +94,8 @@ test("Astro renders formulas at build time and React islands never load the rend
 });
 
 test("every interactive certificate state renders without formula SVG", () => {
-  const flow = read("CertificateFlow.astro");
-  const formulaSources = certificateSources.flatMap((source) => [
-    ...source.formula,
-    source.cardFormula,
-  ]);
+  const formulaSources = certificateSources.flatMap((source) => source.formula);
+  assert.ok(certificateSources.every((source) => source.formula.length > 0));
 
   for (const tex of formulaSources) {
     assert.doesNotMatch(
@@ -108,8 +105,8 @@ test("every interactive certificate state renders without formula SVG", () => {
     );
   }
   assert.doesNotMatch(
-    flow,
+    formulaSources.join("\n") + read("CertificateChooser.astro"),
     /\\widetilde\b/,
-    "the compact certificate flow must not use KaTeX's SVG-producing wide tilde",
+    "the certificate calculator must not use KaTeX's SVG-producing wide tilde",
   );
 });

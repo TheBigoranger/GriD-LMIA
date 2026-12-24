@@ -1,82 +1,81 @@
 ---
 title: Documents
-description: Learn and Reference entry point for GriD-LMIA mathematics, workflows, APIs, examples, and diagnostics.
+description: Where to start with GriD-LMIA, the reading order of the mathematical guide, and the function reference.
 ---
 
 import ReferenceCategoryHub from "../../../components/ReferenceCategoryHub.astro";
-import { referenceEntries } from "../../../data/reference-index.js";
 
-Choose a reading path that matches the current task. **Reference** provides
-direct API, option, example, and diagnostic lookup for implemented behavior.
-**Learn** develops the mathematics and workflow in dependency order.
+GriD-LMIA is a MATLAB package for matrix inequalities whose data and unknowns
+depend on a parameter. It writes the unknown functions with finitely many
+coefficients, replaces the inequality by finitely many LMIs, and hands them to
+YALMIP.
+
+## Where To Start
+
+- **New to splines and Bernstein polynomials.** Read
+  [Splines And Bernstein Polynomials From Scratch](/GriD-LMIA/documents/math/primer/),
+  which solves one scalar problem from start to finish and assumes only LMIs and
+  basic MATLAB.
+- **I have a model to code.** Follow [Install](/GriD-LMIA/install/), run the
+  [first complete listing](/GriD-LMIA/documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/#modeling-path-in-matlab),
+  then adapt one of the [examples](/GriD-LMIA/examples/).
+- **I need a function.** Open the
+  [API lookup](/GriD-LMIA/documents/reference-index/), or search by
+  [task, example, or error message](/GriD-LMIA/documents/reader-aids/).
+
+<span id="mathematical-guide"></span>
+
+## Learn
+
+Read the pages in this order, since each one uses only the pages above it.
+
+1. [Splines And Bernstein Polynomials From Scratch](/GriD-LMIA/documents/math/primer/): solve one scalar inequality on an interval with a two-piece unknown function.
+2. <span id="modeling-and-analysis"></span>[DPD-LMI And LPV L2-Gain Model](/GriD-LMIA/documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/): write the gain bound of a parameter-varying system as a matrix inequality and code it.
+3. <span id="coordinates-and-bernstein"></span>[Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/): cut a parameter box into cells and find the local coordinate of a point.
+4. [Bernstein Basis, Continuity, And Storage](/GriD-LMIA/documents/math/bernstein-polynomial/): read bounds on a function from its coefficients.
+5. [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/): add, multiply, and differentiate functions through their coefficients.
+6. [Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/): replace all admissible rates by a few vertices, and handle slopes that jump between cells.
+
+### Finite Certificates
+
+A certificate is a finite list of constraints that proves the inequality at
+every parameter value.
+
+7. [Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/): choose one of the six certificates and interpret a failure.
+8. [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/): test the coefficients, at the assembled degree or a higher one.
+9. [Markov–Lukács And Putinar](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/): prove positivity with Gram matrices.
+10. [SparsePutinar Tensor Windows](/GriD-LMIA/documents/math/finite-certificates/sparseputinar/): split one large Gram matrix into smaller ones.
+11. [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/): use every product of the box constraints, dense or windowed.
+
+Keep [Notation](/GriD-LMIA/documents/math/notation/) open in a second tab to look up a symbol.
 
 ## Reference
 
 <ReferenceCategoryHub />
 
-The generated [categorized lookup](/GriD-LMIA/documents/reference-index/) uses
-the accepted source inventory and gives every public constructor, method,
-overload, operator, read-only property, shared helper, and installer a direct
-route or stable anchor. The [task, example, and diagnostic lookup](/GriD-LMIA/documents/reader-aids/)
-supports workflow-oriented search.
-
-## Learn
-
-Begin with the [notation dictionary](/GriD-LMIA/documents/math/notation/), then
-follow modeling, tensor grids, Bernstein coordinates and algebra, rate
-vertices, and finite certificates. Each guide defines its prerequisites and
-connects the mathematics to a verified package operation.
-
-The package represents continuous piecewise-polynomial matrix functions on
-physical grid cells in a cell-wise tensor-product Bernstein basis. `pdvar`
-shares complete face values between adjacent cells. Differentiation remains
-cell-wise, which gives a continuous piecewise-polynomial representation with
-cell-wise derivatives. A DPD-LMI contains explicit derivative and rate terms.
-
-## Documentation v1.6.0 Supported Scope
-
-Version 1.6.0 documents the complete implemented package workflow. Each row names an area and the page that holds its contract.
-
-| Area | Supported behavior | Reference |
-| :--- | :--- | :--- |
-| Known data | Function-backed and coefficient-backed `pdmat` data with optional rate metadata. | [`pdmat`](/GriD-LMIA/documents/reference/pdmat/) |
-| Decisions | Degree-zero or continuous arbitrary-degree `pdvar` decisions and affine expressions on tensor-product box grids. | [`pdvar`](/GriD-LMIA/documents/reference/pdvar/) |
-| Rate terms | Rate-vertex data with propagated continuity produced by `rhodiff`. Metadata-only `RateBounds` stays distinct from active rate rows. | [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) |
-| Products | Dimension-compatible products between a real affine two-dimensional `sdpvar` and coefficient-backed `pdmat` in either order. They return `pdvar` and reuse only the existing decisions. Decision dependence may sit on one side and active rate-row dependence on at most one side. | [`pdvar` algebra](/GriD-LMIA/documents/reference/pdvar/algebra/#pdvar-mtimes) |
-| Shared protocols | Matrix protocols, unary transformations, scalar scaling and division, and reductions live in `pdbase`. The inherited operations remain complete public `pdmat` and `pdvar` interfaces with class-specific examples and validation. Operators and matrix operations that lack a cell-wise meaning raise `UnsupportedOperator` or `UnsupportedOperation`. | [`pdbase`](/GriD-LMIA/documents/reference/pdbase/) |
-| Certificates | Direct `pdlmi` constraints with a `useDirect` reset, opt-in Pólya degree increments, and fixed-order Putinar, SparsePutinar, SparseFullBox, and FullBox Bernstein–Gram certificates. Equality assembly uses direct coefficient identities. | [`pdlmi`](/GriD-LMIA/documents/reference/pdlmi/) |
-| Terminal export | The `pdlmi.horzcat` and `pdlmi.vertcat` overloads export each scalar operand, preserve list order, and combine it with YALMIP `constraint` or `lmi` lists. Certificate selection precedes the bracket expression because the result is terminal solver input. | [`horzcat`](/GriD-LMIA/documents/reference/pdlmi/#api-horzcat), [`vertcat`](/GriD-LMIA/documents/reference/pdlmi/#api-vertcat) |
-| Shared helpers | Sixteen public `+helper` functions. | [Helper guide](/GriD-LMIA/documents/reference/shared-helpers/) |
-
-A failed finite certificate remains inconclusive for the original continuum inequality. Every requested positivity margin appears explicitly in the model. YALMIP owns objectives, solver choice, optimization, and diagnostics. General-domain and general-generator SOS hierarchies provide mathematical context beyond the implemented API.
-Start with [Install And Download](/GriD-LMIA/install/), verify the checkout with
-`tests.run_all()`, and use the generated lookup for accepted forms, returned
-shapes, validation rules, and supported scope across all {referenceEntries.length} indexed records.
-
-## Mathematical Guide
-
-### Modeling And Analysis
-
-- [DPD-LMI And LPV L2-Gain Model](/GriD-LMIA/documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/): plant, induced-$L_2$ objective, bounded-real DPD-LMI, sign normalization, and YALMIP boundary.
-- [Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/): exact rate vertices, cell-wise derivatives, value continuity, and Clarke interface coverage.
-
-### Coordinates And Bernstein
-
-- [Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/): tensor grids, physical cells, widths, and forward pullbacks.
-- [Bernstein Basis, Continuity, And Storage](/GriD-LMIA/documents/math/bernstein-polynomial/): basis geometry, shared faces, and cell-wise data.
-- [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/): elevation, differentiation, ordered convolution, subdivision, and finite residual assembly.
-
-### Finite Certificates
-
-- [Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/): six software states and failure interpretation.
-- [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/): coefficient tests and exact elevation.
-- [Markov–Lukács And Putinar](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/): parity interval forms and singleton-generator modules.
-- [SparsePutinar Tensor Windows](/GriD-LMIA/documents/math/finite-certificates/sparseputinar/): overlapping tensor-window Gram blocks, coefficient accumulation, and dimension tradeoffs.
-- [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/): sliding tensor-window Gram blocks, canonical endpoints, and full-box preorderings.
+The [API lookup](/GriD-LMIA/documents/reference-index/) links every public
+constructor, method, operator, property, and helper to its description.
 
 ## Install And Examples
 
-- [Install And Download](/GriD-LMIA/install/): tagged release, current source/manual snapshots, and the one-call MATLAB installer.
-- [Examples](/GriD-LMIA/examples/): compact workflows.
-- [Solver Smoke Cases](/GriD-LMIA/examples/solver-smoke/): tested YALMIP examples from `+tests/+pdlmi/test_solver_smoke.m`.
-- [Citing GriD-LMIA](/GriD-LMIA/citing/): verified software-paper citation and BibTeX entry.
+- [Install And Download](/GriD-LMIA/install/): requirements, download, and the installer.
+- [Examples](/GriD-LMIA/examples/): short workflows and paper reproductions.
+- [Prove Stability, Bound A Gain, Design A Controller](/GriD-LMIA/examples/solver-smoke/): four solved models, and what to do when the solver reports infeasible.
+- [Citing GriD-LMIA](/GriD-LMIA/citing/): the software paper and its BibTeX entry.
+
+## Documentation v1.6.0 Supported Scope
+
+| Area | Supported behavior | Reference |
+| :--- | :--- | :--- |
+| Known data | `pdmat` objects built from a function or from coefficients, with optional rate bounds. | [`pdmat`](/GriD-LMIA/documents/reference/pdmat/) |
+| Decisions | `pdvar` unknowns of degree zero, or continuous unknowns of any degree, and affine expressions in them, on box grids. | [`pdvar`](/GriD-LMIA/documents/reference/pdvar/) |
+| Rate terms | `rhodiff` returns one coefficient row per rate vertex. Setting `RateBounds` alone stores the bounds and adds no rate term. | [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) |
+| Products | One factor may contain decisions, and at most one factor may contain rate rows. A real affine two-dimensional `sdpvar` may multiply a coefficient-backed `pdmat` in either order. The result is a `pdvar`. | [`pdvar` algebra](/GriD-LMIA/documents/reference/pdvar/algebra/#pdvar-mtimes) |
+| Shared operations | `pdmat` and `pdvar` inherit indexing, unary transformations, scalar scaling and division, and reductions from `pdbase`. An operation that has no cell-wise meaning raises `UnsupportedOperator` or `UnsupportedOperation`. | [`pdbase`](/GriD-LMIA/documents/reference/pdbase/) |
+| Certificates | Direct by default, with Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox on request. Equalities use direct coefficient identities. | [`pdlmi`](/GriD-LMIA/documents/reference/pdlmi/) |
+| Terminal export | Brackets such as `[L1; L2]` export each `pdlmi` and combine it with YALMIP constraints. Select certificates before writing the bracket, because its result is solver input and its certificates can no longer be changed. | [`horzcat`](/GriD-LMIA/documents/reference/pdlmi/#api-horzcat), [`vertcat`](/GriD-LMIA/documents/reference/pdlmi/#api-vertcat) |
+| Shared helpers | Sixteen public `+helper` functions. | [Helper guide](/GriD-LMIA/documents/reference/shared-helpers/) |
+
+A failed certificate is inconclusive for the original inequality. The package adds
+no strictness margin, so write every margin into the model yourself, and use YALMIP
+for the objective, the choice of solver, the solve, and the diagnostics.

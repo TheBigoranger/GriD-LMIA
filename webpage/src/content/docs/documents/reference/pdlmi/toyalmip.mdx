@@ -55,8 +55,8 @@ the exported array.
 objects store one sign condition per physical cell, Bernstein coefficient, and
 rate vertex. Putinar, SparsePutinar, SparseFullBox, and FullBox objects instead store PSD Gram-block
 conditions followed by exact coefficient identities for every cell and rate
-row. `toYalmip` is the
-boundary where the stored entries become a regular YALMIP constraint array:
+row. `toYalmip`
+turns the stored entries into a regular YALMIP constraint array:
 
 $$
 F = [F_1,\ldots,F_N].
@@ -72,7 +72,7 @@ classification and inclusive absolute tolerance `1e-10`. A true verdict therefor
 symmetrizes each coefficient matrix and tests its eigenvalues. Only
 entry-wise mode tests individual scalar entries. A false result warns with
 `pdlmi:InconclusiveCertificate` because failure of this sufficient coefficient
-test remains inconclusive about a continuous violation or matrix indefiniteness.
+test does not prove a continuous violation or matrix indefiniteness.
 
 A decision-free `pdvar` residual such as `P - P + M` follows the same
 known-data test. A matrix `M` with positive entries but a negative eigenvalue
@@ -155,7 +155,7 @@ F =
      []
 ```
 
-`toYalmip` exports stored constraints for the caller's solver, objective, margins, and `optimize` call.
+`toYalmip` exports stored constraints. It does not choose a solver, set an objective, add margins, or call `optimize`.
 
 ### Known-Data Logical Export
 
@@ -203,8 +203,9 @@ Window size one misses the cross Bernstein coefficient of `a + b + 1`, so
 the sparse wrapper stores a numeric `false` next to its Gram constraints. The
 export returns `false` and emits `pdlmi:InconclusiveCertificate` when the
 warning is enabled. Direct returns `true`. Failure of a sufficient
-coefficient certificate remains inconclusive for the continuous inequality.
+coefficient certificate does not show that the continuous inequality is
+violated.
 
 ## See Also
 
-[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [Six Selectors Example](/GriD-LMIA/examples/certificate-selection/#six-selectors-on-one-residual) · [Direct Constraint Example](/GriD-LMIA/examples/#direct-constraint) · [Solver Smoke Cases](/GriD-LMIA/examples/solver-smoke/) · [Certificate Assembly Call Path](/GriD-LMIA/documents/math/sos-certificates/#implementation-call-path) · [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/)
+[`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`usePolya`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) · [`usePutinar`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [`pdmat comparisons`](/GriD-LMIA/documents/reference/pdmat/comparisons/) · [`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [Six Selectors Example](/GriD-LMIA/examples/certificate-selection/#six-selectors-on-one-residual) · [Direct Constraint Example](/GriD-LMIA/examples/#direct-constraint) · [Prove Stability, Bound A Gain, Design A Controller](/GriD-LMIA/examples/solver-smoke/) · [Certificate Assembly Call Path](/GriD-LMIA/documents/math/sos-certificates/#implementation-call-path) · [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/)

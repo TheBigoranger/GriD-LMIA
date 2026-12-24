@@ -15,10 +15,10 @@ description: Validated backend construction for shared grid and cell-wise Bernst
 
 ## Purpose
 
-`pdbase` owns the common grid, payload-shape, degree, local-value, continuity,
-decision, and rate metadata inherited by `pdmat` and `pdvar`. Direct
-Construction is mainly useful for backend tests and maintainers. Modeling code
-normally starts with a [`pdmat`](/GriD-LMIA/documents/reference/pdmat/constructor/)
+`pdbase` holds the common grid, payload-shape, degree, local-value, continuity,
+decision, and rate metadata that `pdmat` and `pdvar` inherit. Direct
+construction is mainly useful for backend tests and maintainers, while modeling
+code normally starts with a [`pdmat`](/GriD-LMIA/documents/reference/pdmat/constructor/)
 or [`pdvar`](/GriD-LMIA/documents/reference/pdvar/constructor/).
 
 ## Syntax
@@ -40,7 +40,7 @@ obj = pdbase(..., ValidationMode=mode)
 | `matrixSize` | Positive integer row vector `[rows columns]`. |
 | `degree` | One finite nonnegative integer scalar shorthand or an `npar`-element direction-wise vector. A scalar expands uniformly, and the result is stored as a `1 × npar` row. |
 | `localValues` | Optional nested physical-cell tree. An ordinary leaf is a `1 × prod(degree+1)` coefficient cell. A rate-dependent leaf is a rate-row-by-coefficient cell array. |
-| `Continuity` | Direction-wise lower bounds: `-1`, nonnegative integers, or `Inf`. Scalar input expands uniformly. Default `-1`. The backend treats these bounds as caller-supplied metadata. |
+| `Continuity` | Direction-wise lower bounds: `-1`, nonnegative integers, or `Inf`. Scalar input expands uniformly. Default `-1`. The backend stores these bounds as given and does not check them against the coefficients. |
 | `IsContinuous` | Legacy parse-only alias: `true` maps to order zero, `false` to `-1`. Supplying both continuity options or repeating either raises `pdbase:ConflictingContinuityOptions`. |
 | `ContainsDecision` | Logical scalar metadata, or the numeric scalars `0` and `1`. Default `false`. Other values raise `pdbase:InvalidOptions`. |
 | `RateBounds` | Empty or finite `npar × 2` lower/upper bounds with each lower bound less than or equal to its upper bound. |
@@ -50,7 +50,7 @@ obj = pdbase(..., ValidationMode=mode)
 When `localValues` is omitted or empty, each physical cell receives a
 coefficient-backed zero payload with the requested matrix size. Explicit
 rate-row payloads require nonempty `RateBounds`. `RateBounds` alone is metadata
-and leaves `NumRateRows=0`. An explicitly empty `localValues` (`[]` or `{}`) means the argument was omitted and gives the zero object. A nonzero `NumRateRows` that lacks explicit rate-row `localValues` raises `pdbase:InvalidRateBounds`. A degree that implies more than `1e6` coefficients per cell raises `pdbase:DegreeTooLarge`. A leading text argument always starts the `Name=Value` list, so an unknown first option name reports `pdbase:UnknownOption`. Option names are case-sensitive.
+and leaves `NumRateRows=0`. An explicitly empty `localValues` (`[]` or `{}`) is treated as an omitted argument and gives the zero object. A nonzero `NumRateRows` without explicit rate-row `localValues` raises `pdbase:InvalidRateBounds`. A degree that implies more than `1e6` coefficients per cell raises `pdbase:DegreeTooLarge`. A leading text argument always starts the `Name=Value` list, so an unknown first option name reports `pdbase:UnknownOption`. Option names are case-sensitive.
 
 Numeric coefficient payloads must use finite real `double` or `single` matrices.
 Integer payloads require explicit conversion. Single-precision operands enter as `double`, so mixed single and double arithmetic keeps double precision. Affine `sdpvar` payloads remain
@@ -176,7 +176,8 @@ Malformed continuity orders raise `pdbase:InvalidContinuity`.
 Grid failures use `pdbase:InvalidGrid` or `pdbase:InvalidGridVector`.
 Payload shape, degree, local-tree, coefficient-count, coefficient-payload, and
 rate failures use the corresponding `pdbase:Invalid...` identifier. Direct
-`pdbase` values are backend containers. The derived classes provide `pdmat`
+`pdbase` values are backend containers without modeling features. The derived
+classes provide `pdmat`
 algebra, `pdvar` decision construction, plotting, comparisons, and LMI assembly.
 
 Strict mode is the default for direct construction and audits every supplied
@@ -184,7 +185,7 @@ cell, so malformed later coefficient counts, payloads, or rate-row layouts
 raise their `pdbase:Invalid...` identifier. Passing `ValidationMode="fast"`
 restores the first-cell check: repeated supplied coefficient structure is
 audited only in the first physical cell, and malformed later cells can remain
-undetected. Grid, metadata, and options are global in both modes. The public
+undetected. Grid, metadata, and option checks are complete in both modes. The public
 `pdmat` and `pdvar` constructors default to `"fast"` and apply their documented
 validation rules independently of this backend default.
 

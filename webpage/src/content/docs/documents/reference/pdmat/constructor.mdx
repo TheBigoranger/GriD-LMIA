@@ -32,8 +32,8 @@ Create a known-data `pdmat` object over one or more parameter-grid dimensions.
 ## Implementation Call Path
 
 The constructor normalizes the grid and the complete degree vector before it
-builds known coefficients or a decision-control lattice. Both routes finish
-in the common `pdbase` storage contract.
+builds known coefficients or a decision-control lattice. Both routes end in the
+common `pdbase` storage.
 
 <CallGraph family="constructors" caption="Constructor parsing, vector-degree normalization, and common storage." links={[
   { href: "/GriD-LMIA/documents/math/gridding-and-degree/", label: "Degree and grid mathematics" },
@@ -97,8 +97,8 @@ payloads explicitly. Numeric arithmetic validation also rejects integer zero.
 
 `Continuity=orders` accepts a scalar or one nonnegative integer or `Inf` per
 parameter direction. Explicit multidimensional scalar input warns once with
-`pdmat:ScalarContinuityExpansion`. Omitted defaults and vector inputs are
-silent. Single-cell axes and requests at least the corresponding degree
+`pdmat:ScalarContinuityExpansion`. Omitted defaults and vector inputs do not
+warn. Single-cell axes and requests at least the corresponding degree
 normalize to `Inf`. Invalid orders, including `-1`, fractional values, NaN,
 negative infinity, and wrong lengths, raise `pdmat:InvalidContinuity`.
 A repeated option raises `pdmat:DuplicateOption`.
@@ -106,7 +106,7 @@ A repeated option raises `pdmat:DuplicateOption`.
 Omitting `Continuity` infers the highest supported order from every coefficient
 face, matrix entry, and active rate row. An explicit request verifies and stores
 that lower bound, even when the data support a higher order. A valid request
-unsupported by the coefficients raises `pdmat:ContinuityMismatch`.
+that the coefficients do not support raises `pdmat:ContinuityMismatch`.
 Function-only sources carry `Continuity=-ones(1,ell)` and `IsContinuous=false`:
 coefficient evidence requires an explicit fitted degree. An explicit request on that
 source raises `pdmat:FunctionOnlyContinuity`.
@@ -126,7 +126,7 @@ The shared value is 6. The first derivatives are `3*(6-3)/1 = 9` and
 `3*(12-6)/2 = 9`, while the second derivatives are
 `6*(6-2*3+1)/1^2 = 6` and `6*(22-2*12+6)/2^2 = 6`.
 
-Write $L$ and $R$ for the coefficient rows of neighboring cells of widths $h_L$ and $h_R$ along one axis. Cancelling the common factor $m!/(m-q)!$, the cells match through physical derivative order $q$ exactly when
+Write $L$ and $R$ for the coefficient rows of neighboring cells of widths $h_L$ and $h_R$ along one axis. After the common factor $m!/(m-q)!$ is cancelled, the physical derivatives of order $q$ agree at the shared face exactly when
 
 $$
 \frac{1}{h_L^{q}}\sum_{j=0}^{q}(-1)^{q-j}\binom{q}{j}L_{m-q+j}
@@ -134,7 +134,7 @@ $$
 \frac{1}{h_R^{q}}\sum_{j=0}^{q}(-1)^{q-j}\binom{q}{j}R_j.
 $$
 
-For the data above, $q=0,1,2$ give the equal pairs $6$ and $6$, $3$ and $3$, $1$ and $1$, while $q=3$ gives $0$ against $\frac12$, so inference stops at order two.
+The cells match through order $r$ when this equation holds for every $q=0,\ldots,r$. For the data above, $q=0,1,2$ give the equal pairs $6$ and $6$, $3$ and $3$, $1$ and $1$, while $q=3$ gives $0$ against $\frac12$, so inference stops at order two.
 
 Large finite faces are compared in a common scale when their norms overflow.
 Nonfinite scaled faces fail the continuity check. Exact numeric zero
@@ -143,7 +143,7 @@ forward differences stay zero even when a tiny cell-width power underflows.
 ## Returned Object
 
 `A` is a `pdmat < pdbase` object. All inherited `pdbase` properties are
-readable through dot syntax and have private set access:
+readable through dot syntax and are read-only:
 
 | Field | How to inspect it | Meaning for `pdmat` |
 | :--- | :--- | :--- |
@@ -153,15 +153,15 @@ readable through dot syntax and have private set access:
 | `LocalValues` | `A.LocalValues{1}` or `A.coeffs(1)` | cell-wise numeric Bernstein coefficients. |
 | `Continuity` | `A.Continuity` | Verified or inferred direction-wise lower bounds. Function-only data carry `-1` in every direction. |
 | `IsContinuous` | `A.IsContinuous` | Dependent logical scalar `all(A.Continuity >= 0)`. |
-| `ContainsDecision` | `A.ContainsDecision` | Always `false`, which records known data free of YALMIP decisions. |
+| `ContainsDecision` | `A.ContainsDecision` | Always `false`, because known data contain no YALMIP decisions. |
 | `NumRateRows` | `A.NumRateRows` | Exact explicit stored-row count. Ordinary data and `RateBounds`-only metadata report `0`. |
 | `RateBounds` | `A.RateBounds` | Empty or the stored scheduling-rate box used by `rhodiff`, rate-row inspection, and `pdlmi`. |
 | `SourceSummary` | `A.SourceSummary` | Source label such as `coefficient-backed`, `function`, or `function-bernstein`. |
 | `FunctionHandle` | `A.FunctionHandle` | Exact evaluator for function-backed objects. Empty for coefficient-backed data. |
 
-These fields are exposed for inspection. Constructors and algebra create replacement values. The constructor
-and algebra methods keep `GridInfo`, `Degree`, `LocalValues`, and matrix sizes
-consistent. Direct assignment would break the coefficient-label contract.
+These fields are exposed for inspection. The constructor and the algebra methods
+create new objects in which `GridInfo`, `Degree`, `LocalValues`, and matrix sizes
+are consistent, whereas direct assignment would break the coefficient-label contract.
 
 ## Examples
 
@@ -356,19 +356,19 @@ lower-equals-upper axes are collapsed. This example has
   `pdmat:InvalidLocalValues`.
 - An explicit multidimensional scalar `Degree` expands uniformly and warns
   `pdmat:ScalarDegreeExpansion`. Omitted degree inference, function-only
-  construction that omits `Degree`, and all one-dimensional forms are silent.
+  construction without `Degree`, and all one-dimensional forms do not warn.
 - Malformed rate boxes raise `pdmat:InvalidRateBounds`. Malformed, duplicate,
   or missing validation values raise `pdmat:InvalidValidationMode`.
 - Malformed explicit coefficient-leaf counts or shapes raise
   `pdmat:InvalidCoefficientCell`. Invalid, nonfinite, nonreal, or wrong-size
   payloads raise `pdmat:InvalidCoefficientPayload`.
-- A function outside the representable space at an explicit degree raises
+- A function that the explicit degree cannot represent raises
   `pdmat:NonBernsteinPolynomial`. A failed or size-inconsistent validation
   probe raises `pdmat:InvalidFunctionValue`.
 - Mismatched shared faces are retained as discontinuous local data and emit
   `pdmat:DiscontinuousLocalValues`.
 
-- Function-only objects that omit `Degree` keep exact evaluation and remain outside coefficient algebra.
+- Function-only objects, built without `Degree`, keep exact evaluation but do not support coefficient algebra.
 - Mixed physical bounds are rejected by coefficient algebra until a compatible common grid exists.
 
 ### Explicit-Degree Fitting Limits
@@ -391,7 +391,7 @@ limit on directly supplied coefficient data.
 
 ## Function-Only Evidence Boundary
 
-Omitting `Degree` creates function-only known data. Exact evaluation, plotting, inspection, unary `+`, and `squeeze` remain available. Coefficient arithmetic rejects `F+0`, `F-F`, `0*F`, and `F==F` before shortcuts. Explicit valid `Degree` retains supported coefficient algebra.
+Omitting `Degree` creates function-only known data. Exact evaluation, plotting, inspection, unary `+`, and `squeeze` remain available. Coefficient arithmetic rejects `F+0`, `F-F`, `0*F`, and `F==F` before any shortcut applies. With a valid explicit `Degree`, the supported coefficient algebra is available.
 
 ```matlab
 F = pdmat([0 1], @(rho) 1+rho);

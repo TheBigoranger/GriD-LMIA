@@ -1,4 +1,5 @@
 import { buildElevationPlan } from "./assembly-plans.ts";
+import { formatNumber } from "./bernstein-plot.ts";
 import { combinationRows } from "./manual-explorers.ts";
 import { tensorLabels } from "./tensor-elevation.ts";
 
@@ -22,6 +23,44 @@ export interface RateRowTable {
 /** Distinct rate vertices in helper.rateVerts order: a fixed axis contributes one value. */
 export function rateVertices(bounds: RateBounds): number[][] {
   return combinationRows(bounds.map(([lower, upper]) => (lower === upper ? [lower] : [lower, upper])));
+}
+
+/**
+ * Map one rate axis to [0, 1]. The axis starts or ends at zero unless the bounds would then fill less
+ * than 25 percent of it. `zero` is the position of zero, or null when zero is off the axis.
+ */
+export function rateScale(lower: number, upper: number): { position: (rate: number) => number; zero: number | null } {
+  // Dividing by the largest bound first keeps the span of huge bounds finite.
+  const unit = Math.max(Math.abs(lower), Math.abs(upper)) || 1;
+  let min = Math.min(lower / unit, 0);
+  let max = Math.max(upper / unit, 0);
+  const width = upper / unit - lower / unit;
+  if (min === max) [min, max] = [-1, 1];
+  else if (width > 0 && width < 0.25 * (max - min)) [min, max] = [lower / unit, upper / unit];
+  const position = (rate: number) => (rate / unit - min) / (max - min);
+  return { position, zero: min <= 0 && max >= 0 ? position(0) : null };
+}
+
+/** Room left of the rate box for the tick labels of the vertical axis, at most 8 px per 13 px character. */
+export function rateLabelMargin(labels: readonly string[]): number {
+  return Math.max(72, 36 + 8 * Math.max(0, ...labels.map((label) => label.length)));
+}
+
+/** Index pairs of vertices that differ in exactly one rate. */
+export function boxEdges(vertices: readonly (readonly number[])[]): [number, number][] {
+  return vertices.flatMap((from, start) => vertices.slice(start + 1).flatMap((to, offset) => (
+    from.filter((rate, axis) => rate !== to[axis]).length === 1
+      ? [[start, start + 1 + offset] as [number, number]]
+      : [])));
+}
+
+/** Text of the combination of partial derivatives stored in the row of one vertex. */
+export function rateRowFormula(vertex: readonly number[]): string {
+  return vertex.map((rate, axis) => {
+    const sign = rate < 0 ? "−" : "+";
+    const lead = axis === 0 ? sign.replace("+", "") : ` ${sign} `;
+    return `${lead}${formatNumber(Math.abs(rate))} ∂P/∂ρ${"₁₂₃"[axis]}`;
+  }).join("");
 }
 
 function flatIndex(label: readonly number[], degree: readonly number[]): number {

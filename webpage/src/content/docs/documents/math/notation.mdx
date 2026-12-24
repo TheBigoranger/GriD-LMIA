@@ -1,6 +1,6 @@
 ---
 title: Mathematical Notation
-description: Canonical symbols for parameter boxes, tensor grids, local Bernstein coordinates, residuals, finite certificates, and Gram representations.
+description: Lookup page for the symbols of parameter boxes, tensor grids, local Bernstein coordinates, residuals, finite certificates, and Gram representations.
 ---
 
 <nav class="manual-trail">
@@ -11,8 +11,10 @@ description: Canonical symbols for parameter boxes, tensor grids, local Bernstei
   <span>Notation</span>
 </nav>
 
-This page is the shared symbol dictionary for the mathematical guides and API
-examples. A deep page still defines the symbols needed for its own argument.
+Use this page to look up a symbol, for example in a second tab while you read a
+guide. Every guide defines its symbols where they first appear, and
+[Splines And Bernstein Polynomials From Scratch](/GriD-LMIA/documents/math/primer/)
+introduces most of them with numbers.
 
 <span id="domains-and-rate-vertices"></span>
 
@@ -60,9 +62,8 @@ h_s^{\vect c}
 \end{aligned}
 $$
 
-The tensor grid partitions $\mathcal P$ exactly. Gridding is a modeling
-approximation because it restricts the decision function to continuous
-cell-wise polynomials of the chosen degree.
+The partition of $\mathcal P$ is exact. The approximation is the restriction of
+the decision function to continuous cell-wise polynomials of the chosen degree.
 
 ## <span id="local-coordinates"></span>Local Coordinates And Labels
 
@@ -91,15 +92,23 @@ $i_s\in\{0,\ldots,m_s\}$ on axis $s$.
 | $\vect r$ | Direction-wise absolute Gram order, specified independently of $\vect M$. |
 | $b$ | Scalar SparsePutinar tensor-window side stored by `CliqueSize`. |
 | $w$ | Scalar SparseFullBox tensor-window side stored by `BandWidth`. |
-| $w_s$, $w_{J,s}$ | Axis-$s$ side of a tensor window, $\min\{b,d_s+1\}$ for SparsePutinar and $\min\{w,a_{J,s}+1\}$ for term $J$ of SparseFullBox. |
+| $\vect\chi_J$ | Indicator vector of a set $J\subseteq\{1,\ldots,\ell\}$: $\chi_{J,s}=1$ for $s\in J$ and $0$ otherwise. |
+| $\vect a_q$, $\vect a_J$ | Gram degree of one term: the degree of the Bernstein functions in its Gram basis. For FullBox, $\vect a_J=\vect r-\vect\chi_J$. |
+| $w_s$, $w_{J,s}$ | Axis-$s$ side of a tensor window, $\min\{b,a_{q,s}+1\}$ for SparsePutinar and $\min\{w,a_{J,s}+1\}$ for SparseFullBox. |
 | $\vect H$ | Direction-wise matching degree of one certificate. It equals $\vect M+\vect d$ for Pólya, $2\vect r$ for Gram certificates with $\ell\ge2$, and $(2r_1)$ or $(2r_1+1)$ in one parameter. |
 | $\tilde C^{(\vect c)}$ | Target coefficients after exact elevation to $\vect H$. |
 
 The public MATLAB properties store these degree and order vectors as
-$1\times\ell$ rows. Scalar inputs are uniform shorthand. These quantities are
-independent of the number of physical grid cells.
+$1\times\ell$ rows, and a scalar input applies the same value to every axis.
+These quantities are independent of the number of physical grid cells.
 
-The local-label domain, tensor basis, and coefficient count are
+On one axis, the Bernstein basis of degree $m$ has the functions
+
+$$
+B_i^m(\alpha)=\binom{m}{i}(1-\alpha)^{m-i}\alpha^i,\qquad i=0,\ldots,m.
+$$
+
+With several axes, the local-label domain, tensor basis, and coefficient count are
 
 $$
 \vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}.
@@ -134,7 +143,7 @@ C^{(\vect c)}&=-\mathcal C^{(\vect c)}.
 $$
 
 The theoretical target is
-$S^{(\vect c)}(\vect\alpha)\succ0$. YALMIP models non-strict
+$S^{(\vect c)}(\vect\alpha)\succ0$, but YALMIP models non-strict
 semidefinite constraints. Encode a chosen margin explicitly as
 $S^{(\vect c)}(\vect\alpha)-\varepsilon I\succeq0$.
 
@@ -155,8 +164,8 @@ $$
 
 The multi-index $\vect a$ specifies the basis degree, $I_n$ matches the
 matrix-polynomial size, and $Q$ is a positive-semidefinite Gram matrix.
-Weighted interval or box-generator terms change the coefficient-matching
-degree while preserving these symbol roles.
+In terms that carry an interval or box-generator weight, the
+coefficient-matching degree changes, but the symbols keep these meanings.
 
 ## See Also
 

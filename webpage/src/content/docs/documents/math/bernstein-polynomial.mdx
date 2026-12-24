@@ -1,6 +1,6 @@
 ---
 title: Bernstein Basis, Continuity, And Storage
-description: Cell-wise tensor Bernstein representation, shared-face values, storage labels, and the main algebraic links.
+description: How a few coefficients describe a polynomial on one cell, bound all of its values, and join neighboring cells.
 ---
 
 import BernsteinConceptDiagram from "../../../../components/BernsteinConceptDiagram.astro";
@@ -9,174 +9,203 @@ import CellStorageDiagram from "../../../../components/CellStorageDiagram.astro"
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <a href="/GriD-LMIA/documents/#coordinates-and-bernstein">Coordinates And Bernstein</a>
+  <a href="/GriD-LMIA/documents/#learn">Learn</a>
   <span>/</span>
   <span>Bernstein Basis, Continuity, And Storage</span>
 </nav>
 
-This retained route is the conceptual overview. Detailed elevation,
-differentiation, convolution, subdivision, and traversal formulas now live in
-[Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/).
+A few numbers can tell us the sign of a polynomial on a whole interval. The idea
+is to choose numbers whose weighted averages give every value of the polynomial.
+This page works on one cell with local coordinate $\alpha\in[0,1]$, as defined in
+[Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/).
 
-## Local Coordinates And The Tensor Representation
+## From Two Values To Three Weights
 
-Each physical cell $\mathcal H_{\vect c}$ is the product of the grid
-intervals $[\rho_s^{(c_s)},\rho_s^{(c_s+1)}]$. It is pulled back to the same
-reference box $[0,1]^\ell$ by
+A segment from $0.7$ to $0.8$ has the value $(1-\alpha)\cdot0.7+\alpha\cdot0.8$
+at $\alpha$. The weights $1-\alpha$ and $\alpha$ are nonnegative and sum to one,
+so every value lies between $0.7$ and $0.8$.
+
+To describe a parabola, square the identity $(1-\alpha)+\alpha=1$, which gives
+three weights:
 
 $$
-\alpha_s
-=\frac{\rho_s-\rho_s^{(c_s)}}
-{\rho_s^{(c_s+1)}-\rho_s^{(c_s)}}.
+\underset{B_0^2(\alpha)}{(1-\alpha)^2}
++\underset{B_1^2(\alpha)}{2(1-\alpha)\alpha}
++\underset{B_2^2(\alpha)}{\alpha^2}=1.
 $$
 
-This separation is the organizing idea: physical knot locations and cell
-widths belong to the map $\phi_{\vect c}$, while coefficient algebra uses a
-fixed local coordinate. In one direction, write $\vect m=(m_1)$ and use
-$B_{i_1}^{m_1}(\alpha)=\binom{m_1}{i_1}\alpha^{i_1}(1-\alpha)^{m_1-i_1}$ for
-$i_1=0,\ldots,m_1$. After residual assembly the target degree is
-$\vect M=(M_1)$, with basis $B_{i_1}^{M_1}$. The multivariate basis is its
-tensor product,
+They are again nonnegative on $[0,1]$ and sum to one. In general, degree $m_1$
+gives $m_1+1$ weights, the *Bernstein basis* functions with labels
+$i=0,\ldots,m_1$:
+
+$$
+B_i^{m_1}(\alpha)=\binom{m_1}{i}(1-\alpha)^{m_1-i}\alpha^i.
+$$
+
+<BernsteinConceptDiagram kind="basis" />
+
+Every polynomial $p$ of degree at most $m_1$ equals
+$\sum_{i=0}^{m_1}B_i^{m_1}(\alpha)\,C[i]$ for exactly one list of numbers
+$C[0],\ldots,C[m_1]$, called its *Bernstein coefficients*. For a matrix function
+the weights stay scalar and each $C[i]$ is a matrix.
+
+## Worked Example: One Quadratic
+
+On the first cell of the running example, $\rho=\frac12\alpha$ turns
+$q=1+4\rho(1-\rho)$ into $q(\alpha)=1+2\alpha-\alpha^2$. For degree two,
+matching powers of $\alpha$ converts $\beta_0+\beta_1\alpha+\beta_2\alpha^2$
+into
 
 $$
 \begin{aligned}
-B_{\vect i}^{\vect M}(\vect\alpha)
-&=\prod_{s=1}^{\ell}B_{i_s}^{M_s}(\alpha_s),\\
-\vect i&\in\prod_{s=1}^{\ell}\{0,\ldots,M_s\}.
+C[0]&=\beta_0,\\
+C[1]&=\beta_0+\tfrac12\beta_1,\\
+C[2]&=\beta_0+\beta_1+\beta_2.
 \end{aligned}
 $$
 
-A cell-wise matrix polynomial therefore has one matrix coefficient for each
-tensor label:
+With $(\beta_0,\beta_1,\beta_2)=(1,2,-1)$ this gives the coefficients
+$(1,2,2)$.
+
+The first and last coefficients are values: $q(0)=1$ and $q(1)=2$. The middle
+coefficient $2$ differs from the value in the middle, which is
+$q(\frac12)=\frac14\cdot1+\frac12\cdot2+\frac14\cdot2=1.75$.
+
+```matlab
+q = pdmat([0 1], {1, 2, 2}, Degree=2);
+q.evaluate(0.5)
+```
+
+```text
+ans =
+    1.7500
+```
+
+For any degree $n$, power coefficients $a[0],\ldots,a[n]$ convert by
+
+$$
+C[k]=\sum_{j=0}^{k}\frac{\binom{k}{j}}{\binom{n}{j}}a[j],
+\qquad k=0,\ldots,n.
+$$
+
+## Convex-Hull Reasoning And The Direct Certificate
+
+Above each position $\alpha=i/m_1$, draw the coefficient $C[i]$ as a point, called
+a *control point*. The *convex hull* of the points is the smallest convex region
+that contains them all. The weights that average the coefficients to $p(\alpha)$
+also average the positions $i/m_1$ to $\alpha$. Every point of the curve is
+therefore a weighted average of the control points, so the curve stays inside the
+hull.
+
+<BernsteinConceptDiagram kind="convex" />
+
+If all coefficients are nonnegative, the hull lies at or above zero and so does
+the curve. The same argument holds for matrices. If $S$ has symmetric coefficients
+$C[i]\succeq0$, then for every vector $u$ and every $\alpha\in[0,1]$,
+
+$$
+u^\top S(\alpha)u
+=\sum_{i=0}^{M_1}\underset{\ge0}{B_i^{M_1}(\alpha)}\,
+\underset{\ge0}{u^\top C[i]u}\ge0.
+$$
+
+So $M_1+1$ LMIs prove one matrix inequality at every point of the cell. This is
+the *Direct* certificate, the default in the package. For a comparison
+`residual <= 0`, the package applies it to the target
+$S^{(\vect c)}=-\mathcal F^{(\vect c)}$, where $\mathcal F$ is the residual.
+
+The converse can fail. The row $(0.4,-0.15,0.4)$ in the figure fails the test
+although its curve stays at or above $0.125$, so a failed test is inconclusive.
+The exception is a negative first or last coefficient, which is a negative value
+of the function.
+
+You can drag coefficients and watch the test on the
+[beginner's page](/GriD-LMIA/documents/math/primer/).
+
+## Local Coordinates And The Tensor Representation
+
+With several parameters, multiply one weight per axis. For two axes of degree
+one at $\vect\alpha=(\frac34,\frac14)$, the weights are $(\frac14,\frac34)$ on
+the first axis and $(\frac34,\frac14)$ on the second. The four products
+
+$$
+\tfrac{3}{16},\quad\tfrac{1}{16},\quad\tfrac{9}{16},\quad\tfrac{3}{16}
+$$
+
+for the labels $(0,0),(0,1),(1,0),(1,1)$ are nonnegative and sum to one, so the
+convex-hull argument carries over unchanged.
+
+In general, the map $\phi_{\vect c}$ sends the reference box $[0,1]^\ell$ to the
+physical cell with sides $[\rho_s^{(c_s)},\rho_s^{(c_s+1)}]$, where
+$c_s\in\{1,\ldots,k_s-1\}$. A function of degree $\vect M=(M_1,\ldots,M_\ell)$ on
+this cell is
 
 $$
 A^{(\vect c)}(\vect\alpha)
 =\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,M_s\}}C^{(\vect c)}[\vect i]\,
-B_{\vect i}^{\vect M}(\vect\alpha).
+B_{\vect i}^{\vect M}(\vect\alpha),
 $$
 
-Local labels satisfy $i_s\in\{0,\ldots,M_s\}$. Node and cell indices start at one,
-with $j\in\{1,\ldots,k_s\}$ and $c_s\in\{1,\ldots,k_s-1\}$. Different physical cell sizes can still use the same tensor
-rules because every cell is represented on the reference box.
-
-<BernsteinConceptDiagram kind="basis" />
-
-### Worked Example: One Quadratic
-
-Each $B_i^{m_1}$ is a product of nonnegative factors on $[0,1]$, and the
-binomial theorem gives
-$\sum_{i=0}^{m_1}B_i^{m_1}(\alpha)=((1-\alpha)+\alpha)^{m_1}=1$. For a symmetric
-matrix polynomial $A=\sum_iB_iC[i]$ and any vector $u$, the quadratic form
-$u^\top Au=\sum_iB_i\,u^\top C[i]u$ is a weighted average of numbers. If every
-$u^\top C[i]u\ge0$ then $u^\top Au\ge0$.
-
-Convert $p(\alpha)=1+2\alpha+3\alpha^2$ to degree $n=2$. The power coefficients
-are $a=(1,2,3)$, and
+with the products of one-dimensional weights
 
 $$
-b[k]=\sum_{j=0}^{k}\frac{\binom{k}{j}}{\binom{n}{j}}a[j]
+B_{\vect i}^{\vect M}(\vect\alpha)=\prod_{s=1}^{\ell}B_{i_s}^{M_s}(\alpha_s).
 $$
 
-gives $b[0]=1$, $b[1]=1+\frac12\cdot2=2$, and $b[2]=1+2+3=6$. As a check,
-$1\,B_0^2+2\,B_1^2+6\,B_2^2=(1-2\alpha+\alpha^2)+(4\alpha-4\alpha^2)+6\alpha^2=1+2\alpha+3\alpha^2$.
-Only the end coefficients are endpoint values, since $p(0)=1$ and $p(1)=6$. The
-middle coefficient $2$ differs from $p(\frac12)=\frac14\cdot1+\frac12\cdot2+\frac14\cdot6=2.75$.
-In MATLAB, `pdmat({[0 1]}, {1, 2, 6}, Degree=2)` evaluated at $0.5$ returns
-`2.7500`.
-
-## Convex-Hull Reasoning And The Direct Certificate
-
-Every Bernstein basis function is nonnegative on the reference box and the
-complete tensor basis sums to one. Consequently,
-$A^{(\vect c)}(\vect\alpha)$ is a convex combination of its
-coefficient matrices. Endpoint and face values are exposed by the
-corresponding boundary coefficients, while interior values remain inside the
-coefficient hull.
-
-<BernsteinConceptDiagram kind="convex" />
-
-For a residual $\mathcal F^{(\vect c)}$, `pdlmi` uses the sign-normalized
-positive target $S^{(\vect c)}=-\mathcal F^{(\vect c)}$. Requiring every
-Bernstein coefficient
-$C^{(\vect c)}[\vect i]\succeq0$ is therefore a finite sufficient
-condition for $S^{(\vect c)}(\vect\alpha)\succeq0$ throughout the
-cell. This is the Direct certificate. It gives an inexpensive and transparent
-sufficient condition. A strict theoretical target must be represented in
-software with an explicit margin such as
-$S^{(\vect c)}-\varepsilon I\succeq0$.
+Labels start at zero, while node and cell numbers start at one. We write
+$\vect m$ for the degree of an unknown and $\vect M$ for the degree of an
+assembled residual.
 
 ## `LocalValues`, Face Continuity, And Cell-Wise Differentiation
 
-`LocalValues` mirrors the tensor geometry. Its outer nesting selects a
-physical cell. The leaf row follows the local label order returned by
-`lbls()`. There are $\prod_{s=1}^{\ell}(k_s-1)$ physical cells and
-$\prod_{s=1}^{\ell}(M_s+1)$ coefficient labels per ordinary residual row. Explicit
-scheduling-rate dependence adds rows at each leaf while preserving cells and
-coefficient labels.
+The last coefficient of cell $1$ and the first coefficient of cell $2$ are both
+the value at the node between them. A `pdvar` uses one decision variable for
+both, so it is continuous without extra constraints. In the figure, two cells
+of degree two need five variables instead of six, and $P_2$ belongs to both.
 
 <CellStorageDiagram />
 
-With default order-zero continuity, a constructor-created `pdvar` shares the
-complete Bernstein control face between adjacent cells. Neighboring cells may
-have different one-sided gradients at the same interface. Higher-order
-`Continuity` requests use spline controls and Bernstein extraction to match
-physical derivatives across the interface through the coefficient construction.
-Known `pdmat` coefficients instead support inferred or verified seam orders.
-The direction-wise bound is stored in `Continuity`, with
-`IsContinuous=all(Continuity>=0)`.
+`LocalValues` stores the coefficients in the same layout. The outer index
+selects the cell and the inner index selects the label, so
+`P.LocalValues{1}{3}` and `P.LocalValues{2}{1}` hold the same variable. With
+several parameters, neighboring cells share all coefficients on their common
+face.
 
-Differentiation is therefore deliberately cell-wise. Along direction $s$,
-forward coefficient differences are multiplied by $M_s$ and divided by the
-physical width $h_s^{\vect c}$. `rhodiff` elevates the directional partials
-to a common tensor degree, combines them with rate-box vertices in a
-deterministic order, and stores one row per vertex. The interface interpretation
-is developed in [Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/).
-The exact coefficient formulas are in
-[Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#differentiation-and-rate-rows).
+Shared values leave the slopes free, so the slope may jump at a node. To match
+slopes or higher derivatives as well, set the
+[`Continuity` option](/GriD-LMIA/documents/reference/pdvar/constructor/#direction-wise-continuity).
+Known `pdmat` data keep the continuity that their coefficients have.
+
+Differentiation works cell by cell: take differences of neighboring coefficients,
+multiply them by the degree, and divide by the cell width. The exact rule is in
+[Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/#differentiation-and-rate-rows),
+and [Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/)
+explains why a jump in the slope is harmless.
 
 ## Exact Algebra, Finite Certificates, And Independent Refinements
 
-The coefficient representation supports exact transformations directly from
-stored coefficients. Degree elevation changes only the Bernstein
-representation. Refining the physical grid re-expresses the same polynomial on
-smaller cells. Multiplication adds direction-wise degrees and uses an ordered,
-binomially normalized convolution, so matrix-factor order is preserved.
-Exact subdivision and the full formulas are collected in
-[Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/).
+When the Direct test is inconclusive, there are two kinds of remedy.
 
-These transformations feed several finite certificates. Direct constrains the
-target coefficients. Pólya first performs an exact degree elevation and then
-applies the same coefficient test. Putinar uses positive-semidefinite Gram
-blocks with an unweighted term and box-generator terms. SparsePutinar retains
-the Putinar terms while splitting dense Gram bases into overlapping tensor
-windows whose side is the `CliqueSize` value $b$. FullBox uses every
-square-free generator product. SparseFullBox retains those identities while
-replacing each dense tensor basis by overlapping sliding-window Gram blocks
-$Q_J^{(w)}$ over sliding tensor windows of scalar side $w$. The
-[Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/)
-states the exact one- and multi-parameter forms.
+- Rewrite the same function so that its coefficients move closer to the curve.
+  Pólya does this by raising the degree. A finer grid does it by shortening the
+  cells and also gives the unknown more coefficients.
+- Use a stronger test. Putinar and FullBox prove positivity with Gram matrices,
+  which SparsePutinar and SparseFullBox split into smaller windows.
 
-<span id="fixed-order-full-box-preordering"></span>
+<span id="fixed-order-full-box-preordering"></span>The [Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/)
+compares them and suggests an order in which to try them. The
+[settings table](/GriD-LMIA/documents/math/gridding-and-degree/#distinct-grid-degree-and-certificate-controls)
+lists which option changes what.
 
-The refinement knobs are independent: decision degree $\vect m$, assembled
-residual degree $\vect M$, Pólya increment $\vect d$, absolute Gram order
-$\vect r$, SparsePutinar `CliqueSize` value $b$, SparseFullBox window side $w$,
-and physical-grid refinement are distinct controls. Increasing one preserves
-the others.
-
-<span id="limitations"></span>
-
-The package remains limited to tensor-product box cells. Direct positivity is
-only a sufficient condition. Continuous `pdvar` gradients may differ across faces.
-Function-backed `pdmat` objects lack a coefficient table. Each
-fixed grid, degree, or certificate gives a finite sufficient restriction, and the
-original continuum problem may remain open.
+<span id="limitations"></span>A coefficient table exists only for data stored with a degree. A `pdmat` built
+from a function alone can be evaluated at points, but it needs a `Degree` before
+it can enter coefficient algebra.
 
 ## Further Reading
 
 - Farouki, [The Bernstein polynomial basis: A centennial retrospective](https://doi.org/10.1016/j.cagd.2012.03.001).
-- Zettler and Garloff, [Robustness analysis of polynomials with polynomial parameter dependency using Bernstein expansion](https://doi.org/10.1109/9.746333).
-- Masubuchi, Kume, and Shimemura, [Spline-type solution to parameter-dependent LMIs](https://doi.org/10.1109/CDC.1998.761918).
+- Zettler and Garloff, [Robustness analysis of polynomials with polynomial parameter dependency using Bernstein expansion](https://doi.org/10.1109/9.661615).
+- Masubuchi, Kume, and Shimemura, [Spline-type solution to parameter-dependent LMIs](https://doi.org/10.1109/CDC.1998.758549).
 
 ## See Also
 

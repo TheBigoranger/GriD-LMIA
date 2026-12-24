@@ -1,6 +1,9 @@
 ---
 title: SparseFullBox And FullBox
-description: Full-box preorderings, sliding tensor-window Gram blocks, endpoints, and exact coefficient matching.
+description: The full-box preordering with one term for every product of box weights, and its version with small overlapping Gram blocks.
+next:
+  link: /GriD-LMIA/examples/certificate-selection/
+  label: "Example: Run All Six Certificates"
 ---
 
 import CertificateSpectrum from "../../../../../components/CertificateSpectrum.astro";
@@ -16,13 +19,17 @@ import WindowLatticeFigure from "../../../../../components/WindowLatticeFigure.a
   <span>SparseFullBox And FullBox</span>
 </nav>
 
-<CertificateSpectrum selected="sparsefullbox" />
+<CertificateSpectrum selected={["sparsefullbox", "fullbox"]} />
 
-FullBox uses every square-free product of the box generators. SparseFullBox keeps the same generator families, but it replaces each dense tensor Bernstein basis by overlapping sliding tensor windows.
+Putinar gives each parameter its own weight $g_s=\alpha_s(1-\alpha_s)$. FullBox also uses the products of these weights, so for two parameters the weights are $1$, $g_1$, $g_2$, and $g_1g_2$. Because of the extra term $g_1g_2$, FullBox contains the Direct test at the same matching degree. A product needs at least two parameters, so with one parameter FullBox and Putinar coincide. SparseFullBox keeps all these terms and splits each Gram matrix into sliding tensor windows, as [SparsePutinar](/GriD-LMIA/documents/math/finite-certificates/sparseputinar/) does.
+
+The figure starts with two parameters, degree $\vect M=(3,3)$, and window side $2$. Switch the certificate to FullBox to see the four full Gram matrices.
+
+<GramAssemblyExplorer client:visible start={{ family: "sparsefullbox", axes: 2, degree: "3" }} />
 
 ## Full-Box Preordering
 
-For $J\subseteq\{1,\ldots,\ell\}$, define
+The weights form the full-box preordering. For $J\subseteq\{1,\ldots,\ell\}$, define
 
 $$
 g_J(\vect\alpha)
@@ -38,20 +45,16 @@ S^{(\vect c)}(\vect\alpha)
 g_J(\vect\alpha)T_J(\vect\alpha).
 $$
 
-Here each subset contributes
+Each subset contributes
 
 $$
 T_J(\vect\alpha)
 =Z_J(\vect\alpha)^\top Q_JZ_J(\vect\alpha),
 $$
 
-with
+where $Q_J\succeq0$ and $Z_J$ lists the Bernstein functions of term $J$. The section [Coefficient Matching](#coefficient-matching) gives their degree.
 
-$$
-Q_J\succeq0.
-$$
-
-Every Bernstein coefficient of this sum is matched to the sign-normalized residual coefficient after exact elevation to $2\vect r$. A negative component in the basis degree omits the corresponding generator term.
+The coefficients of this sum must equal those of the target at the matching degree $\vect H$, which the table below defines. A term is omitted when its basis degree would have a negative component.
 
 ```matlab
 selected = L.useFullBox();
@@ -60,19 +63,19 @@ selected = L.useFullBox(r);
 
 ### Matching Degree, Parity, And Minimum Order
 
-The order $\vect r$ is absolute. `FullBoxOrder=r` fixes the degree of the Gram basis and is separate from $\vect M$. The certificate matches coefficients at the degree $\vect H$ in this table, after the assembler elevates the target exactly from $\vect M$ to $\vect H$.
+The order $\vect r$ is absolute, so `FullBoxOrder=r` fixes the degree of the Gram basis separately from $\vect M$. The certificate matches coefficients at the degree $\vect H$ in this table, after the assembler elevates the target exactly from $\vect M$ to $\vect H$.
 
 | Case | Minimum order | Matching degree $\vect H$ | Gram blocks for an $n\times n$ target |
 | :--- | :--- | :--- | :--- |
-| $\ell=1$, $M_1=2r_1$ | $r_1=\lfloor M_1/2\rfloor$ | $(2r_1)$ | unweighted, size $n(r_1+1)$, and $\alpha(1-\alpha)$-weighted, size $nr_1$ |
-| $\ell=1$, $M_1=2r_1+1$ | $r_1=\lfloor M_1/2\rfloor$ | $(2r_1+1)$ | $(1-\alpha)$-weighted and $\alpha$-weighted, each of size $n(r_1+1)$ |
-| $\ell\ge2$ | $r_s=\lceil M_s/2\rceil$ | $2\vect r$ | one block for each $J\subseteq\{1,\ldots,\ell\}$, size $n\prod_{s=1}^{\ell}(r_s+1-\mathbb{1}_{s\in J})$, omitted if a factor is negative |
+| $\ell=1$, $M_1$ even | $r_1=\lfloor M_1/2\rfloor$ | $(2r_1)$ | unweighted, size $n(r_1+1)$, and $\alpha(1-\alpha)$-weighted, size $nr_1$ |
+| $\ell=1$, $M_1$ odd | $r_1=\lfloor M_1/2\rfloor$ | $(2r_1+1)$ | $(1-\alpha)$-weighted and $\alpha$-weighted, each of size $n(r_1+1)$ |
+| $\ell\ge2$ | $r_s=\lceil M_s/2\rceil$ | $2\vect r$ | one block for each $J\subseteq\{1,\ldots,\ell\}$, size $n\prod_{s=1}^{\ell}(r_s+1-\mathbb{1}_{s\in J})$, omitted if a factor is zero |
 
 The parity rule applies only in one parameter. For $\ell\ge2$ an odd $M_s$ is elevated by one degree because $H_s=2r_s=M_s+1$, and any larger $r_s$ elevates further. An order below the minimum raises `pdlmi:FullBoxOrderTooLow`. For $\vect M=(3,3)$ the minimum order is $\vect r=(2,2)$, so $\vect H=(4,4)$, the four blocks have sizes $9n$, $6n$, $6n$, and $4n$, and there are $25$ coefficient identities. For $\vect M=(3,1)$ the minimum is $\vect r=(2,1)$, so $\vect H=(4,2)$, the blocks have sizes $6n$, $4n$, $3n$, and $2n$, and there are $5\cdot3=15$ identities.
 
 ### Coefficient Matching
 
-Let term $J$ have Gram degree $\vect a_J=\vect r-\vect\chi_J$ and block entries $Q_J[\vect\eta,\vect\zeta]$. A product of two basis functions with the generator factor satisfies
+This part assumes several parameters, or one parameter with even degree, so that $\vect H=2\vect r$. Let $\vect\chi_J\in\{0,1\}^{\ell}$ be the indicator vector of $J$, so $\chi_{J,s}=1$ when $s\in J$ and $\chi_{J,s}=0$ otherwise. For $\ell=2$ and $J=\{1\}$ it is $(1,0)$. Term $J$ has Gram degree $\vect a_J=\vect r-\vect\chi_J$, because its weight already uses two degrees in each parameter of $J$. Write its block entries as $Q_J[\vect\eta,\vect\zeta]$. Multiplying two basis functions by the weight $g_J$ gives
 
 $$
 g_J(\vect\alpha)B_{\vect\eta}^{\vect a_J}(\vect\alpha)B_{\vect\zeta}^{\vect a_J}(\vect\alpha)
@@ -106,7 +109,7 @@ These identities are affine in the Gram blocks, and $Q_J\succeq0$ supplies the L
 
 ### Coefficient Map For The Smaller Example
 
-Return to the two-parameter target of [Markov–Lukács And Putinar](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/#worked-example-two-parameters), with $n=1$ and $\vect M=(2,2)=2\vect r$ for $\vect r=(1,1)$. FullBox adds the fourth mask $J=\{1,2\}$ with Gram degree $(0,0)$, a scalar block $Q_{12}=u\ge0$, and weight $g_1g_2$. Each term sends every unordered pair of its Gram labels to exactly one target label, namely $\vect k=\vect\eta+\vect\zeta+\vect\chi_J$. The figure counts those pairs. A block of size $t$ has $t(t+1)/2$ unordered pairs, and the four terms have $10$, $3$, $3$, and $1$ of them, so $17$ free Gram entries fill the $9$ target labels.
+Return to the two-parameter target of [Markov–Lukács And Putinar](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/#worked-example-two-parameters), with $n=1$ and $\vect M=(2,2)=2\vect r$ for $\vect r=(1,1)$. FullBox adds the fourth subset $J=\{1,2\}$ with Gram degree $(0,0)$, a scalar block $Q_{12}=u\ge0$, and weight $g_1g_2$. Each term sends every unordered pair of its Gram labels to exactly one target label, namely $\vect k=\vect\eta+\vect\zeta+\vect\chi_J$. The figure counts those pairs. A block of size $t$ has $t(t+1)/2$ unordered pairs, and the four terms have $10$, $3$, $3$, and $1$ of them, so $17$ free Gram entries fill the $9$ target labels.
 
 <PairFootprintFigure />
 
@@ -116,54 +119,58 @@ $$
 S[1,1]=\frac12q_{00,11}+\frac12q_{01,10}+\frac12q^{(1)}_{0,1}+\frac12q^{(2)}_{0,1}+\frac14u,
 $$
 
-because each ordered pair of the first three terms carries weight $\frac14$, which gives coefficient $\frac12$ on a symmetric off-diagonal entry, and the single entry of $Q_{12}$ carries weight $\frac14$. The other eight identities are those of the Putinar example with the $Q_{12}$ term absent. Setting $u=0$ recovers the Putinar certificate, which shows how FullBox contains the singleton-generator module. Both families keep the same $9$ equalities.
+because each ordered pair of the first three terms carries weight $\frac14$, which gives coefficient $\frac12$ on a symmetric off-diagonal entry, and the single entry of $Q_{12}$ carries weight $\frac14$. The other eight identities are those of the Putinar example, because $Q_{12}$ enters only at the center label. Setting $u=0$ recovers the Putinar certificate with the same $9$ equalities, so FullBox certifies everything that Putinar does.
 
 ### Direct As The Block-Diagonal Case
 
-At an even target degree $\vect M=2\vect r$ every label factors uniquely as $\vect i=2\vect j+\vect\nu$ with $\vect\nu\in\{0,1\}^{\ell}$ and $j_s\in\{0,\ldots,r_s-\nu_s\}$. Comparing the exponents of $\alpha_s$ and $1-\alpha_s$ gives
+Take an even target degree $\vect M=2\vect r$. Every label can be written in exactly one way as $\vect i=2\vect j+\vect\pi$, where the parity vector $\vect\pi\in\{0,1\}^{\ell}$ marks the odd entries of $\vect i$ and $\vect j$ has the entries $j_s\in\{0,\ldots,r_s-\pi_s\}$. Comparing the exponents of $\alpha_s$ and $1-\alpha_s$ gives
 
 $$
-B_{2\vect j+\vect\nu}^{2\vect r}(\vect\alpha)
-=\kappa_{\vect j,\vect\nu}
-\left(\prod_{s:\nu_s=1}g_s(\alpha_s)\right)
-\left(B_{\vect j}^{\vect r-\vect\nu}(\vect\alpha)\right)^2,
+B_{2\vect j+\vect\pi}^{2\vect r}(\vect\alpha)
+=\kappa_{\vect j,\vect\pi}
+\left(\prod_{s:\pi_s=1}g_s(\alpha_s)\right)
+\left(B_{\vect j}^{\vect r-\vect\pi}(\vect\alpha)\right)^2,
 \qquad
-\kappa_{\vect j,\vect\nu}=\prod_{s=1}^{\ell}\frac{\binom{2r_s}{2j_s+\nu_s}}{\binom{r_s-\nu_s}{j_s}^2}>0.
+\kappa_{\vect j,\vect\pi}=\prod_{s=1}^{\ell}\frac{\binom{2r_s}{2j_s+\pi_s}}{\binom{r_s-\pi_s}{j_s}^2}>0.
 $$
 
-Hence Direct is the FullBox form with every $Q_J$ block diagonal, and the diagonal block at label $\vect j$ of the term $J$ is $\kappa_{\vect j,\vect\chi_J}C[2\vect j+\vect\chi_J]$. This block is PSD exactly when $C[2\vect j+\vect\chi_J]\succeq0$. Every target label receives exactly one diagonal entry, so a block-diagonal solution of the identities has these diagonal blocks. The Direct test therefore holds if and only if the FullBox identities have a solution with every $Q_J$ block diagonal.
+Hence Direct is the FullBox form with every $Q_J$ block diagonal, and the diagonal block at label $\vect j$ of the term $J$ is $\kappa_{\vect j,\vect\chi_J}C[2\vect j+\vect\chi_J]$. This block is PSD exactly when $C[2\vect j+\vect\chi_J]\succeq0$. Every target label receives exactly one diagonal entry, so every block-diagonal solution of the identities must have these diagonal blocks. The Direct test therefore holds if and only if the FullBox identities have a solution with every $Q_J$ block diagonal.
 
-For $\ell=1$ and $r_1=1$ the identity reads $B_0^2=(B_0^1)^2$, $B_1^2=2\alpha(1-\alpha)(B_0^0)^2$, and $B_2^2=(B_1^1)^2$. For $\alpha^2-\alpha+0.35$, Direct therefore means $Q_\varnothing=\operatorname{diag}(0.35,0.35)$ and a weighted $1\times1$ block $2\cdot(-0.15)=-0.30$, which lies outside the PSD cone. The dense block $Q_\varnothing$ with rows $(0.35,-0.15)$ and $(-0.15,0.35)$ and a zero weighted block is feasible, so FullBox certifies a polynomial that Direct rejects. Counting basis labels by parity class gives $\sum_{\vect\nu}\prod_{s=1}^{\ell}(r_s+1-\nu_s)=\prod_{s=1}^{\ell}(2r_s+1)$, which is the number of Direct coefficient blocks, $25$ for $\vect r=(2,2)$.
+For $\ell=1$ and $r_1=1$ the identity reads $B_0^2=(B_0^1)^2$, $B_1^2=2\alpha(1-\alpha)(B_0^0)^2$, and $B_2^2=(B_1^1)^2$. For $\alpha^2-\alpha+0.35$, Direct therefore means $Q_\varnothing=\operatorname{diag}(0.35,0.35)$ and a weighted $1\times1$ block $2\cdot(-0.15)=-0.30$, which is not PSD. The dense block $Q_\varnothing$ with rows $(0.35,-0.15)$ and $(-0.15,0.35)$ and a zero weighted block is feasible, so FullBox certifies a polynomial that Direct rejects.
 
-For one target at the even degree $2\vect r$ and one fixed order, a block-diagonal matrix is a sum of single-label window blocks, and every window of side $w$ lies inside a window of side $w+1$. Hence the certificate sets are nested as
+Counting basis labels by parity class gives $\sum_{\vect\pi}\prod_{s=1}^{\ell}(r_s+1-\pi_s)=\prod_{s=1}^{\ell}(2r_s+1)$, which is the number of Direct coefficient blocks, $25$ for $\vect r=(2,2)$.
+
+Fix a target of even degree $\vect M=2\vect r$ and the order $\vect r$. A block-diagonal matrix is a sum of blocks for single labels, and every window of side $w$ lies inside a window of side $w+1$. Hence the sets of certified targets are nested as
 
 $$
-\text{Direct}\subseteq\text{SparseFullBox}(1)\subseteq\text{SparseFullBox}(2)\subseteq\cdots\subseteq\text{FullBox},
+\text{Direct}=\text{SparseFullBox}(1)\subseteq\text{SparseFullBox}(2)\subseteq\cdots\subseteq\text{FullBox},
 $$
 
-where SparseFullBox$(w)$ denotes the window side $w$, and each inclusion can be strict for a given target. The multivariate Putinar family omits some targets that Direct certifies, because its generators are the singletons. For example, the target $\alpha_1(1-\alpha_1)\alpha_2(1-\alpha_2)$ with $\vect M=(2,2)$ and $\vect r=(1,1)$ has the single nonzero coefficient $C[1,1]=\frac14$, so Direct holds. In every Putinar identity at the four corner labels, the unweighted diagonal entry equals the zero coefficient, and positive semidefiniteness then forces $Q_0=0$. The identities at the four edge labels give $Q_1=Q_2=0$ in the same way, and the identity at $(1,1)$ then reads $0=\frac14$. FullBox succeeds with $Q_{12}=1$, because the weight of $Q_{12}$ at $(1,1)$ is $\frac14$. With MOSEK the Putinar system returns `problem` status `1` (infeasible) and the FullBox system returns `0`. Each requested family replaces the previous selection, so run each one from the same `D`.
+where SparseFullBox$(w)$ denotes the window side $w$, and all inclusions can be strict.
+
+With several parameters, Putinar fails on some targets that Direct certifies, because it does not use the products of weights. For example, the target $\alpha_1(1-\alpha_1)\alpha_2(1-\alpha_2)$ with $\vect M=(2,2)$ and $\vect r=(1,1)$ has the single nonzero coefficient $C[1,1]=\frac14$, so Direct holds. In every Putinar identity at the four corner labels, the unweighted diagonal entry equals the zero coefficient, and positive semidefiniteness then forces $Q_0=0$. The identities at the four edge labels give $Q_1=Q_2=0$ in the same way, and the identity at $(1,1)$ then reads $0=\frac14$. FullBox succeeds with $Q_{12}=1$, because the weight of $Q_{12}$ at $(1,1)$ is $\frac14$. With MOSEK the Putinar system returns `problem` status `1` (infeasible) and the FullBox system returns `0`. You can compare certificates from the same `L`, because each call starts from the residual stored in `L`.
 
 ## Sliding Tensor Windows
 
-Let the Gram basis for one active generator term $J$ have degree $\vect a_J=\vect r-\vect\chi_J$. For side length $w$, define the side on axis $s$ by
+Let the Gram basis of term $J$ have degree $\vect a_J=\vect r-\vect\chi_J$. For side length $w$, define the side on axis $s$ by
 
 $$
 w_{J,s}=\min\{w,a_{J,s}+1\}.
 $$
 
-Each start tuple $\vect u$ satisfies $0\le u_s\le a_{J,s}-w_{J,s}+1$ and selects the tensor label window
+Each start tuple $\vect u$ satisfies $0\le u_s\le a_{J,s}-w_{J,s}+1$, and $\mathcal U_J$ is the set of these tuples. Each tuple selects the tensor window of labels
 
 $$
 \mathcal W_{J,\vect u}
-=\left\{\vect a:u_s\le a_s<u_s+w_{J,s}\right\}.
+=\left\{\vect\eta:u_s\le \eta_s<u_s+w_{J,s}\right\}.
 $$
 
-The window basis $Z_{J,\vect u}$ contains only those labels. SparseFullBox assembles
+The window basis $Z_{J,\vect u}$ contains only the Bernstein functions with those labels, and SparseFullBox assembles
 
 $$
 S^{(\vect c)}(\vect\alpha)
 =\sum_{J\subseteq\{1,\ldots,\ell\}}g_J(\vect\alpha)
-\sum_{\vect u}T_{J,\vect u}(\vect\alpha).
+\sum_{\vect u\in\mathcal U_J}T_{J,\vect u}(\vect\alpha).
 $$
 
 Each window contribution is
@@ -180,10 +187,10 @@ $$
 Q_{J,\vect u}\succeq0.
 $$
 
-The construction uses sliding windows in the tensor label lattice. This tensor
-support differs from a bandwidth constraint on one flattened Gram matrix.
+The windows slide over the lattice of tensor labels, so their support
+is not that of a bandwidth constraint on one flattened Gram matrix.
 Overlapping windows contribute to the same target labels, and the exact
-coefficient identities accumulate every contribution.
+coefficient identities add all of these contributions.
 
 For a matrix inequality of size $n$, the PSD dimension of one window is
 
@@ -197,48 +204,58 @@ selected = L.useSpBox(w);
 selected = L.useSpBox(w, r);
 ```
 
-<GramAssemblyExplorer client:visible />
-
 ### Where SparsePutinar And SparseFullBox Differ
 
-The two sparse families use the same window rule but different term sets. For $\ell\ge2$ SparsePutinar keeps the masks $\varnothing,\{1\},\ldots,\{\ell\}$, while SparseFullBox keeps every subset $J$. Take $\ell=2$, $\vect M=(3,3)$, the minimum order $\vect r=(2,2)$, side length $b=w=2$, and an $n\times n$ residual. The target is elevated to $(4,4)$, so both families impose $5\times5=25$ coefficient identities. Each term has Gram degree $\vect d=\vect r-\vect\chi_J$ and window side $\min\{2,d_s+1\}$ in each direction, so every window is a $2\times2$ block of labels and every PSD block has dimension $4n$.
+The two sparse families use the same window rule but different term sets. For $\ell\ge2$ SparsePutinar keeps the subsets $\varnothing,\{1\},\ldots,\{\ell\}$, while SparseFullBox keeps every subset $J$. Take $\ell=2$, $\vect M=(3,3)$, the minimum order $\vect r=(2,2)$, side length $b=w=2$, and an $n\times n$ residual. The target is elevated to $(4,4)$, so both families impose $5\times5=25$ coefficient identities. Each term has Gram degree $\vect a_J=\vect r-\vect\chi_J$ and window side $\min\{2,a_{J,s}+1\}=2$ in each direction, so every window is a $2\times2$ block of labels and every PSD block has dimension $4n$.
 
-| Term $J$ | $\vect d$ | Window side | Windows | Window dimension | SparsePutinar | SparseFullBox |
-| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| $\varnothing$ | $(2,2)$ | $(2,2)$ | $4$ | $4n$ | present | present |
-| $\{1\}$ | $(1,2)$ | $(2,2)$ | $2$ | $4n$ | present | present |
-| $\{2\}$ | $(2,1)$ | $(2,2)$ | $2$ | $4n$ | present | present |
-| $\{1,2\}$ | $(1,1)$ | $(2,2)$ | $1$ | $4n$ | absent | present |
+| Term $J$ | $\vect a_J$ | Windows | Block size | SparsePutinar | SparseFullBox |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| $\varnothing$ | $(2,2)$ | $4$ | $4n$ | present | present |
+| $\{1\}$ | $(1,2)$ | $2$ | $4n$ | present | present |
+| $\{2\}$ | $(2,1)$ | $2$ | $4n$ | present | present |
+| $\{1,2\}$ | $(1,1)$ | $1$ | $4n$ | absent | present |
 
 <WindowLatticeFigure />
 
-Counting the rows of the table gives $4+2+2=8$ PSD blocks for SparsePutinar and $8+1=9$ for SparseFullBox, each of dimension $4n$, and $25$ identities for both. For $n=1$ the free Gram entries are $8\cdot10=80$ and $9\cdot10=90$. The dense families need blocks of dimensions $9n,6n,6n$ and $9n,6n,6n,4n$, with $87$ and $97$ free entries when $n=1$. The window at $b=2$ therefore lowers the largest block from $9n$ to $4n$ but changes the number of unknowns by only $7$ in both cases, so the saving lies in block size, and the variable count stays nearly the same. A side length $b=w=3$ saturates every axis because $r_s+1=3$, and both families return their dense states with $28$ and $29$ constraints.
+Counting the rows of the table gives $4+2+2=8$ PSD blocks for SparsePutinar and $8+1=9$ for SparseFullBox, each of dimension $4n$, and $25$ identities for both. For $n=1$ the free Gram entries are $8\cdot10=80$ and $9\cdot10=90$. The dense families need blocks of dimensions $9n,6n,6n$ and $9n,6n,6n,4n$, with $87$ and $97$ free entries when $n=1$. The window at $b=2$ therefore lowers the largest block from $9n$ to $4n$ but changes the number of unknowns by only $7$ in both cases. A side length $b=w=3$ saturates every axis because $r_s+1=3$, and both families return their dense states with $28$ and $29$ constraints.
 
-In MATLAB, `direct.useSpPut(2)`, `direct.useSpBox(2)`, `direct.usePutinar()`, and `direct.useFullBox()` for a `pdvar` of degree `[3 3]` store `33`, `34`, `28`, and `29` constraints, which are the block numbers $8$, $9$, $3$, $4$ plus $25$ identities.
+MATLAB confirms the counts, which are the block numbers $8$, $9$, $3$, and $4$ plus $25$ identities.
+
+```matlab
+yalmip('clear')
+P = pdvar(1, {[0 1], [0 1]}, Degree=[3 3]);
+L = P >= 0;
+counts = [numel(L.useSpPut(2).Constraints), numel(L.useSpBox(2).Constraints), ...
+    numel(L.usePutinar().Constraints), numel(L.useFullBox().Constraints)]
+```
+
+```text
+counts =
+    33    34    28    29
+```
 
 ## Canonical Endpoints
 
 - $w=1$ returns the Direct state at the assembled degree $\vect M$ after order validation and discards the order.
 - An intermediate $w$ stores a SparseFullBox certificate with overlapping tensor windows.
-- When $w\ge r_s+1$ for every axis $s$, the request normalizes to FullBox and keeps the order.
+- When $w>1$ and $w\ge r_s+1$ for every axis $s$, the request normalizes to FullBox and keeps the order.
 
-These are stored selector states. Inspect the read-only `pdlmi` state when code must report the selected family.
+The stored family can therefore differ from the one that you requested. Inspect the read-only `pdlmi` state when code must report it.
 
-The width-one state equals the literal width-one certificate at target degree $2\vect r$ only when elevation is absent, that is, for $\ell=1$ at the minimum order and for $\ell\ge2$ when $\vect M=2\vect r$. Otherwise the literal certificate would apply the Direct test to the exactly elevated coefficients, which certifies at least as much, so the implemented state is the more conservative one. For $\vect M=(3,3)$ the width-one SparseFullBox state is Direct at degree $(3,3)$ with $(3+1)^2=16$ constraints and zero Gram blocks. SparsePutinar with $b=1$ keeps $21$ one-label blocks ($9+6+6$) and the $25$ identities, and those blocks reach only labels with at least one even coordinate, because the multiplier blocks of the masks $\varnothing,\{1\},\{2\}$ place labels at $2\vect\eta$, $2\vect\eta+\vect e_1$, and $2\vect\eta+\vect e_2$. The four target labels $(1,1),(1,3),(3,1),(3,3)$, with both coordinates odd, can then only be matched by zero. This is the reason `useSpPut` with $b=1$ can reject a target that Direct certifies in two parameters. In MATLAB the width-one counts are `46` and `16` for `useSpPut(1)` and `useSpBox(1)`.
+Windows of one label at the matching degree $\vect H$ would test the coefficients after elevation to $\vect H$, which is Pólya with the increment $\vect d=\vect H-\vect M$. The package returns Direct at the degree $\vect M$ instead, which is the same test when $\vect H=\vect M$ and a more conservative one otherwise. Call `usePolya` with this increment to get the elevated test.
 
-## Reusable Maps And Fresh Variables
-
-The Bernstein product weights, target-label groups, generator maps, and window incidence are numeric. The implementation may reuse them across compatible entries, cells, rate rows, and blocks. However, every entrywise certificate copy, physical cell, rate row, and window receives a fresh Gram variable. This retains the original cone partition and prevents unintended coupling between certificates.
-
-The optimized path preserves represented functions, existing YALMIP variables, certificate families, constraint order, PSD block dimensions, and cone partition, apart from ordinary floating-point summation differences.
+For $\vect M=(3,3)$ the width-one SparseFullBox state is Direct at degree $(3,3)$ with $(3+1)^2=16$ constraints and no Gram blocks. SparsePutinar with $b=1$ keeps $21$ one-label blocks ($9+6+6$) and the $25$ identities. Those blocks reach only labels with at least one even coordinate, because the blocks of the terms $\varnothing,\{1\},\{2\}$ place labels at $2\vect\eta$, $2\vect\eta+\vect e_1$, and $2\vect\eta+\vect e_2$. At the four target labels $(1,1),(1,3),(3,1),(3,3)$, where both coordinates are odd, the identities then hold only if the target coefficient is zero. For this reason `useSpPut` with $b=1$ can reject a target that Direct certifies in two parameters. In MATLAB the width-one counts are `46` and `16` for `useSpPut(1)` and `useSpBox(1)`.
 
 ## Failure Interpretation And Limits
 
-A fixed order or window size is a sufficient certificate choice. Failure is
-inconclusive for the continuous inequality. The caller selects tensor windows,
-the solver, and every positivity margin. SparseFullBox uses tensor-label
-windows as its fixed support model.
+With one parameter FullBox at its default order is exact, and a failure
+[points to the grid or the decision degree](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/#what-a-failure-means-in-one-parameter).
+With several parameters, or with windows, a fixed choice is a sufficient test and a failure is
+inconclusive for the continuous inequality. You choose the windows and the solver.
+The package adds no positivity margin, so write every margin yourself.
 
 ## See Also
 
-[SparsePutinar Tensor Windows](/GriD-LMIA/documents/math/finite-certificates/sparseputinar/) · [Bernstein–Gram Map](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/#reusable-bernsteingram-map) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [Certificate Map](/GriD-LMIA/documents/math/sos-certificates/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [Sparse Endpoints Example](/GriD-LMIA/examples/certificate-selection/#sparse-certificates-and-canonical-endpoints)
+This page ends the theory path, and the next step is a complete MATLAB run. [Compare The Six Certificates](/GriD-LMIA/examples/certificate-selection/) solves one residual with all six certificates and prints what each one stores.
+
+[Previous: SparsePutinar Tensor Windows](/GriD-LMIA/documents/math/finite-certificates/sparseputinar/) · [Bernstein–Gram Map](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/#reusable-bernsteingram-map) · [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) · [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) · [Certificate Map](/GriD-LMIA/documents/math/sos-certificates/) · [`useSpPut`](/GriD-LMIA/documents/reference/pdlmi/usespput/) · [`useDirect`](/GriD-LMIA/documents/reference/pdlmi/usedirect/) · [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) · [Sparse Endpoints Example](/GriD-LMIA/examples/certificate-selection/#sparse-certificates-and-canonical-endpoints)

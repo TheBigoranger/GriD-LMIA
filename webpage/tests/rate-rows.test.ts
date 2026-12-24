@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { rateRowTable, rateVertices, vertexWeights } from "../src/lib/rate-rows.ts";
+import { rateLabelMargin, rateRowTable, rateVertices, vertexWeights } from "../src/lib/rate-rows.ts";
 
 const closeTo = (actual: number, expected: number, tolerance = 1e-12) => {
   assert.ok(
@@ -40,6 +40,15 @@ test("a fixed rate axis stores fewer rows than 2^ell", () => {
   assert.deepEqual(fixed.vertices, [[-1, 2], [1, 2]]);
   assert.deepEqual(fixed.rows, [[3, 2, 5, 4], [5, 6, 7, 8]]);
   assert.deepEqual(rateVertices([[1, 1], [-3, -3]]), [[1, -3]]);
+});
+
+test("long labels of the vertical rate axis widen the margin that they are drawn in", () => {
+  assert.equal(rateLabelMargin(["-3", "5"]), 72);
+  // Labels end 30 px left of the box, and the widest digit of the 13 px label font is under 8 px.
+  for (const label of ["-0.00125", "-1.235e4", "-1.235e300"]) {
+    assert.ok(rateLabelMargin([label, "0"]) >= 30 + 8 * label.length, label);
+  }
+  assert.equal(rateLabelMargin([]), 72);
 });
 
 test("a one-parameter derivative keeps the reduced degree", () => {

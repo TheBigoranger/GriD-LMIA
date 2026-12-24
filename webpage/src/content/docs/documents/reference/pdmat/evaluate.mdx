@@ -16,12 +16,13 @@ import { Aside } from "@astrojs/starlight/components";
   <span>evaluate</span>
 </nav>
 
-Here $\vect\alpha=\phi_{\vect c}^{-1}(\vect\rho)$ is the local coordinate defined in the
+On this page, $\vect\alpha=\phi_{\vect c}^{-1}(\vect\rho)$ is the local coordinate defined in the
 [global notation](/GriD-LMIA/documents/math/notation/#grids-cells-and-local-coordinates).
 
-The explorer compares scalar evaluation on one parameter axis with tensor
-evaluation on two axes. The 2D coefficient lattice uses the same
-last-axis-fastest label order as `A.lbls()`.
+Evaluation is a weighted average of the coefficients. In the 1D view, move the point to
+see the four weights change. They are nonnegative and sum to 1, so the value stays
+between the smallest and largest coefficient. The 2D view evaluates a function of two
+parameters. Its nine coefficients follow the label order of `A.lbls()`, where the last axis varies fastest.
 
 <EvaluateExplorer client:visible />
 
@@ -79,7 +80,7 @@ B_{\vect i}^{\vect m}(\vect\alpha).
 \end{aligned}
 $$
 
-Here the tensor-product basis is
+The tensor-product basis is
 
 $$
 \begin{aligned}
@@ -99,7 +100,7 @@ $c_s=\max\{j:\rho_s^{(j)}\le\rho_s\}$ when $\rho_s<\rho_s^{(k_s)}$ and
 $c_s=k_s-1$ when $\rho_s=\rho_s^{(k_s)}$, so a point on an interior face belongs to the
 cell on its upper side and discontinuous data return the one-sided value of that cell.
 The weights are numeric, and the package sums the basis directly instead of running the
-de Casteljau recursion, which it reserves for restriction to subcells.
+de Casteljau recursion, which it uses for restriction to subcells.
 
 For the coefficients $[2,5,3]$ of degree two, the weights at $\alpha=0.35$ are
 $0.4225$, $0.455$, and $0.1225$, so
@@ -117,15 +118,15 @@ val = 3.4875
 ```
 
 <Aside type="note" title="Implementation remark: boundary ownership and row reconstruction">
-At an interior grid node, `evaluate` selects the cell on the right. Only the
-global upper endpoint belongs to the final cell. It forms every tensor
+At an interior grid node, `evaluate` selects the cell on the right, and only the
+global upper endpoint belongs to the final cell. The method then forms every tensor
 Bernstein weight explicitly from the local coordinates and reconstructs each
 stored ordinary or rate-vertex row independently in storage order. This path
-uses the stored tensor-product Bernstein sum directly and preserves each rate alternative.
+uses the stored tensor-product Bernstein sum directly and keeps the rate rows separate.
 </Aside>
 
-Explicit rate rows are interpolated independently. `evaluate` preserves
-the alternatives:
+Explicit rate rows are interpolated independently, so `evaluate` returns one
+value per row:
 
 ```matlab
 A = pdmat([0 1], {{1, 3; 10, 14}}, ...
@@ -181,9 +182,9 @@ val = 1
 
 Function-backed objects route evaluation through the retained function handle.
 
-Coefficient-backed evaluation uses a stable Bernstein recurrence instead of
-forming large raw binomial coefficients. This permits high-degree evaluation
-when its intermediate binomial values would overflow. Function-only evaluation
+Coefficient-backed evaluation computes the Bernstein weights from logarithms instead of
+forming large raw binomial coefficients. High-degree evaluation therefore works
+even when the raw binomial values would overflow. Function-only evaluation
 still uses the retained exact handle. Explicit-degree fitting has its separate
 [conditioning limits](/GriD-LMIA/documents/reference/pdmat/constructor/#explicit-degree-fitting-limits).
 

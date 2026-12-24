@@ -18,8 +18,8 @@ This package and manual are built around MATLAB and YALMIP workflows. The public
 
 ROLmip, LPVTools, ROMULOC, MATLAB documentation, YALMIP examples, and TikZ-style
 manuals are useful reference points for documentation structure, examples, and
-notation. GriD-LMIA currently uses MATLAB, YALMIP, and a compatible solver at
-runtime. Future adapters will appear explicitly in the implementation and installation contract.
+notation. GriD-LMIA does not call ROLmip, LPVTools, or ROMULOC. At runtime it currently
+uses MATLAB, YALMIP, and a compatible solver. Any future adapter will appear explicitly in the implementation and in the installation requirements.
 
 ## Source Boundary
 

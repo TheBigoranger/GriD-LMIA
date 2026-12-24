@@ -22,8 +22,8 @@ import { Aside } from "@astrojs/starlight/components";
 
 `useSpPut` rebuilds an inequality from its stored `Residual` with a sliding
 tensor-window Gram decomposition. In one parameter it keeps Putinar's
-parity-specific Markov–Lukács terms. In two or more parameters it keeps the
-Putinar empty term and singleton generators. It then splits each dense
+parity-specific Markov–Lukács terms. In two or more parameters it keeps Putinar's
+unweighted term and the terms of the singleton generators. It then splits each dense
 Bernstein Gram basis into overlapping windows whose side is the user-selected
 `CliqueSize` value `b`.
 
@@ -46,7 +46,7 @@ Csparse = pdlmi(expr, relation, SparsePutinarOrder=r)
 Csparse = pdlmi(expr, relation, CliqueSize=b, SparsePutinarOrder=r)
 ```
 
-The size-only and order-only constructor forms warn with `pdlmi:ImplicitUseSparsePutinar`. The method form passes explicit flags and runs warning-free.
+The size-only and order-only constructor forms warn with `pdlmi:ImplicitUseSparsePutinar`. The method form passes explicit flags and does not warn.
 
 ## Arguments And Options
 
@@ -72,17 +72,17 @@ Csparse.CliqueSize
 The endpoint is normalized after order validation:
 
 - In one parameter, `b == 1` returns the Direct state at the assembled degree $\vect M$, and the order is discarded.
-- In two or more parameters, `b == 1` remains SparsePutinar and uses scalar windows. The two certificates are unrelated by inclusion. Window-one multipliers miss the cross Bernstein coefficients, so this selection can fail where Direct succeeds.
+- In two or more parameters, `b == 1` remains SparsePutinar and uses scalar windows. Neither this certificate nor Direct contains the other. Windows of one label miss the cross Bernstein coefficients, so this selection can fail where Direct succeeds.
 - When `b > 1` and `b >= max(r + 1)`, the windows saturate and the result is an actual dense Putinar object.
 - Every other valid size returns SparsePutinar state.
 
-Inactive sparse properties are zero. Therefore, inspect the returned selector properties instead of inferring the stored family from the requested size.
+Inactive sparse properties are zero, so inspect the returned selector properties instead of inferring the stored family from the requested size.
 
-For one active term with Gram degree $\vect d$, window side $w_s=\min\{b,d_s+1\}$ gives $\prod_{s=1}^{\ell}(d_s-w_s+2)$ windows of dimension $n\prod_{s=1}^{\ell}w_s$, and the identities stay at $\prod_{s=1}^{\ell}(2r_s+1)$. For scalar data with $\vect M=(2,4)$, $\vect r=(1,2)$, and $b=2$, the empty term has two windows of dimension $4$, the $g_1$ term two of dimension $2$, and the $g_2$ term one of dimension $4$, so the list holds five PSD blocks and $15$ identities, $20$ constraints in all. The [SparseFullBox page](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#where-sparseputinar-and-sparsefullbox-differ) compares the two sparse families for $\vect M=(3,3)$.
+For one active term with Gram degree $\vect a$, window side $w_s=\min\{b,a_s+1\}$ gives $\prod_{s=1}^{\ell}(a_s-w_s+2)$ windows of dimension $n\prod_{s=1}^{\ell}w_s$, and the identities stay at $\prod_{s=1}^{\ell}(2r_s+1)$, or $2r_1+2$ in one parameter with odd $M_1$. For scalar data with $\vect M=(2,4)$, $\vect r=(1,2)$, and $b=2$, the empty term has two windows of dimension $4$, the $g_1$ term two of dimension $2$, and the $g_2$ term one of dimension $4$, so the list holds five PSD blocks and $15$ identities, $20$ constraints in all. The [SparseFullBox page](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#where-sparseputinar-and-sparsefullbox-differ) compares the two sparse families for $\vect M=(3,3)$.
 
 ## Construction And Constraint Order
 
-For one Gram specification with Bernstein degree vector $\vect d$, define the window side length by $w_s=\min(b,d_s+1)$. A start vector $\vect u$ ranges over $u_s=0,\ldots,d_s-w_s+1$, and the corresponding basis contains the labels in the tensor window $\vect u+\prod_{s=1}^{\ell}\{0,\ldots,w_s-1\}$. Each window receives an independent PSD Gram block.
+For one Gram specification with Bernstein degree vector $\vect a$, define the window side length by $w_s=\min\{b,a_s+1\}$. A start vector $\vect u$ ranges over $u_s=0,\ldots,a_s-w_s+1$, and the corresponding basis contains the labels in the tensor window $\vect u+\prod_{s=1}^{\ell}\{0,\ldots,w_s-1\}$. Each window receives an independent PSD Gram block.
 
 The block dimension for a symmetric $n\times n$ inequality is
 
@@ -93,12 +93,12 @@ $$
 and the number of windows for that Gram specification is
 
 $$
-\prod_{s=1}^{\ell}(d_s-w_s+2).
+\prod_{s=1}^{\ell}(a_s-w_s+2).
 $$
 
 The exact target coefficient at each Bernstein label is the sum of the contributions from every overlapping window and every active Putinar term. The number of target coefficient identities remains $\prod_{s=1}^{\ell}(\mathrm{targetDegree}_s+1)$ for each certificate copy.
 
-Certificates are independent for every physical cell, every stored rate row, and every column-major matrix entry of an entrywise inequality. A symmetric matrix inequality instead uses matrix-valued PSD blocks.
+Certificates are independent for every physical cell, every stored rate row, and every column-major matrix entry of an entry-wise inequality. A symmetric matrix inequality instead uses matrix-valued PSD blocks.
 
 <Aside type="note" title="Implementation remark: overlapping coefficient accumulation">
 The assembler maps every window Gram entry to its target Bernstein label and
@@ -157,7 +157,7 @@ ans =
      8
 ```
 
-At order two and `CliqueSize=2`, the degree-four fixture has three PSD blocks of dimension two and five exact coefficient identities. `CliqueSize=1` returns five Direct coefficient tests, while `CliqueSize=3` returns the two dense Putinar PSD blocks and five identities.
+At order two and `CliqueSize=2`, the degree-four example has three PSD blocks of dimension two and five exact coefficient identities. `CliqueSize=1` returns five Direct coefficient tests, while `CliqueSize=3` returns the two dense Putinar PSD blocks and five identities.
 
 ### Two-Parameter Scalar Windows
 
@@ -180,14 +180,14 @@ ans = 1
 ans = 46
 ```
 
-`CliqueSize=1` remains SparsePutinar in two dimensions. This fixture has 21 scalar PSD windows and 25 coefficient identities, so `numel(C.Constraints)` is 46.
+`CliqueSize=1` remains SparsePutinar in two dimensions. This example has 21 scalar PSD windows and 25 coefficient identities, so `numel(C.Constraints)` is 46.
 
 ## Anisotropic Assembly Output
 
 For $\vect M=(2,6)$, $\vect r=(1,3)$, and `CliqueSize=2`, the three
-active Putinar basis degrees are $(1,3)$, $(0,3)$, and $(1,2)$. Their window
-diagrams contain respectively $3$, $3$, and $2$ PSD blocks, with block
-dimensions $4$, $2$, and $4$. All eight windows contribute to the same
+active Putinar basis degrees are $(1,3)$, $(0,3)$, and $(1,2)$. The three terms have
+respectively $3$, $3$, and $2$ windows, each with its own PSD block, and the block
+dimensions are $4$, $2$, and $4$. All eight windows contribute to the same
 $3\times7$ tensor of 21 exact coefficient identities.
 
 ## Validation And Errors
@@ -209,12 +209,13 @@ Gram-basis labels. The Zheng–Fantuzzi method instead derives structural-matrix
 graph cliques and a chordal decomposition from a polynomial-matrix sparsity
 graph.
 
-Smaller maximum PSD blocks trade against a larger block count. Total SDP size
+A smaller maximum PSD block comes with a larger number of blocks. Total SDP size
 and solve time therefore depend on the complete block and equality structure.
-Failure remains inconclusive for the continuous inequality. The caller writes
-the positivity margin and selects the solver.
+Failure does not show that the continuous inequality is violated. The method
+adds no positivity margin and does not call a solver, so the caller does both.
 
-In two or more parameters, `CliqueSize=1` lies outside the Direct nesting. For
+In two or more parameters, the certificate with `CliqueSize=1` does not contain the
+Direct test. For
 `A = pdmat({[0 .5 1], [0 .3 1]}, @(a, b) a + b + 1, Degree=[1 1])` and
 `direct = A >= 0`, the call `toYalmip(direct)` certifies `A`, while
 `toYalmip(direct.useSpPut(1))` returns `false` with

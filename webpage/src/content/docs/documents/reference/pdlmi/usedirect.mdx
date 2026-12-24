@@ -43,10 +43,10 @@ Direct assembly stores one sign condition for each physical cell, active rate
 row, and local Bernstein coefficient. The
 [Direct and Pólya chapter](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/)
 derives that test. Every other selector also rebuilds from the stored residual,
-so `useDirect` completes the set: any certificate state is one call away from
+so one selector call, `useDirect` included, leads from any certificate state to
 any other.
 
-Two steps of the assembly are exact. Equality is exact because the tensor Bernstein basis is linearly independent, so $R^{(\vect c)}\equiv0$ on a cell if and only if every coefficient $R^{(\vect c)}[\vect i]$ vanishes. The rate rows are exact because the expression is affine in $\dot{\vect\rho}$ and the sign cones are convex, so the sign holds on the whole rate box $\mathcal R$ if and only if it holds at the distinct vertices stored as rows. All conservatism of Direct therefore sits in the coefficient test. In one parameter, width one of `useSpBox` is the Direct state because the diagonal blocks of the Gram matrices equal scaled coefficients, as the [SparseFullBox page](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#direct-as-the-block-diagonal-case) derives.
+Two steps of the assembly are exact. Equality is exact because the tensor Bernstein basis is linearly independent, so $R^{(\vect c)}\equiv0$ on a cell if and only if every coefficient $R^{(\vect c)}[\vect i]$ vanishes. The rate rows are exact because the expression is affine in $\dot{\vect\rho}$ and the sign cones are convex, so the sign holds on the whole rate box $\mathcal R$ if and only if it holds at the distinct vertices stored as rows. All conservatism of Direct therefore comes from the coefficient test. In one parameter, width one of `useSpBox` is the Direct state because the diagonal blocks of the Gram matrices equal scaled coefficients, as the [SparseFullBox page](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/#direct-as-the-block-diagonal-case) derives.
 
 Equality wrappers are accepted, because Direct is the only assembly for the
 relation `"=="`. The result keeps relation `"=="` and its stored direct
@@ -120,8 +120,8 @@ stateEq = 1×2 string array
 - A `ValidationMode` option without a value, a repeated or misplaced option, or a value other than `"fast"` or `"strict"` raises `pdlmi:InvalidValidationMode`.
 - An equality wrapper raises no certificate error. The method returns the equality wrapper rebuilt with direct assembly.
 
-Direct is a sufficient coefficient test. A failed Direct test remains
-inconclusive for the continuous inequality. Choose a relaxation selector when
+Direct is a sufficient coefficient test. A failed Direct test does not show that
+the continuous inequality is violated. Choose a relaxation selector when
 the test fails at the chosen representation, and write every strict margin
 explicitly in the residual.
 

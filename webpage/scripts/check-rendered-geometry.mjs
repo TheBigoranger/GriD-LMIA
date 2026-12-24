@@ -10,13 +10,15 @@ const defaultViewports = [320, 390, 700, 768, 1024, 1280, 1440];
 const defaultThemes = ["light", "dark"];
 const tolerance = 1;
 const formulaShiftTolerance = 1;
-const welcomeCitation = "Yicheng Xu and Faryar Jabbari, “GriD-LMIA: A Gridding-Based Assembler for Solving Differentiable Parameter-Dependent Linear Matrix Inequalities,” arXiv:2608.03175, 2026.";
+const welcomeCitation = "Yicheng Xu and Faryar Jabbari, “GriD-LMIA: The Gridding-Based Differentiable Parameter-Dependent LMI Assembler,” IEEE Open Journal of Control Systems, vol. 5, pp. 718–733, 2026, doi:10.1109/OJCSYS.2026.3747212.";
 const welcomeBibtex = `@article{xu2026gridlmia,
-  title         = {GriD-LMIA: A Gridding-Based Assembler for Solving Differentiable Parameter-Dependent Linear Matrix Inequalities},
-  author        = {Xu, Yicheng and Jabbari, Faryar},
-  year          = {2026},
-  eprint        = {2608.03175},
-  archivePrefix = {arXiv}
+  title   = {GriD-LMIA: The Gridding-Based Differentiable Parameter-Dependent LMI Assembler},
+  author  = {Xu, Yicheng and Jabbari, Faryar},
+  journal = {IEEE Open Journal of Control Systems},
+  volume  = {5},
+  pages   = {718--733},
+  year    = {2026},
+  doi     = {10.1109/OJCSYS.2026.3747212}
 }`;
 
 function commaSeparated(value) {
@@ -648,6 +650,39 @@ async function inspect(page) {
       }
     }
 
+    // Hydrated plots use one SVG unit per CSS pixel, so labels keep their size and stay inside the canvas.
+    for (const svg of document.querySelectorAll("astro-island svg.bernstein-plot__canvas")) {
+      const canvas = svg.getBoundingClientRect();
+      if (!canvas.width) continue;
+      const box = svg.viewBox.baseVal;
+      if (Math.abs(box.width - canvas.width) > tolerance || Math.abs(box.height - canvas.height) > tolerance) {
+        failures.push({ type: "plot-canvas-scale", selector: describe(svg), actual: box.width, allowed: canvas.width, context: contextFor(svg) });
+      }
+      for (const label of svg.querySelectorAll("text")) {
+        const bounds = label.getBoundingClientRect();
+        if (bounds.left < canvas.left - tolerance || bounds.right > canvas.right + tolerance ||
+            bounds.top < canvas.top - tolerance || bounds.bottom > canvas.bottom + tolerance) {
+          failures.push({ type: "plot-label-clipped", selector: describe(svg), context: `${label.textContent} in ${contextFor(svg)}` });
+        }
+        if (parseFloat(getComputedStyle(label).fontSize) < 12) {
+          failures.push({ type: "plot-label-size", selector: describe(svg), actual: parseFloat(getComputedStyle(label).fontSize), allowed: 12, context: label.textContent });
+        }
+      }
+    }
+
+    // Family names may wrap between words, never inside one.
+    for (const name of document.querySelectorAll(".reference-category-hub tbody th")) {
+      const text = name.firstChild;
+      for (const word of (text?.textContent ?? "").matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        if (range.getClientRects().length !== 1) {
+          failures.push({ type: "family-name-broken", selector: describe(name), context: word[0] });
+        }
+      }
+    }
+
     if (location.pathname.endsWith("/documents/math/bernstein-polynomial/")) {
       const figures = [...document.querySelectorAll(".bernstein-concept, .cell-storage-diagram")];
       if (
@@ -924,9 +959,10 @@ async function auditWelcomeRoot(browser, origin, failures) {
         welcome.targetDisplayCount !== 1 ||
         welcome.targetMathCount !== 1 ||
         !welcome.targetTex.includes("T_{k,s}(\\vect\\rho)\\dot\\rho_s") ||
-        !welcome.targetTex.includes("\\forall(\\vect\\rho,\\dot{\\vect\\rho})\\in\\mathcal P\\times\\mathcal R.") ||
+        !welcome.targetTex.includes("\\preceq\\nobreak0,\\allowbreak") ||
+        !welcome.targetTex.includes("\\forall(\\vect\\rho,\\dot{\\vect\\rho})\\in\\nobreak\\mathcal P\\times\\nobreak\\mathcal R.") ||
         (welcome.targetNeedsScroll && !welcome.targetScrollActive) ||
-        (viewport.width === 1440 && welcome.targetNeedsScroll) ||
+        ((viewport.width === 1440 || viewport.width === 390) && welcome.targetNeedsScroll) ||
         welcome.modelShorthand !== "𝓕 ≼ 0" ||
         welcome.gridShorthand !== "ρ ∈ 𝒫" ||
         welcome.sigmaCount !== 1 ||
@@ -969,18 +1005,17 @@ async function auditDetailedWalkthroughs(browser, origin, failures) {
     state.route = `${base}/documents/math/sos-certificates/`;
     let response = await page.goto(`${origin}${state.route}`, { waitUntil: "networkidle" });
     if (!response?.ok()) throw new Error(`certificate detail returned ${response?.status() ?? "no response"}`);
-    const certificate = page.getByRole("figure", { name: "Finite certificate selection flow" });
+    const certificate = page.getByRole("figure", { name: "Certificate calculator" });
     await certificate.scrollIntoViewIfNeeded();
-    await certificate.locator("astro-island").waitFor({ state: "attached", timeout: 5_000 }).catch(() => {});
     await page.waitForFunction(() =>
-      !document.querySelector("figure.certificate-flow-figure astro-island[ssr]"), null, { timeout: 15_000 });
+      !document.querySelector("astro-island[ssr]:has(figure.certificate-chooser)"), null, { timeout: 15_000 });
 
     const certificateStates = [
       { name: "Direct", command: "selected = L;" },
-      { name: "Pólya", command: "selected = L.usePolya(d);" },
+      { name: "Pólya", command: "selected = L.usePolya(1);" },
       { name: "Putinar", command: "selected = L.usePutinar();" },
-      { name: "SparsePutinar", command: "selected = L.useSpPut();" },
-      { name: "SparseFullBox", command: "selected = L.useSpBox();" },
+      { name: "SparsePutinar", command: "selected = L.useSpPut(2);" },
+      { name: "SparseFullBox", command: "selected = L.useSpBox(2);" },
       { name: "FullBox", command: "selected = L.useFullBox();" },
     ];
     for (const { name, command } of certificateStates) {
@@ -989,7 +1024,7 @@ async function auditDetailedWalkthroughs(browser, origin, failures) {
       if (await tab.getAttribute("aria-selected") !== "true") {
         throw new Error(`${name} certificate tab did not become selected`);
       }
-      await certificate.getByRole("tabpanel").locator("code").filter({ hasText: command })
+      await certificate.getByRole("tabpanel").locator("h3 code").filter({ hasText: command })
         .waitFor({ state: "visible", timeout: 5_000 });
       const formulaState = await certificate.evaluate((figure) => {
         const roots = [...figure.querySelectorAll(".formula-math .katex")];
@@ -1012,16 +1047,26 @@ async function auditDetailedWalkthroughs(browser, origin, failures) {
     const grid = page.locator("figure.grid-partition-explorer");
     await grid.scrollIntoViewIfNeeded();
     await page.waitForFunction(() =>
-      !document.querySelector("figure.grid-partition-explorer astro-island[ssr]"), null, { timeout: 15_000 });
+      !document.querySelector("figure.grid-partition-explorer").closest("astro-island").hasAttribute("ssr"), null, { timeout: 15_000 });
     const slider = grid.getByRole("slider").first();
     const output = grid.locator("output").first();
     const previousOutput = (await output.textContent())?.trim() ?? "";
-    await slider.fill("0.61");
+    await slider.fill("0.81");
     await page.waitForFunction(
       (before) => document.querySelector("figure.grid-partition-explorer output")?.textContent?.trim() !== before,
       previousOutput,
       { timeout: 5_000 },
     );
+    const nodePlacement = await grid.evaluate((figure) => {
+      const cells = [...figure.querySelectorAll(".partition-cells button")].map((cell) => cell.getBoundingClientRect());
+      const label = figure.querySelector(".node-axis output").getBoundingClientRect();
+      const start = cells[0].left;
+      const width = cells[1].right - start;
+      return { boundary: (cells[0].right - start) / width, label: ((label.left + label.right) / 2 - start) / width };
+    });
+    if (Math.abs(nodePlacement.boundary - 0.81) > 0.01 || Math.abs(nodePlacement.label - 0.81) > 0.01) {
+      throw new Error(`grid node label left the cell boundary: ${JSON.stringify(nodePlacement)}`);
+    }
 
     state.route = `${base}/documents/math/coordinates-and-bernstein/coefficient-algebra/`;
     response = await page.goto(`${origin}${state.route}`, { waitUntil: "networkidle" });
@@ -1031,7 +1076,7 @@ async function auditDetailedWalkthroughs(browser, origin, failures) {
     await page.waitForFunction(() =>
       !document.querySelector(".cell-storage-detail astro-island[ssr]"), null, { timeout: 15_000 });
     const storageGroup = storage.getByRole("group", {
-      name: "Select one of two hypercubes with arrow keys",
+      name: "Select one of the two cells with the arrow keys",
     });
     const storageCellTwo = storageGroup.getByRole("button").nth(1);
     await storageCellTwo.click();
@@ -1083,6 +1128,42 @@ async function auditDetailedWalkthroughs(browser, origin, failures) {
   }
 }
 
+async function auditPhoneCertificatePage(browser, origin, failures) {
+  const route = `${base}/documents/math/sos-certificates/`;
+  const width = 320;
+  const context = await browser.newContext({ viewport: { width, height: 844 } });
+  const page = await context.newPage();
+  try {
+    const response = await page.goto(`${origin}${route}`, { waitUntil: "networkidle" });
+    if (!response?.ok()) throw new Error(`phone certificate route returned ${response?.status() ?? "no response"}`);
+
+    const menu = page.locator("starlight-menu-button button");
+    const expanded = (value) => page.waitForFunction((wanted) =>
+      document.querySelector("starlight-menu-button button").getAttribute("aria-expanded") === wanted, value, { timeout: 5_000 });
+    await menu.click();
+    await expanded("true");
+    await page.keyboard.press("Escape");
+    await expanded("false");
+
+    const certificate = page.getByRole("figure", { name: "Certificate calculator" });
+    await certificate.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() =>
+      !document.querySelector("astro-island[ssr]:has(figure.certificate-chooser)"), null, { timeout: 15_000 });
+    for (const tab of await certificate.getByRole("tab").all()) {
+      await tab.click();
+      await page.waitForFunction(() => [...document.querySelectorAll(".certificate-formula__row")]
+        .every((row) => row.hasAttribute("data-formula-fitted")), null, { timeout: 5_000 });
+      const clipped = await certificate.locator(".certificate-formula__row").evaluateAll((rows) =>
+        rows.filter((row) => row.scrollWidth > row.clientWidth + 1).map((row) => row.textContent.slice(0, 80)));
+      if (clipped.length) throw new Error(`certificate formula needs sideways scrolling: ${JSON.stringify(clipped)}`);
+    }
+  } catch (error) {
+    failures.push({ width, route, type: "phone-certificate-page", selector: "starlight-menu-button, .certificate-chooser", context: error.message });
+  } finally {
+    await context.close();
+  }
+}
+
 async function auditMobileStorageAnnotations(browser, origin, failures) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
@@ -1092,8 +1173,8 @@ async function auditMobileStorageAnnotations(browser, origin, failures) {
 
   try {
     for (const route of [
-      `${base}/documents/math/gridding-and-degree/`,
       `${base}/documents/math/bernstein-polynomial/`,
+      `${base}/documents/reference/pdbase/storage-inspection/`,
     ]) {
       state.route = route;
       const response = await page.goto(`${origin}${route}`, { waitUntil: "networkidle" });
@@ -1135,18 +1216,13 @@ async function auditRhodiffEditor(browser, origin, failures) {
     "row 3: (2, -3)",
     "row 4: (2, 5)",
   ];
-  const expectedFirstCommit = [
+  const expectedEdit = [
     "row 1: (-2, -3)",
     "row 2: (-2, 5)",
     "row 3: (2, -3)",
     "row 4: (2, 5)",
   ];
-  const expectedSecondCommit = [
-    "row 1: (-4, -3)",
-    "row 2: (-4, 5)",
-    "row 3: (4, -3)",
-    "row 4: (4, 5)",
-  ];
+  const expectedFixed = ["row 1: (1, -3)", "row 2: (1, 5)"];
   const sameRows = (actual, expected) =>
     actual.length === expected.length &&
     actual.every((row, index) => row === expected[index]);
@@ -1165,14 +1241,13 @@ async function auditRhodiffEditor(browser, origin, failures) {
       const response = await page.goto(`${origin}${route}`, { waitUntil: "networkidle" });
       if (!response?.ok()) throw new Error(`rhodiff returned ${response?.status() ?? "no response"}`);
 
-      const bounds = page.getByLabel("Rate bounds (one lower upper row per axis)");
-      const columns = page.getByLabel("Coefficient columns per cell");
-      const figure = page.locator("figure.manual-explorer").filter({ has: bounds });
+      const bounds = page.getByLabel("Rate bounds, one lower upper row per parameter");
+      const figure = page.locator("figure.rate-explorer").filter({ has: bounds });
       const island = page.locator("astro-island").filter({ has: figure });
       await page.waitForFunction(
         () => {
           const candidate = [...document.querySelectorAll("astro-island")]
-            .find((item) => item.querySelector("figure.manual-explorer textarea"));
+            .find((item) => item.querySelector("figure.rate-explorer input"));
           return Boolean(candidate && !candidate.hasAttribute("ssr"));
         },
         null,
@@ -1184,74 +1259,38 @@ async function auditRhodiffEditor(browser, origin, failures) {
         throw new Error("RateVertexExplorer was not eagerly hydrated with client:load");
       }
 
-      const update = figure.getByRole("button", { name: "Update vertices", exact: true });
-      const status = figure.getByRole("status");
       const alert = figure.getByRole("alert");
+      const vertices = figure.locator(".rate-box__vertex");
       const rows = async () => (await figure.locator(".vertex-list code").allTextContents())
         .map((row) => row.trim());
+      const expectRows = async (expected, step) => {
+        if (!sameRows(await rows(), expected) ||
+            await vertices.count() !== expected.length ||
+            (await alert.textContent())?.trim() ||
+            await bounds.getAttribute("aria-invalid") !== "false") {
+          throw new Error(`${step}: rows, drawn vertices, and error state disagree: ${JSON.stringify(await rows())}`);
+        }
+      };
 
+      await expectRows(expectedInitial, "initial bounds");
       await bounds.fill("-2 2; -3 5");
-      if (await bounds.inputValue() !== "-2 2; -3 5") {
-        throw new Error("valid bounds draft did not remain visible before Update");
-      }
-      if (!sameRows(await rows(), expectedInitial)) {
-        throw new Error(`valid draft changed committed rows before Update: ${JSON.stringify(await rows())}`);
-      }
-      await update.click();
-      if (!sameRows(await rows(), expectedFirstCommit)) {
-        throw new Error(`first committed row order is wrong: ${JSON.stringify(await rows())}`);
-      }
-      if ((await status.textContent())?.trim() !== "Updated to 4 rate rows and 4 coefficient columns." ||
-          (await alert.textContent())?.trim() ||
-          await bounds.getAttribute("aria-invalid") !== "false" ||
-          await columns.getAttribute("aria-invalid") !== "false") {
-        throw new Error("first valid commit did not expose clean committed status");
-      }
+      await expectRows(expectedEdit, "live edit without brackets");
 
-      await bounds.fill("-2; -3 5");
-      if (await bounds.inputValue() !== "-2; -3 5" ||
-          !sameRows(await rows(), expectedFirstCommit)) {
-        throw new Error("invalid bounds draft did not preserve its text and last valid rows");
-      }
-      await update.click();
-      if (!sameRows(await rows(), expectedFirstCommit) ||
-          (await status.textContent())?.trim() !== "Draft not applied. The last valid rate table remains visible." ||
+      await bounds.fill("[-2; -3 5]");
+      if (await bounds.inputValue() !== "[-2; -3 5]" ||
+          (await rows()).length !== 0 ||
+          await vertices.count() !== 0 ||
           (await alert.textContent())?.trim() !== "Each row needs finite lower and upper bounds with lower ≤ upper." ||
           await bounds.getAttribute("aria-invalid") !== "true") {
-        throw new Error("invalid bounds did not retain the model with accessible bounds error");
+        throw new Error("invalid bounds must keep the typed text, report an error, and show no stale rows");
       }
 
-      await bounds.fill("-4 4; -3 5");
-      await update.click();
-      if (!sameRows(await rows(), expectedSecondCommit) ||
-          (await alert.textContent())?.trim() ||
-          await bounds.getAttribute("aria-invalid") !== "false") {
-        throw new Error(`corrected bounds did not commit and clear the error: ${JSON.stringify(await rows())}`);
-      }
-
-      await columns.fill("0");
-      if (await columns.inputValue() !== "0" ||
-          !sameRows(await rows(), expectedSecondCommit)) {
-        throw new Error("invalid columns draft did not remain visible over the last model");
-      }
-      await update.click();
-      if (!sameRows(await rows(), expectedSecondCommit) ||
-          (await alert.textContent())?.trim() !== "Coefficient columns must be an integer from 1 to 64." ||
-          (await status.textContent())?.trim() !== "Draft not applied. The last valid rate table remains visible." ||
-          await columns.getAttribute("aria-invalid") !== "true" ||
-          await bounds.getAttribute("aria-invalid") !== "false") {
-        throw new Error("invalid columns did not retain the model with a columns-specific error");
-      }
-
-      await columns.fill("5");
-      await update.click();
-      if ((await figure.locator(".explorer-readout strong").textContent())?.trim() !==
-            "4 rate rows × 5 coefficient columns" ||
-          (await status.textContent())?.trim() !== "Updated to 4 rate rows and 5 coefficient columns." ||
-          (await alert.textContent())?.trim() ||
-          await columns.getAttribute("aria-invalid") !== "false" ||
-          !sameRows(await rows(), expectedSecondCommit)) {
-        throw new Error("corrected columns did not commit the shared four-by-five model");
+      await bounds.fill("[1 1; -3 5]");
+      await expectRows(expectedFixed, "fixed first rate in MATLAB brackets");
+      await vertices.nth(1).click();
+      if (await figure.locator(".vertex-list button").nth(1).getAttribute("aria-pressed") !== "true" ||
+          (await figure.locator(".rate-explorer__formula").textContent())?.trim() !== "1 ∂P/∂ρ₁ + 5 ∂P/∂ρ₂.") {
+        throw new Error("clicking a drawn vertex did not select its stored row");
       }
 
       const geometry = await figure.evaluate((node) => {
@@ -1285,10 +1324,180 @@ async function auditRhodiffEditor(browser, origin, failures) {
     }
     for (const issue of issues) {
       failures.push({
-        selector: "figure.manual-explorer",
+        selector: "figure.rate-explorer",
         ...issue,
       });
     }
+  }
+}
+
+/** Drag one control point vertically and require the point, its value, and the page to follow the rules. */
+async function dragControl(page, handle, dy, { touch = false } = {}) {
+  await handle.scrollIntoViewIfNeeded();
+  await handle.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+  const glyph = handle.locator(".plot-glyph");
+  const read = async () => {
+    const box = await glyph.boundingBox();
+    return {
+      x: box.x + box.width / 2,
+      y: box.y + box.height / 2,
+      value: Number(await handle.getAttribute("aria-valuenow")),
+      scroll: await page.evaluate(() => scrollY),
+    };
+  };
+  const before = await read();
+  let during;
+  if (touch) {
+    const session = await page.context().newCDPSession(page);
+    const send = (type, y) => session.send("Input.dispatchTouchEvent", {
+      type, touchPoints: type === "touchEnd" ? [] : [{ x: before.x, y }],
+    });
+    await send("touchStart", before.y);
+    for (let step = 1; step <= 5; step += 1) await send("touchMove", before.y + dy * step / 5);
+    await page.waitForTimeout(50);
+    during = await read();
+    await send("touchEnd");
+    await session.detach();
+  } else {
+    await page.mouse.move(before.x, before.y);
+    await page.mouse.down();
+    await page.mouse.move(before.x, before.y + dy, { steps: 5 });
+    during = await read();
+    await page.mouse.up();
+  }
+  const label = await handle.getAttribute("aria-label");
+  if (Math.sign(during.value - before.value) !== -Math.sign(dy)) {
+    throw new Error(`${label} did not follow a ${touch ? "touch" : "mouse"} drag: ${JSON.stringify({ before, during })}`);
+  }
+  if (Math.abs(during.y - before.y - dy) > 3 || Math.abs(during.x - before.x) > 1) {
+    throw new Error(`${label} left the pointer: ${JSON.stringify({ before, during, dy })}`);
+  }
+  if (during.scroll !== before.scroll) throw new Error(`dragging ${label} scrolled the page`);
+  return during.value;
+}
+
+async function pressControl(handle, key, direction) {
+  const before = Number(await handle.getAttribute("aria-valuenow"));
+  await handle.focus();
+  await handle.press(key);
+  const after = Number(await handle.getAttribute("aria-valuenow"));
+  if (Math.sign(after - before) !== direction) {
+    throw new Error(`${await handle.getAttribute("aria-label")} ignored ${key}: ${before} to ${after}`);
+  }
+  return after;
+}
+
+/** Operate the primer figures and the draggable reference plots with mouse, touch, and keyboard. */
+async function auditPrimerAndPlots(browser, origin, failures) {
+  for (const { touch, ...viewport } of [
+    { width: 1440, height: 900, touch: false },
+    { width: 390, height: 844, touch: true },
+  ]) {
+    const context = await browser.newContext({ viewport, hasTouch: touch });
+    const page = await context.newPage();
+    const issues = [];
+    const state = { route: "", width: viewport.width };
+    attachProductionSignals(page, origin, issues, state);
+    const open = async (route) => {
+      state.route = `${base}/${route}`;
+      const response = await page.goto(`${origin}${state.route}`, { waitUntil: "networkidle" });
+      if (!response?.ok()) throw new Error(`plot route returned ${response?.status() ?? "no response"}`);
+      await hydrateIslands(page);
+    };
+    const expect = (condition, message) => {
+      if (!condition) throw new Error(message);
+    };
+
+    try {
+      await open("documents/math/primer/");
+      const figures = page.locator("figure.primer-figure");
+      expect(await figures.count() === 4 && await page.locator("svg.primer-grid").count() === 1,
+        "the primer must show four interactive figures and the grid drawing");
+      const [sampling, weights, lab, shared] = [0, 1, 2, 3].map((index) => figures.nth(index));
+
+      for (const [count, violated] of [["3", "2 of 2"], ["9", "8 of 8"]]) {
+        await sampling.getByRole("slider").fill(count);
+        const readout = await sampling.getByRole("status").innerText();
+        expect(readout.includes(violated), `sampling with ${count} points must report ${violated}: ${readout}`);
+      }
+
+      const points = weights.getByRole("slider");
+      expect(await points.count() === 2, "the weight figure needs one movable point in each plot");
+      expect(await pressControl(points.first(), "ArrowRight", 1) === 0.26, "one arrow key must move the point by 0.01");
+      expect(await points.nth(1).getAttribute("aria-valuenow") === "0.26", "both weight plots must share one point");
+      const canvas = weights.locator("svg.bernstein-plot__canvas").first();
+      await canvas.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+      const plotBox = await canvas.boundingBox();
+      await page.mouse.click(plotBox.x + plotBox.width / 2, plotBox.y + plotBox.height / 2);
+      const clicked = await points.evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute("aria-valuenow"))));
+      expect(clicked[0] === clicked[1] && Math.abs(clicked[0] - 0.5) < 0.12, `a click must move both points: ${clicked}`);
+      const markerX = await points.first().locator(".plot-marker__dot").evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.left + rect.width / 2;
+      });
+      expect(Math.abs(markerX - plotBox.x - plotBox.width / 2) <= 2, "the point must land under the pointer");
+
+      const verdict = lab.locator("[data-verdict]");
+      const expectVerdict = async (name, step) => expect(
+        await verdict.getAttribute("data-verdict") === name, `${step} must be ${name}: ${await verdict.innerText()}`);
+      const press = (name) => lab.getByRole("button", { name, exact: true }).click();
+      const middle = lab.getByRole("slider", { name: /^S\[1\]/ });
+      await expectVerdict("inconclusive", "the starting row");
+      await press("Elevate");
+      await expectVerdict("proved", "one elevation");
+      expect(await lab.getByRole("slider").count() === 4, "elevation must add one coefficient");
+      await press("Reset");
+      await press("Split the cell");
+      await expectVerdict("proved", "one split");
+      expect(await lab.getByRole("slider").count() === 6, "a split must give two rows of three coefficients");
+      await press("Reset");
+      await dragControl(page, middle, -80, { touch });
+      await expectVerdict("proved", "a middle coefficient dragged above zero");
+      await press("Reset");
+      await pressControl(middle, "ArrowUp", 1);
+      await pressControl(middle, "ArrowDown", -1);
+
+      expect(await shared.getByRole("slider").count() === 6, "the C0 spline needs five free values and the knot slider");
+      const freeNumbers = () => shared.locator("dl > div").first().locator("dd").first().innerText();
+      expect(await freeNumbers() === "5", "a C0 spline of two quadratics has five free numbers");
+      const sharedValue = await dragControl(page, shared.getByRole("slider", { name: /shared by both cells/ }), 30, { touch });
+      expect((await shared.locator("dl").innerText()).includes(`${sharedValue}`), "the readout must follow the shared value");
+      // The screen-reader copy follows after half a second of rest.
+      await shared.getByRole("status").filter({ hasText: `${sharedValue}` }).waitFor({ state: "attached", timeout: 3000 });
+      await shared.getByRole("button", { name: /^C¹/ }).click();
+      expect(await freeNumbers() === "4" && await shared.getByRole("slider").count() === 5,
+        "matching the slopes must remove one free number and its handle");
+      await shared.getByRole("button", { name: "Reset", exact: true }).click();
+      expect(await freeNumbers() === "5", "reset must restore the C0 spline");
+
+      await open("documents/reference/pdmat/elevate/");
+      const elevation = page.locator("figure.elevation-explorer");
+      expect(await elevation.getByRole("slider").count() === 4, "elevation needs three draggable coefficients and one increment");
+      const dragged = await dragControl(page, elevation.getByRole("slider", { name: /^C\[1\]/ }), -30, { touch });
+      expect((await elevation.getByRole("textbox").inputValue()).split(",").map(Number)[1] === dragged,
+        "the coefficient field must follow the dragged point");
+
+      await open("documents/reference/pdmat/evaluate/");
+      const evaluation = page.getByRole("region", { name: "One-dimensional evaluation case" });
+      const coefficient = evaluation.getByRole("slider", { name: /^C\[1\]/ });
+      const point = evaluation.getByRole("slider", { name: /^Evaluation point/ });
+      expect(await evaluation.getByRole("slider").count() === 5, "evaluation needs one point and four coefficients");
+      const moved = await dragControl(page, coefficient, 30, { touch });
+      expect((await evaluation.locator("tbody tr").nth(1).locator("td").nth(1).innerText()) === `${Number(moved.toFixed(4))}`,
+        "the weight table must follow the dragged coefficient");
+      expect(await pressControl(point, "ArrowLeft", -1) === 0.49, "the arrow keys must move the evaluation point");
+      expect((await evaluation.locator("output").innerText()).startsWith("A(0.49)"), "the value must follow the evaluation point");
+    } catch (error) {
+      issues.push({
+        type: "plot-interaction-regression",
+        route: state.route,
+        width: state.width,
+        context: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      await context.close();
+    }
+    for (const issue of issues) failures.push({ selector: "primer-and-plots", ...issue });
   }
 }
 
@@ -1376,11 +1585,12 @@ const allRoutes = builtFiles
   .sort();
 const requiredSparseRoutes = [
   `${base}/citing/`,
+  `${base}/documents/math/primer/`,
   `${base}/documents/math/finite-certificates/sparseputinar/`,
   `${base}/documents/reference/pdlmi/usespput/`,
 ];
 if (!requiredSparseRoutes.every((route) => allRoutes.includes(route))) {
-  throw new Error(`Built output is missing a required SparsePutinar or citing route: ${requiredSparseRoutes.filter((route) => !allRoutes.includes(route)).join(", ")}`);
+  throw new Error(`Built output is missing a required primer, SparsePutinar, or citing route: ${requiredSparseRoutes.filter((route) => !allRoutes.includes(route)).join(", ")}`);
 }
 const routes = selectRoutes(allRoutes);
 const viewports = selectedViewports();
@@ -1392,7 +1602,7 @@ let primaryError;
 const failures = [];
 
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL });
   const page = await browser.newPage();
   let currentRoute = "";
   let currentWidth = 0;
@@ -1588,8 +1798,10 @@ try {
   }
   await auditWelcomeRoot(browser, origin, failures);
   await auditDetailedWalkthroughs(browser, origin, failures);
+  await auditPhoneCertificatePage(browser, origin, failures);
   await auditMobileStorageAnnotations(browser, origin, failures);
   await auditRhodiffEditor(browser, origin, failures);
+  await auditPrimerAndPlots(browser, origin, failures);
   await auditHeaderLayout(browser, origin, failures);
 } catch (error) {
   primaryError = error;

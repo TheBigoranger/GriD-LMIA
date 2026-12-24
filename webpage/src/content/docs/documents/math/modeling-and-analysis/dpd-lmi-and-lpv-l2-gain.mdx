@@ -1,6 +1,6 @@
 ---
 title: DPD-LMI And LPV L2-Gain Model
-description: Build the canonical LPV induced-L2-gain analysis problem from the plant model to a bounded-real DPD-LMI.
+description: What a differentiable parameter-dependent LMI is, how it bounds the gain of a parameter-varying system, and a complete MATLAB listing.
 ---
 
 import JourneyCurve from "../../../../../components/JourneyCurve.astro";
@@ -10,16 +10,42 @@ import Term from "../../../../../components/Term.astro";
 <nav class="manual-trail">
   <a href="/GriD-LMIA/documents/">Documents</a>
   <span>/</span>
-  <a href="/GriD-LMIA/documents/#modeling-and-analysis">Modeling And Analysis</a>
+  <a href="/GriD-LMIA/documents/#learn">Learn</a>
   <span>/</span>
   <span>DPD-LMI And LPV L2-Gain Model</span>
 </nav>
 
-This page fixes the model and symbols used throughout the manual. Subsequent
-pages carry the same problem through rate reduction, cell coordinates,
-Bernstein residual assembly, a finite certificate, and YALMIP.
+Which matrix inequality bounds the gain of a system whose matrices depend on a
+measured parameter, and how do we write it in MATLAB?
 
-A <Term id="lmi" definition /> constrains an affine symmetric matrix expression. A <Term id="pd-lmi" definition /> lets its data and decisions vary with a scheduling parameter. A <Term id="dpd-lmi" definition /> also contains derivative and scheduling-rate terms. A <Term id="lpv" definition /> model provides a standard application for this structure.
+A <Term id="lmi" definition /> requires an affine symmetric matrix expression to be
+semidefinite. In a <Term id="pd-lmi" definition />, the data and the unknowns
+are functions of a parameter, and the inequality must hold at every parameter
+value. A <Term id="dpd-lmi" definition /> also contains the derivative of an
+unknown, multiplied by the rate of the parameter. Such inequalities arise for a
+<Term id="lpv" definition /> system.
+
+## One Scalar Inequality First
+
+Take $\dot x=-a(\rho)x$ with $a=1+\rho$, a running cost $q(\rho)x^2$ with
+$q=1+4\rho(1-\rho)$, a parameter $\rho\in[0,1]$, and a slow rate
+$|\dot\rho|\le0.1$. The function $V=P(\rho)x^2$ bounds the cost if
+
+$$
+\dot\rho\,P'(\rho)-2a(\rho)P(\rho)+q(\rho)\le0
+$$
+
+for all $\rho\in[0,1]$ and all $\dot\rho\in[-0.1,0.1]$.
+
+Try the function $P$ that has the values $0.7$, $0.8$, $0.35$ at
+$\rho=0,0.5,1$ and straight segments between them. At $\rho=0.25$ we have
+$P=0.75$, $P'=0.2$, $a=1.25$, and $q=1.75$. With $\dot\rho=0.1$ the left side is
+$0.02-1.875+1.75=-0.105$, so the inequality holds at this one point.
+
+Two things keep this from being an ordinary LMI: the unknown $P$ is a function,
+and there are infinitely many points to check. The
+[beginner's page](/GriD-LMIA/documents/math/primer/) removes both obstacles by
+hand for this example, and the package does the same for matrices in five stages.
 
 <JourneyCurve />
 
@@ -32,42 +58,29 @@ $$
 \dot x(t)
 &=A(\vect\rho(t))x(t)+B(\vect\rho(t))w(t),\\
 z(t)
-&=C(\vect\rho(t))x(t)+D(\vect\rho(t))w(t).
+&=C(\vect\rho(t))x(t)+D(\vect\rho(t))w(t),
 \end{aligned}
 $$
 
-where $x(t)\in\mathbb R^{n_x}$ is the plant state, $w(t)\in\mathbb R^{n_w}$ is the
-disturbance, and $z(t)\in\mathbb R^{n_z}$ is the performance output. The scheduling vector and rate satisfy
+with state $x(t)\in\mathbb R^{n_x}$, disturbance $w(t)\in\mathbb R^{n_w}$, and
+performance output $z(t)\in\mathbb R^{n_z}$. The parameter vector and its rate
+stay in known boxes:
 
 $$
-\vect\rho(t)\in\mathcal P,\qquad
-\dot{\vect\rho}(t)\in\mathcal R,
+\begin{aligned}
+\vect\rho(t)\in\mathcal P&=\prod_{s=1}^{\ell}[\underline\rho_s,\overline\rho_s],\\
+\dot{\vect\rho}(t)\in\mathcal R&=\prod_{s=1}^{\ell}[\underline{\dot\rho}_s,\overline{\dot\rho}_s].
+\end{aligned}
 $$
 
-with parameter and rate boxes
-
-$$
-\mathcal P=\prod_{s=1}^{\ell}[\underline\rho_s,\overline\rho_s],
-\qquad
-\mathcal R=\prod_{s=1}^{\ell}[\underline{\dot\rho}_s,\overline{\dot\rho}_s].
-$$
-
-The zero-state induced-$L_2$ gain is the infimum of the $\gamma>0$ with
-$\lVert z\rVert_2\le\gamma\lVert w\rVert_2$ for every $w\in L_2$ and every
-scheduling trajectory with $(\vect\rho(t),\dot{\vect\rho}(t))\in\mathcal P\times\mathcal R$.
-The conditions below certify the strict bound
-$\lVert z\rVert_2<\gamma\lVert w\rVert_2$ for every nonzero $w$.
+The induced $L_2$ gain is the smallest $\gamma$ with
+$\lVert z\rVert_2\le\gamma\lVert w\rVert_2$ for the zero initial state, every
+$w\in L_2$, and every admissible parameter trajectory. We look for an upper
+bound on it that is as small as possible.
 
 ## Bounded-Real DPD-LMI
 
-Choose a differentiable symmetric matrix $P(\vect\rho)$. A standard
-sufficient analysis condition is
-
-$$
-P(\vect\rho)\succ0
-$$
-
-and
+Suppose a symmetric matrix function $P$ satisfies $P(\vect\rho)\succ0$ and
 
 $$
 \Biggl[\begin{matrix}
@@ -77,24 +90,27 @@ C & D & -\gamma I_{n_z}
 \end{matrix}\Biggr]\prec0
 $$
 
-for every
-$(\vect\rho,\dot{\vect\rho})\in\mathcal P\times\mathcal R$, where
+for every $(\vect\rho,\dot{\vect\rho})\in\mathcal P\times\mathcal R$. Then
+$\lVert z\rVert_2<\gamma\lVert w\rVert_2$ for the zero initial state and every nonzero
+$w\in L_2$. Here
 
 $$
 \begin{aligned}
+\operatorname{He}(X)&=X+X^\top,\\
 \dot P(\vect\rho,\dot{\vect\rho})
-&=\sum_{s=1}^{\ell}\dot\rho_s\frac{\partial P}{\partial\rho_s}(\vect\rho),\\
-\operatorname{He}(X)&=X+X^\top.
+&=\sum_{s=1}^{\ell}\dot\rho_s\frac{\partial P}{\partial\rho_s}(\vect\rho).
 \end{aligned}
 $$
 
-The strict signs describe the mathematical analysis condition. The numerical
-model encodes every chosen $\varepsilon I$ margin explicitly.
+This is the bounded-real lemma with a $P$ that depends on the parameter. The scalar
+example has the same three ingredients: a derivative term, a product of known
+data and the unknown, and a known term. At one fixed pair of parameter and rate,
+the condition is an ordinary LMI in $P$, its slopes, and $\gamma$.
 
 ## General DPD-LMI Template
 
-The same workflow applies to residuals affine in general decision functions
-$y_k(\vect\rho)$ and their partial derivatives:
+The package accepts every residual that is affine in the unknown functions
+$y_k(\vect\rho)$ and in their partial derivatives:
 
 $$
 \begin{aligned}
@@ -105,66 +121,102 @@ $$
 \end{aligned}
 $$
 
-The package supports affine decision expressions. Products nonlinear in
-decision data, including decision-by-decision and decision-by-rate products,
-are rejected.
+The formula is written for scalar unknowns, and matrix unknowns work entry by
+entry. A product of two unknowns, or of an unknown and a rate term of another unknown, is
+nonlinear and raises an error.
 
 ## From Analysis Residual To Positive Target
 
-A comparison such as `residual <= 0` stores the original cell-wise residual
-$\mathcal F^{(\vect c)}$ and normalizes its sign to a positive target
+The certificates are stated for functions that must be positive semidefinite.
+For a comparison `residual <= 0`, the package therefore flips the sign on each
+cell $\vect c$ and works with the target
 
 $$
-S^{(\vect c)}=-\mathcal F^{(\vect c)}\succ0.
+S^{(\vect c)}=-\mathcal F^{(\vect c)}\succeq0.
 $$
 
-The package assembles the original relation as non-strict constraints and adds
-exactly the explicit
-$S^{(\vect c)}-\varepsilon I\succeq0$ margin required for strictness.
+The comparison is non-strict, and the package adds no margin to it. For a
+strict inequality, write the margin yourself, for example
+`residual <= -epsilon*eye(n)`.
 
 ## Modeling Path In MATLAB
 
-```matlab
-% Assumed defined earlier: grid, the sizes n, nw, nz, the margin epsilon,
-% rateBounds, the degree row mVector, the plant data A, B, C, D as pdmat
-% objects on grid, and the options from sdpsettings.
-yalmip('clear')
+This listing is complete. It bounds the gain of a system with two states, two
+disturbances, and two outputs, where $\rho\in[0,1]$ and $\dot\rho\in[-1,1]$. The
+unknown $P$ is a $2\times2$ matrix function that is linear in $\rho$.
 
-P = pdvar(n, grid, "symmetric", Degree=mVector);
-gamma = pdvar(1, grid, Degree=0);
+```matlab
+yalmip('clear')
+grid = [0 1];
+rateBounds = [-1 1];
+epsilon = 1e-6;
+
+A = pdmat(grid, @(rho) [-1 0.5; -1 -2] + rho*[-1.3 -20; 2 -10], Degree=1);
+B = pdmat(grid, @(rho) [1 -4; -1 -1] + rho*[2.2 0.5; -6 -5], Degree=1);
+C = eye(2);
+D = zeros(2);
+
+P = pdvar(2, grid, "symmetric", Degree=1);
+gamma = pdvar(1, grid, Degree=0);    % an unknown constant function
 Pdot = rhodiff(P, rateBounds);
 
 residual = [ ...
-    Pdot + P*A + A'*P, P*B, C'; ...
-    B'*P,              -gamma*eye(nw), D'; ...
-    C,                 D,              -gamma*eye(nz)];
+    Pdot + P*A + A'*P, P*B,           C'; ...
+    B'*P,              -gamma*eye(2), D'; ...
+    C,                 D,             -gamma*eye(2)];
 
-positive = P >= epsilon*eye(n);
-L = residual <= -epsilon*eye(n + nw + nz);
+positive = P >= epsilon*eye(2);
+L = residual <= -epsilon*eye(6);
 
-diagnostics = optimize([positive; L], gamma.LocalValues{1}{1}, options);
+objective = gamma.LocalValues{1}{1};  % its only YALMIP variable
+options = sdpsettings('verbose', 0);
+constraints = [positive.toYalmip(), L.toYalmip()];
+diagnostics = optimize(constraints, objective, options);
 assert(diagnostics.problem == 0, diagnostics.info)
+gammaValue = value(objective)
 Psol = value(P);
 ```
 
-`pdlmi` assembles constraints. The caller selects the solver and makes the
-`optimize` call. Retain an optimized $\gamma$ only after
-`diagnostics.problem == 0`.
+```text
+gammaValue =
+    6.7991
+```
+
+MOSEK, SDPT3, and SeDuMi agree on these digits. `Psol` is a `pdmat`, so
+`Psol.evaluate(0.3)` returns the solved matrix at $\rho=0.3$.
+
+The object `L` uses the Direct certificate. A stronger certificate may prove a
+smaller bound for the same model, and one step of Pólya elevation does so here:
+
+```matlab
+selected = L.usePolya(1);
+constraints = [positive.toYalmip(), selected.toYalmip()];
+diagnostics = optimize(constraints, objective, options);
+assert(diagnostics.problem == 0, diagnostics.info)
+gammaPolya = value(objective)
+```
+
+```text
+gammaPolya =
+    6.5748
+```
 
 <ExportSolveFlow />
 
 ## What Comes Next
 
-The rate dependence above is affine, so the entire rate box reduces exactly to
-its vertices. Parameter dependence remains continuous and requires a separate
-finite sufficient certificate after gridding and Bernstein assembly.
+The rate enters the residual affinely, so checking the ends of each rate
+interval is exact. The parameter itself needs more work: cut its box into cells,
+write every function in Bernstein form, and choose a certificate. The next page
+starts with the [cells](/GriD-LMIA/documents/math/gridding-and-degree/).
 
 ## Limitations
 
-This is a sufficient analysis condition for box-bounded scheduling parameters
-and rates. The modeler supplies the grid, $\varepsilon$, solver, and certificate
-order. Controller synthesis requires a separate formulation. A nonzero solver
-status remains inconclusive about feasibility of the continuous LPV problem.
+The condition is sufficient, so the true gain may be smaller than the computed
+bound. Accept a value of $\gamma$ only when `diagnostics.problem == 0`, because
+any other status does not settle the question about the original system. Parameters
+and rates must lie in boxes. The condition does not cover controller synthesis, which
+needs its own formulation.
 
 ## Further Reading
 
@@ -173,7 +225,8 @@ status remains inconclusive about feasibility of the continuous LPV problem.
 
 ## See Also
 
-[Next: Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/) ·
+[Previous: Splines And Bernstein Polynomials From Scratch](/GriD-LMIA/documents/math/primer/) ·
+[Next: Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/) ·
 [Notation](/GriD-LMIA/documents/math/notation/#residual-and-positive-target) ·
 [`pdvar` constructor](/GriD-LMIA/documents/reference/pdvar/constructor/) ·
 [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) ·

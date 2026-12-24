@@ -29,9 +29,11 @@
   --diagram-input: #93c5fd;
   --diagram-second: #fdba74;
   --diagram-result: #5eead4;
+  --diagram-warning: #fca5a5;
   --sl-color-accent-low: #172554;
   --sl-color-accent: #60a5fa;
   --sl-color-accent-high: #dbeafe;
+  --sl-color-text-accent: #93c5fd;
   --sl-color-bg-sidebar: #0f172a;
   --home-canvas: #08111f;
   --home-panel: rgb(15 23 42 / 0.78);
@@ -143,76 +145,6 @@
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 8px;
   padding: 0.15rem 0.4rem;
-}
-
-/* Keep the example catalog in four desktop columns and reflow narrow content. */
-.example-catalog {
-  container: example-catalog / inline-size;
-  min-width: 0;
-  max-width: 100%;
-}
-
-@container example-catalog (max-width: 44rem) {
-  .example-catalog table {
-    display: block;
-    width: 100%;
-    overflow: visible;
-  }
-
-  .example-catalog thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  .example-catalog tbody {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .example-catalog tbody tr {
-    display: block;
-    min-width: 0;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: 8px;
-  }
-
-  .example-catalog tbody td {
-    display: block;
-    width: auto;
-    padding: 0.6rem 0;
-    overflow-wrap: anywhere;
-    text-align: start;
-  }
-
-  .example-catalog tbody td:last-child {
-    border-bottom: 0;
-  }
-
-  .example-catalog tbody td::before {
-    display: block;
-    margin-block-end: 0.25rem;
-    color: var(--sl-color-gray-2);
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-
-  .example-catalog tbody td:nth-child(1)::before { content: "Script and source"; }
-  .example-catalog tbody td:nth-child(2)::before { content: "Default certificate setting"; }
-  .example-catalog tbody td:nth-child(3)::before { content: "Expected outcome"; }
-  .example-catalog tbody td:nth-child(4)::before { content: "Primary tunables"; }
-
-  .example-catalog code {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
 }
 
 .portal-kicker {
@@ -736,8 +668,7 @@
 .interactive-figure button:focus-visible,
 .interactive-figure input:focus-visible,
 .interactive-figure textarea:focus-visible,
-.interactive-figure select:focus-visible,
-.interactive-plot:focus-visible {
+.interactive-figure select:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--sl-color-accent) 65%, transparent);
   outline-offset: 2px;
 }
@@ -756,10 +687,8 @@
 .explorer-controls label { color: var(--sl-color-gray-2); font-size: 0.82rem; font-weight: 750; }
 .explorer-controls input,
 .explorer-controls textarea,
-.explorer-controls select,
-.tensor-selectors select { box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid var(--diagram-border); border-radius: 7px; padding: 0.48rem 0.55rem; color: var(--sl-color-text); background: var(--sl-color-bg); }
-.explorer-controls button,
-.certificate-shape-controls button { width: fit-content; border: 1px solid var(--sl-color-accent); border-radius: 7px; padding: 0.48rem 0.7rem; color: var(--sl-color-text-accent); background: var(--sl-color-accent-low); cursor: pointer; font-weight: 750; }
+.explorer-controls select { box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid var(--diagram-border); border-radius: 7px; padding: 0.48rem 0.55rem; color: var(--sl-color-text); background: var(--sl-color-bg); }
+.explorer-controls button { width: fit-content; border: 1px solid var(--sl-color-accent); border-radius: 7px; padding: 0.48rem 0.7rem; color: var(--sl-color-text-accent); background: var(--sl-color-accent-low); cursor: pointer; font-weight: 750; }
 .explorer-error { min-height: 1.4em; margin: 0; color: var(--sl-color-red-high); font-size: 0.82rem; }
 .explorer-readout { min-width: 0; border-inline-start: 3px solid var(--diagram-result); padding-inline-start: 0.8rem; }
 .explorer-readout > :first-child { margin-block-start: 0; }
@@ -769,12 +698,6 @@
 .tensor-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 .tensor-counts span { border: 1px solid var(--diagram-border); border-block-start: 3px solid var(--diagram-result); border-radius: 8px; padding: 0.6rem; text-align: center; }
 .tensor-counts strong { display: block; font-size: 1.3rem; }
-.tensor-selectors { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 0.8rem; align-items: center; }
-.certificate-shape-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; padding: 0.65rem; border: 1px solid var(--diagram-border); border-radius: 9px; background: var(--sl-color-bg); }
-.certificate-shape-controls label { display: grid; gap: 0.25rem; min-width: 0; color: var(--sl-color-gray-2); font-size: 0.84rem; }
-.certificate-shape-controls input,
-.certificate-shape-controls select { box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid var(--diagram-border); border-radius: 6px; padding: 0.38rem; color: var(--sl-color-text); background: var(--diagram-surface); }
-.certificate-shape-controls .explorer-error { grid-column: 1 / -1; }
 .certificate-shape-readout { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
 .certificate-shape-readout p { display: grid; align-content: center; min-block-size: 4.25rem; margin: 0; border: 1px solid var(--diagram-border); border-radius: 7px; padding: 0.5rem; font-size: 0.88rem; }
 .certificate-shape-readout strong { display: block; color: var(--sl-color-text); }
@@ -851,57 +774,6 @@
 .cell-grid-panel,
 .cell-coefficient-structure { display: grid; gap: 0.55rem; }
 .cell-grid-panel { justify-items: center; }
-.cell-grid-panel .cell-grid-stage { width: min(100%, 12rem); }
-
-.cell-grid-stage {
-  display: grid;
-  grid-template-columns: 1.3rem minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) 1.3rem;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-/* Keep the horizontal knot labels visually attached to the x-axis. */
-.cell-axis-ticks--x {
-  grid-column: 2;
-  align-self: start;
-  transform: translateY(-0.45rem);
-}
-
-.cell-grid {
-  display: grid;
-  grid-template-columns: minmax(5rem, 1fr);
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 0.3rem;
-  aspect-ratio: 1;
-  border-inline-start: 2px solid var(--sl-color-gray-3);
-  border-block-end: 2px solid var(--sl-color-gray-3);
-  padding: 0 0 0.25rem 0.25rem;
-}
-
-.cell-grid button {
-  box-sizing: border-box;
-  margin: 0;
-  border: 1px solid var(--diagram-border);
-  border-radius: 8px;
-  color: var(--sl-color-text);
-  background: var(--sl-color-bg);
-  cursor: pointer;
-  transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
-}
-
-.cell-grid button.selected {
-  border-color: var(--sl-color-accent);
-  color: var(--sl-color-text-accent);
-  background: var(--sl-color-accent-low);
-  box-shadow: inset 0 0 0 2px var(--sl-color-accent);
-  font-weight: 800;
-}
-
-.cell-axis { color: var(--sl-color-gray-2); font-family: "STIX Two Math", Cambria, serif; font-weight: 750; }
-.cell-axis--y { grid-row: 1; align-self: center; justify-self: center; transform: rotate(-90deg); }
-.cell-axis--x { grid-column: 2; justify-self: center; }
-
 .cell-storage-connector { display: grid; gap: 0.25rem; align-items: center; color: var(--sl-color-text-accent); font-size: 0.7rem; font-weight: 800; text-align: center; }
 .cell-storage-connector i { position: relative; display: block; border-block-start: 2px solid var(--sl-color-accent); }
 .cell-storage-connector i::after { position: absolute; content: ""; inset-block-start: -5px; inset-inline-end: -1px; width: 8px; height: 8px; border-block-start: 2px solid var(--sl-color-accent); border-inline-end: 2px solid var(--sl-color-accent); transform: rotate(45deg); }
@@ -913,6 +785,9 @@
 .certificate-chooser section > * {
   margin: 0;
 }
+
+/* At 320 px the shared 0.85 shrink leaves these formulas a few pixels too wide. */
+@media (max-width: 360px) { .cell-storage-detail .formula-one-line { font-size: 0.9em; } }
 
 .cell-bernstein-formula { min-width: 0; color: var(--sl-color-text); text-align: center; }
 
@@ -1027,10 +902,6 @@
 .portfolio-cta:focus-visible {
   color: white;
   box-shadow: 0 0 0 3px var(--sl-color-accent-low);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cell-grid button { transition: none; }
 }
 
 .coefficient-inputs {
@@ -1184,7 +1055,6 @@
 .evaluate-expression strong { font-family: "STIX Two Math", Cambria, serif; font-size: 1.15rem; }
 .evaluate-expression span { color: var(--sl-color-gray-2); }
 .evaluate-expression output { margin-inline-start: auto; color: var(--sl-color-text-accent); font-weight: 800; }
-.interactive-plot { border-radius: 10px; cursor: crosshair; touch-action: manipulation; }
 .evaluate-tabs { margin-block-end: 0.25rem; }
 .evaluate-explorer [role="tabpanel"] > section { display: grid; gap: 0.75rem; }
 .evaluate-two-dimensional { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; align-items: start; }
@@ -1193,17 +1063,17 @@
 .evaluate-view__heading { display: flex; min-height: 1.6rem; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .evaluate-view__heading button { margin: 0; border: 0; padding: 0.1rem 0.2rem; color: var(--sl-color-text-accent); background: transparent; cursor: pointer; font-size: 0.75rem; font-weight: 750; }
 .evaluate-surface { overflow: hidden; border: 1px solid var(--diagram-border); background: var(--sl-color-bg); }
-.evaluate-surface svg { display: block; width: 100%; height: auto; }
+.evaluate-surface svg { display: block; width: 100%; height: 18rem; user-select: none; }
 .evaluate-surface__cell { pointer-events: none; }
 .evaluate-surface__frame { fill: none; stroke: var(--diagram-border); stroke-width: 1.5; }
 .evaluate-surface__guide { stroke: var(--sl-color-gray-3); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
 .evaluate-surface__marker { fill: var(--sl-color-bg); stroke: var(--diagram-result); stroke-width: 4; pointer-events: none; }
-.evaluate-surface--three-dimensional { cursor: grab; touch-action: none; }
+.evaluate-surface--three-dimensional { cursor: grab; }
 .evaluate-surface--three-dimensional:active { cursor: grabbing; }
 .evaluate-surface-3d__base { fill: var(--sl-color-gray-6); fill-opacity: 0.25; stroke: var(--diagram-border); stroke-width: 1.25; }
 .evaluate-surface-3d__cell { stroke: color-mix(in srgb, var(--diagram-result) 45%, var(--diagram-border)); stroke-width: 0.75; }
 .evaluate-surface-3d__axes line { stroke: var(--sl-color-gray-2); stroke-width: 1.6; }
-.evaluate-surface-3d__axes text { fill: var(--sl-color-gray-2); font-size: 18px; font-weight: 800; }
+.evaluate-surface-3d__axes text { fill: var(--sl-color-gray-2); font-size: 14px; font-weight: 800; }
 .evaluate-surface-3d__selected-guide { stroke: var(--diagram-result); stroke-width: 2.5; stroke-dasharray: 5 4; }
 .evaluate-surface-3d__hint { margin: 0; color: var(--sl-color-gray-3); font-size: 0.72rem; text-align: center; }
 .evaluate-coordinate-controls { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
@@ -1224,7 +1094,10 @@
   margin: 0;
   position: relative;
   display: grid;
+  align-content: center;
+  justify-items: center;
   gap: 0.15rem;
+  text-align: center;
   border: 1px solid var(--diagram-border);
   border-radius: 8px;
   block-size: 5rem;
@@ -1235,8 +1108,7 @@
 }
 
 /* Keep long certificate names inside the common tab column at intermediate desktop widths. */
-.certificate-tabs button strong,
-.certificate-flow-tabs button strong {
+.certificate-tabs button strong {
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 0.9rem;
@@ -1260,23 +1132,6 @@
   box-shadow: inset 0 3px var(--diagram-result);
 }
 
-.certificate-flow { display: grid; justify-items: center; gap: 0.6rem; }
-.certificate-flow__residual { display: grid; box-sizing: border-box; gap: 0.25rem; inline-size: min(calc(100% - 0.25rem), 34rem); padding: 0.75rem 1rem; border: 1px solid var(--diagram-result); border-radius: 10px; color: var(--diagram-result); text-align: center; background: color-mix(in srgb, var(--diagram-result) 8%, transparent); }
-.certificate-flow__residual .katex { color: inherit; }
-.certificate-flow__arrow { color: var(--sl-color-text-accent); font-size: 1.5rem; line-height: 1; }
-.certificate-flow-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; width: calc(100% - 0.25rem); gap: 0.35rem; }
-.certificate-flow-tabs button { display: grid; align-content: center; justify-items: center; gap: 0.2rem; min-width: 0; min-block-size: 5rem; margin: 0; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 0.5rem 0.35rem; color: var(--sl-color-text); text-align: center; background: var(--sl-color-bg); cursor: pointer; }
-.certificate-flow-tabs button code { overflow-wrap: anywhere; color: var(--sl-color-gray-2); font-size: 0.72rem; }
-.certificate-flow-panel__formula { display: grid; min-block-size: 5rem; place-items: center; color: var(--sl-color-text); line-height: 1.05; text-align: center; }
-.certificate-flow-panel__notation { max-width: 100%; padding-block-end: 0.15rem; color: var(--sl-color-gray-2); font-size: 0.92rem; line-height: 1.35; text-align: center; }
-.certificate-flow-panel__notation-rows { display: grid; justify-items: center; gap: 0.15rem; }
-.certificate-flow-panel__notation-rows > span { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.3rem; min-width: 0; max-width: 100%; }
-.certificate-flow-tabs button[aria-selected="true"] { border-color: var(--diagram-result); color: var(--diagram-result); box-shadow: inset 0 3px var(--diagram-result); }
-.certificate-flow-panel { display: grid; box-sizing: border-box; width: calc(100% - 0.25rem); gap: 0.35rem; border-inline-start: 3px solid var(--diagram-result); padding: 0.15rem 0 0.15rem 0.75rem; }
-.certificate-flow-panel > * { min-width: 0; max-width: 100%; margin: 0; }
-.certificate-flow-panel p { margin: 0; color: var(--sl-color-gray-2); }
-.certificate-flow-panel a { width: fit-content; color: var(--sl-color-text-accent); font-size: 0.88rem; font-weight: 750; text-decoration: none; }
-.certificate-flow-panel a:hover { text-decoration: underline; }
 
 .certificate-chooser section {
   margin-block-start: 0.8rem;
@@ -1290,15 +1145,6 @@
 .certificate-formula__row { min-width: 0; }
 .certificate-formula .formula-display { margin: 0; text-align: start; }
 
-.certificate-export {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  align-items: center;
-  color: var(--diagram-result);
-}
-.certificate-export code,
-.certificate-export strong { border: 1px solid var(--diagram-border); border-radius: 7px; padding: 0.35rem 0.5rem; background: var(--sl-color-bg); }
 
 .diagram-frame svg {
   display: block;
@@ -1397,77 +1243,12 @@
   background: color-mix(in srgb, var(--diagram-surface) 82%, var(--sl-color-bg));
 }
 
-.partition-one {
-  display: grid;
-  width: min(100%, 42rem);
-  gap: 0.35rem;
-}
-
-.partition-one__cells {
-  display: grid;
-  min-block-size: 7rem;
-}
-
-.partition-one__cells span,
-.partition-two__cells span {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  border: 1px solid var(--diagram-border);
-  color: var(--sl-color-gray-2);
-  background: var(--sl-color-bg);
-  font-size: 0.82rem;
-}
-
-.partition-one__cells span.is-selected,
-.partition-two__cells span.is-selected {
-  border-color: var(--diagram-result);
-  color: var(--diagram-result);
-  background: color-mix(in srgb, var(--diagram-result) 10%, var(--sl-color-bg));
-  box-shadow: inset 0 0 0 2px var(--diagram-result);
-  font-weight: 800;
-}
-
-.partition-one__axis,
-.partition-two__x {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  color: var(--sl-color-gray-2);
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.partition-one__axis span:nth-child(2),
-.partition-two__x span:nth-child(2) { justify-self: center; }
-.partition-one__axis span:last-child,
-.partition-two__x span:last-child { justify-self: end; }
-
-.partition-two {
-  display: grid;
-  grid-template-columns: auto minmax(12rem, 28rem);
-  grid-template-rows: minmax(12rem, 20rem) auto;
-  width: min(100%, 34rem);
-  gap: 0.35rem;
-}
-
-.partition-two__cells { display: grid; min-width: 0; }
-.partition-two__y {
-  display: flex;
-  grid-row: 1;
-  flex-direction: column;
-  justify-content: space-between;
-  color: var(--sl-color-gray-2);
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-}
-.partition-two__x { grid-column: 2; }
-
 .partition-cube {
-  width: min(100%, 42rem);
-  max-block-size: 25rem;
+  width: 100%;
   border-radius: 8px;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
+  user-select: none;
 }
 
 .partition-cube:active { cursor: grabbing; }
@@ -1758,11 +1539,6 @@
   .grid-partition-controls { grid-template-columns: 1fr; }
   .grid-cell-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-partition-visual { min-block-size: 11rem; padding: 0.65rem; }
-  .partition-two {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: minmax(11rem, 16rem) auto;
-  }
-
   .diagram-panels--three {
     grid-template-columns: 1fr;
   }
@@ -1776,11 +1552,8 @@
 
   .cell-basis-workspace { grid-template-columns: 1fr; }
   .cell-basis-readout { grid-column: auto; }
-  .cell-basis-coordinate-frame { grid-template-columns: 4rem minmax(0, 1fr); }
 
   .cell-coefficient-flow { grid-template-columns: 1fr; }
-
-  .cell-grid { max-width: 20rem; width: 100%; justify-self: center; }
 
   .cell-storage-connector {
     width: auto;
@@ -1811,15 +1584,12 @@
   }
 
   .certificate-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .certificate-flow-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .manual-explorer .diagram-frame__body { grid-template-columns: 1fr; }
-  .certificate-shape-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .certificate-shape-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 390px) {
-  .certificate-tabs,
-  .certificate-flow-tabs { grid-template-columns: 1fr; }
+  .certificate-tabs { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 520px) {
@@ -1837,40 +1607,13 @@
 
   .vertex-list,
   .tensor-counts,
-  .certificate-shape-controls,
   .certificate-shape-readout { grid-template-columns: 1fr; }
-  .tensor-selectors { grid-template-columns: 1fr; }
 
   .contribution-table > div { grid-template-columns: 1fr; gap: 0.2rem; }
 
   .evaluate-expression { display: grid; }
   .evaluate-expression output { margin-inline-start: 0; }
   .cell-basis-tabs { grid-template-columns: minmax(0, 1fr); }
-  .cell-basis-coordinate-frame {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-  .cell-basis-coordinate-frame__title,
-  .cell-basis-axis--vertical,
-  .cell-basis-coordinate-frame .cell-basis-term-grid,
-  .cell-basis-axis--horizontal,
-  .cell-basis-coordinate-frame__storage {
-    grid-column: 1;
-    grid-row: auto;
-  }
-  .cell-basis-axis--vertical {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    height: auto;
-  }
-  .cell-basis-axis--vertical input {
-    width: 100%;
-    height: auto;
-    min-height: auto;
-    direction: ltr;
-    writing-mode: horizontal-tb;
-  }
-  .cell-basis-term-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cell-basis-readout p { display: grid; justify-items: start; gap: 0.2rem; }
   .decision-handles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1959,95 +1702,58 @@
     flex-direction: column;
     flex-wrap: nowrap;
   }
-
-  .cell-coeffs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
-.plan-controls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem 0.8rem;
-  align-items: end;
-}
-
-.plan-controls label {
-  display: grid;
-  gap: 0.25rem;
-  min-width: 0;
-  font-weight: 700;
-}
-
-.plan-controls input,
-.plan-controls select {
-  width: 100%;
-  min-width: 0;
-}
-
-.plan-controls button,
-.plan-controls .explorer-error {
-  grid-column: 1 / -1;
-}
-
-.plan-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-
-.plan-summary p,
-.plan-entry,
-.gram-plan-block {
-  margin: 0;
-  border: 1px solid var(--diagram-border);
-  border-radius: 10px;
-  padding: 0.65rem;
-  background: var(--diagram-surface);
-  overflow-wrap: anywhere;
-}
-
-.plan-entry-grid,
-.gram-plan-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-  max-width: 100%;
-}
-
-.plan-entry {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
-  gap: 0.4rem;
-  align-items: center;
-}
-
-.plan-entry code {
-  min-width: 0;
-  white-space: normal;
-}
-
-.gram-plan-block h4 {
-  margin-block: 0 0.4rem;
-}
-
-.gram-plan-block ul {
-  margin-block-end: 0;
-  padding-inline-start: 1.2rem;
-}
-
-@media (max-width: 44rem) {
-  .plan-controls,
-  .plan-summary,
-  .plan-entry-grid,
-  .gram-plan-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .plan-entry {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+/* Certificate and plan explorers: fields, label picker, Gram matrices */
+.explorer-stack > *, .explorer-stack > * > * { min-width: 0; }
+.explorer-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: 0.65rem 0.8rem; align-items: start; margin: 0; }
+.explorer-field { display: grid; align-content: start; gap: 0.25rem; min-width: 0; margin: 0 !important; font-size: 0.84rem; }
+.explorer-field :is(label, span:first-child) { margin: 0; color: var(--sl-color-text); font-weight: 700; }
+.explorer-field :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 2.5rem; margin: 0; border: 1px solid var(--sl-color-gray-3); border-radius: 7px; padding: 0.4rem 0.55rem; color: var(--sl-color-text); background: var(--sl-color-bg); }
+.explorer-field [aria-invalid="true"] { border: 2px solid var(--diagram-warning); }
+.explorer-field__hint { margin: 0; color: var(--sl-color-gray-2); font-size: 0.78rem; line-height: 1.35; }
+.explorer-field__error { margin: 0; color: var(--diagram-warning); font-size: 0.82rem; font-weight: 650; line-height: 1.35; }
+.explorer-pending { margin: 0; border: 1px dashed var(--diagram-border); border-radius: 8px; padding: 0.8rem; color: var(--sl-color-gray-2); }
+.label-picker { min-width: 0; margin: 0; border: 0; padding: 0; }
+.label-picker legend { padding: 0; margin-block-end: 0.35rem; color: var(--sl-color-text); font-size: 0.84rem; font-weight: 700; }
+.label-picker__grid { display: grid; grid-template-columns: repeat(var(--label-columns), minmax(0, 3rem)); gap: 0.25rem; margin: 0; }
+.label-picker__grid label { position: relative; display: grid; place-items: center; min-height: 2.5rem; margin: 0; border: 1px solid var(--diagram-border); border-radius: 6px; background: var(--sl-color-bg); cursor: pointer; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.label-picker__grid input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.label-picker__grid span { margin: 0; }
+.label-picker__grid label:has(:checked) { border-color: var(--sl-color-text); box-shadow: inset 0 0 0 2px var(--sl-color-text); font-weight: 800; }
+.label-picker__grid label:has(:focus-visible) { outline: 3px solid var(--sl-color-accent); outline-offset: 2px; }
+.gram-identity { display: grid; gap: 0.3rem; margin: 0; border-inline-start: 3px solid var(--diagram-result); padding: 0.3rem 0.8rem; }
+.gram-identity code { white-space: normal; overflow-wrap: anywhere; }
+.gram-matrices { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; align-items: start; margin: 0; }
+.gram-matrices > section { max-width: 100%; margin: 0; }
+.gram-matrices h4 { margin: 0 0 0.35rem; font-size: 0.95rem; }
+.gram-matrices h4 small { margin-inline-start: 0.4rem; color: var(--sl-color-gray-2); font-weight: 500; }
+.gram-matrices p { margin: 0.35rem 0 0; color: var(--sl-color-gray-2); font-size: 0.8rem; }
+.gram-matrix { display: grid; width: fit-content; max-width: 100%; gap: 2px; margin: 0; font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+.gram-matrix > * { display: grid; place-items: center; min-width: 1.45rem; margin: 0; }
+.gram-matrix > b { color: var(--sl-color-gray-2); font-weight: 600; }
+.gram-matrix > i { aspect-ratio: 1; min-width: 1.45rem; width: 2.5rem; max-width: 100%; border-radius: 3px; font-style: normal; cursor: pointer; }
+.gram-matrix > i.is-empty { border: 1px dashed var(--sl-color-gray-5); cursor: default; }
+.gram-matrix > i.is-chosen { box-shadow: inset 0 0 0 2px var(--sl-color-text); font-weight: 800; }
+.gram-example__work { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.8rem 1.4rem; align-items: center; margin: 0; }
+.gram-example__work > * { min-width: 0; margin: 0; }
+.gram-example__slider label { display: block; font-weight: 700; }
+.gram-example__slider input { width: 100%; min-height: 2rem; accent-color: var(--diagram-result); }
+.gram-example__matrices { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; align-items: center; }
+.gram-example__matrices > div { display: flex; gap: 0.4rem; align-items: center; margin: 0; }
+.gram-matrix--values > i { width: auto; aspect-ratio: auto; min-height: 2.2rem; cursor: default; font-size: 0.88rem; }
+.gram-example__readout p { margin: 0; }
+.gram-example__readout .is-pass { color: var(--diagram-result); font-weight: 700; }
+.gram-example__readout .is-fail { color: var(--diagram-warning); font-weight: 700; }
+.plan-row { margin: 0; overflow-wrap: anywhere; }
+.plan-weights { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.plan-weights caption { padding-block-end: 0.35rem; color: var(--sl-color-text); text-align: start; }
+.plan-weights :is(th, td) { border: 0; border-block-end: 1px solid var(--diagram-border); padding: 0.35rem 0.5rem; text-align: end; }
+.plan-weights :is(th, td):first-child { text-align: start; }
+.certificate-chooser .certificate-tabs { margin-block: 1rem; }
+.certificate-transcript > p { margin: 0; padding: 0.5rem 0.6rem; }
+.certificate-chooser [aria-live] { display: grid; gap: 0.75rem; min-width: 0; }
+.certificate-chooser [aria-live] > * { min-width: 0; margin: 0; }
 
 .term-link {
   text-decoration-style: dotted;
@@ -2133,3 +1839,245 @@ dfn[data-term] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* BernsteinPlot: one SVG unit is one CSS pixel, so these font sizes hold at every width. */
+.bernstein-plot .bernstein-plot__canvas { height: clamp(15rem, 46cqi, 20rem); user-select: none; }
+.bernstein-plot { container-type: inline-size; }
+.bernstein-plot__canvas--movable { cursor: crosshair; touch-action: pan-y; }
+.bernstein-plot .plot-legend__sample { flex: none; width: 34px; height: 12px; }
+.bernstein-plot .plot-legend__item { font-size: 0.8rem; font-weight: 600; }
+.plot-error { color: var(--diagram-warning); font-weight: 750; }
+.bernstein-plot .plot-axis-label { font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot-axis-title { fill: var(--sl-color-text); font: italic 15px "STIX Two Text", Cambria, serif; }
+.plot-grid { stroke: var(--sl-color-gray-5); stroke-width: 1; }
+.plot-zero { stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
+.bernstein-plot .plot-line { stroke-linecap: butt; stroke-width: 3; }
+.plot-polygon { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.plot-hull { fill: currentColor; fill-opacity: 0.11; }
+.plot-glyph { fill: var(--sl-color-bg); stroke: currentColor; stroke-width: 2; }
+.plot-glyph--filled { fill: currentColor; }
+.plot-curve-label { fill: currentColor; font: 750 13px system-ui, sans-serif; }
+.plot-value { fill: var(--sl-color-text); stroke: var(--sl-color-bg); stroke-width: 4; paint-order: stroke; font: 650 12px system-ui, sans-serif; pointer-events: none; }
+.plot-handle { outline: none; }
+.bernstein-plot .plot-handle__hit { fill: transparent; stroke: transparent; stroke-width: 3; }
+.bernstein-plot .plot-handle:hover .plot-handle__hit { fill: currentColor; fill-opacity: 0.12; }
+.bernstein-plot .plot-handle:focus-visible .plot-handle__hit { stroke: var(--sl-color-accent); }
+.plot-handle--vertical { cursor: ns-resize; }
+.bernstein-plot .plot-marker { color: var(--diagram-result); }
+.manual-explorer .plot-block { grid-column: 1 / -1; }
+
+/* DegreeElevationExplorer */
+.elevation-presets { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.elevation-presets button { margin: 0; border: 1px solid var(--diagram-border); border-radius: 7px; padding: 0.4rem 0.6rem; color: var(--sl-color-text); background: var(--sl-color-bg); cursor: pointer; font-size: 0.8rem; }
+.elevation-presets button[aria-pressed="true"] { border-color: var(--sl-color-accent); background: var(--sl-color-accent-low); }
+.elevation-explorer input[type="range"] { padding: 0; accent-color: var(--diagram-result); }
+.elevation-readout dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
+.elevation-readout dl > div { margin: 0; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 0.5rem 0.6rem; background: var(--sl-color-bg); }
+.elevation-readout dt { color: var(--sl-color-gray-2); font-size: 0.8rem; font-weight: 650; }
+.elevation-readout dd { margin: 0; padding: 0; font-size: 0.85rem; }
+.elevation-readout dt + dd { margin: 0; font-size: 1.2rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.elevation-readout p { min-height: 3em; margin: 0.6rem 0 0; }
+.elevation-row { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .elevation-readout dl { grid-template-columns: minmax(0, 1fr); }
+  .elevation-readout dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 0.75rem; }
+  .elevation-readout dd:last-child { grid-column: 1 / -1; }
+}
+
+/* EvaluateExplorer: vertical swipes scroll the page, and the marker itself drags in both directions. */
+.evaluate-surface--plane { cursor: crosshair; }
+.evaluate-surface--plane svg,
+.evaluate-surface--three-dimensional svg { touch-action: pan-y; }
+.evaluate-surface__grip { fill: transparent; }
+.evaluate-surface .plot-axis-label { font-size: 12px; }
+.evaluate-weights { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.evaluate-weights caption { padding-block-end: 0.3rem; color: var(--sl-color-gray-2); font-weight: 650; text-align: start; }
+.evaluate-weights :is(th, td) { border: 0; border-block-end: 1px solid var(--diagram-border); padding: 0.3rem 0.5rem; text-align: end; }
+.evaluate-weights :is(th, td):first-child { text-align: start; }
+.evaluate-weights tfoot :is(th, td) { border-block-end: 0; font-weight: 750; }
+.evaluate-reset { width: fit-content; margin: 0; border: 1px solid var(--diagram-border); border-radius: 7px; padding: 0.4rem 0.8rem; color: var(--sl-color-text); background: var(--sl-color-bg); cursor: pointer; }
+.interactive-figure :is(.coefficient-inputs, .evaluate-coordinate-controls) label { margin-block-start: 0; align-content: start; }
+.evaluate-view > .evaluate-view__label { min-height: 1.6rem; }
+
+/* Primer islands: frame, controls, and the drawing of two joined cells */
+.primer-figure .explorer-stack > *,
+.primer-figure .explorer-stack .primer-pair > * { min-width: 0; margin-block: 0; }
+.primer-task { font-size: 0.92rem; }
+.primer-slider { display: grid; gap: 0.3rem; font-size: 0.88rem; }
+.primer-slider input { width: 100%; accent-color: var(--diagram-result); }
+.primer-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.primer-buttons button { min-height: 2.5rem; margin: 0; border: 1px solid var(--sl-color-accent); border-radius: 7px; padding: 0.4rem 0.8rem; color: var(--sl-color-text); background: var(--sl-color-bg); cursor: pointer; font-size: 0.88rem; }
+.primer-buttons button[aria-pressed="true"] { background: var(--sl-color-accent-low); box-shadow: inset 0 -3px var(--sl-color-accent); }
+.primer-buttons button[aria-disabled="true"] { border-color: var(--diagram-border); color: var(--sl-color-gray-2); cursor: default; }
+.primer-plot--short .bernstein-plot .bernstein-plot__canvas { height: 13rem; }
+.primer-plot__title { margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 650; }
+/* S is zero at both ends and at most zero between them, so filling its line shades the violation. */
+.primer-plot--shaded polyline.plot-line { fill: currentColor; fill-opacity: 0.18; }
+.primer-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.75rem; }
+.primer-bars { display: grid; gap: 0.35rem; }
+.primer-bars > div { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 5.6rem; gap: 0.5rem; align-items: center; margin: 0; }
+.primer-bars__track { display: block; height: 0.85rem; margin: 0; border: 1px solid var(--diagram-border); border-radius: 3px; background: var(--sl-color-bg); }
+.primer-bars__track i { display: block; height: 100%; background: currentColor; }
+.primer-bars__term { margin: 0; color: var(--sl-color-text); font-size: 0.82rem; font-variant-numeric: tabular-nums; text-align: end; }
+.primer-readout { min-height: 3.2em; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.primer-verdict { border-inline-start: 4px solid var(--diagram-second); padding-inline-start: 0.8rem; }
+.primer-verdict[data-verdict="proved"] { border-color: var(--diagram-result); }
+.primer-verdict[data-verdict="violated"] { border-color: var(--diagram-warning); }
+.primer-verdict > p { min-height: 4.6em; margin: 0 0 0.5rem; }
+.primer-verdict dt + dd.primer-row,
+.primer-verdict .primer-row { font-size: 0.82rem; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .primer-verdict dl > div > .primer-row { grid-column: 1 / -1; }
+}
+.primer-shared__canvas { touch-action: pan-y; }
+.primer-shared__knot { stroke: var(--sl-color-gray-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+
+/* Drawn grids of GridPartitionExplorer and CellStorageExplorer. A label or dot at --at sits at that fraction
+   of the axis, and the range input is offset so that its thumb center does too. */
+.partition-one,
+.partition-two { --grip: 1.9rem; width: 100%; }
+.partition-one { max-width: 40rem; padding-inline: 1.2rem; }
+.partition-two { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); max-width: 30rem; padding-block-start: 0.8rem; padding-inline-end: 1.2rem; }
+.partition-two .node-axis--horizontal { grid-column: 2; }
+.partition-cells { display: grid; height: 7rem; margin: 0; }
+.partition-two .partition-cells { height: clamp(12rem, 52vw, 16rem); }
+.interactive-figure .partition-cells button { container-type: size; display: grid; min-width: 0; margin: 0; border: 1px solid var(--diagram-border); border-radius: 0; padding: 0; place-items: center; color: var(--sl-color-text); background: var(--sl-color-bg); cursor: pointer; font-size: 0.88rem; overflow: hidden; }
+.interactive-figure .partition-cells button:hover { background: color-mix(in srgb, var(--diagram-result) 5%, var(--sl-color-bg)); }
+.interactive-figure .partition-cells button[aria-pressed="true"] { color: var(--diagram-result); background: color-mix(in srgb, var(--diagram-result) 12%, var(--sl-color-bg)); box-shadow: inset 0 0 0 3px var(--diagram-result); font-weight: 800; }
+.interactive-figure .partition-cells button:focus-visible { z-index: 1; }
+.partition-cells button > span { white-space: nowrap; }
+@container (max-width: 3.2rem) { .partition-cells button > span { writing-mode: vertical-rl; } }
+@container (max-width: 1.2rem) { .partition-cells button > span { display: none; } }
+@container (max-width: 3.2rem) and (max-height: 3.2rem) { .partition-cells button > span { display: none; } }
+@container (max-height: 1.45rem) { .partition-cells button > span { display: none; } }
+.node-axis { position: relative; margin: 0; color: var(--sl-color-text); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.node-axis--horizontal { container-type: inline-size; height: 4rem; border-block-start: 2px solid currentColor; }
+.node-axis--vertical { border-inline-end: 2px solid currentColor; }
+.node-axis__label { position: absolute; display: flex; margin: 0; line-height: 1.2; white-space: nowrap; }
+.node-axis--horizontal .node-axis__label { inset-block-start: 0.95rem; inset-inline-start: calc(var(--at) * 100%); flex-direction: column; align-items: center; transform: translateX(-50%); }
+.node-axis--vertical .node-axis__label { inset-block-end: calc(var(--at) * 100%); inset-inline-end: 1.15rem; flex-direction: row-reverse; gap: 0.35rem; align-items: center; transform: translateY(50%); }
+.node-axis__label :is(b, output) { font-weight: 750; }
+.node-axis__label .formula-inline { color: var(--sl-color-gray-2); font-size: 0.8rem; }
+.node-axis__label::before { position: absolute; content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor; }
+.node-axis--horizontal .node-axis__label::before { inset-block-start: calc(-0.95rem - 1px); transform: translateY(-50%); }
+.node-axis--vertical .node-axis__label::before { inset-inline-end: calc(-1.15rem - 1px); transform: translateX(50%); }
+/* On a narrow axis the movable node covers the label of an end node beside it. The dot of the end node stays. */
+@container (max-width: 17rem) { .node-axis__label[data-near] > * { visibility: hidden; } }
+@media (max-width: 480px) { .node-axis--vertical .node-axis__label[data-near] > * { visibility: hidden; } }
+.node-axis:not(.node-axis--fixed) .node-axis__label:has(output)::before { display: none; }
+.interactive-figure .node-axis input { position: absolute; z-index: 2; margin: 0; padding: 0; appearance: none; background: none; cursor: pointer; }
+.node-axis--horizontal input { inset-block-start: calc(var(--grip) / -2 - 1px); inset-inline-start: calc(var(--node-min) * 100% - var(--grip) / 2); width: calc((var(--node-max) - var(--node-min)) * 100% + var(--grip)); height: var(--grip); }
+/* Physical offsets: logical ones would follow the writing mode of the input itself. */
+.node-axis--vertical input { bottom: calc(var(--node-min) * 100% - var(--grip) / 2); right: calc(var(--grip) / -2 - 1px); width: var(--grip); height: calc((var(--node-max) - var(--node-min)) * 100% + var(--grip)); direction: rtl; writing-mode: vertical-lr; }
+.node-axis input::-webkit-slider-runnable-track { background: none; }
+.node-axis input::-moz-range-track { background: none; }
+/* The transparent border makes the touch target larger than the dot. */
+.node-axis input::-webkit-slider-thumb { box-sizing: border-box; width: var(--grip); height: var(--grip); border: 0.35rem solid transparent; border-radius: 50%; appearance: none; background: var(--diagram-result) padding-box; cursor: grab; }
+.node-axis input::-moz-range-thumb { box-sizing: border-box; width: var(--grip); height: var(--grip); border: 0.35rem solid transparent; border-radius: 50%; background: var(--diagram-result) padding-box; cursor: grab; }
+.interactive-figure .node-axis input:focus-visible { outline: none; }
+.node-axis input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--sl-color-accent); outline-offset: -0.2rem; }
+.node-axis input:focus-visible::-moz-range-thumb { outline: 3px solid var(--sl-color-accent); outline-offset: -0.2rem; }
+.partition-one .node-axis { border-block-start-width: 3px; }
+.grid-partition-explorer .partition-cube { height: 18rem; }
+.interactive-figure .grid-cell-controls button { padding-inline: 0.2rem; white-space: nowrap; }
+.grid-partition-hint { display: flex; gap: 0.8rem; align-items: center; justify-content: space-between; }
+.grid-partition-hint p { margin: 0; color: var(--sl-color-gray-2); font-size: 0.86rem; line-height: 1.5; }
+.interactive-figure :is(.grid-partition-hint button, .figure-reset, .tensor-traversal__controls button) { flex: none; width: fit-content; margin: 0; border: 1px solid var(--diagram-border); border-radius: 7px; padding: 0.4rem 0.8rem; color: var(--sl-color-text); background: var(--sl-color-bg); cursor: pointer; }
+
+/* CellStorageExplorer: the coefficient lattice keeps three columns at every width. */
+.coefficient-lattice { display: grid; gap: 0.3rem; }
+.coefficient-lattice > * { margin: 0; }
+.coefficient-lattice > i { color: var(--sl-color-gray-2); font-size: 0.9rem; font-weight: 700; }
+.coefficient-lattice__foot { justify-self: end; }
+.interactive-figure .cell-coeffs > span { margin: 0; justify-items: center; }
+.interactive-figure .cell-coeffs > .is-shared { border: 2px dashed var(--diagram-contribution); }
+.cell-coeffs > span > code { padding: 0 0.3rem; color: var(--sl-color-gray-2); background: none; font-size: 0.78rem; }
+.cell-coeffs > span > small { font-size: 0.8rem; }
+.coefficient-lattice__note { margin: 0.6rem 0 0; color: var(--sl-color-gray-2); font-size: 0.86rem; }
+.coefficient-lattice__note span { white-space: nowrap; }
+@media (max-width: 480px) {
+  .interactive-figure .cell-coeffs { gap: 0.2rem; }
+  .interactive-figure .cell-coeffs > span { padding: 0.4rem 0; }
+  .cell-coeff-math .formula-inline { font-size: 0.7rem; }
+}
+
+/* CellBernsteinExpressionExplorer */
+.cell-basis-axis--vertical .formula-inline { font-size: 0.85rem; white-space: nowrap; }
+.cell-basis-coordinate-frame .figure-reset { grid-column: 1 / -1; }
+
+/* TensorTraversalExplorer */
+.tensor-traversal__controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; align-items: end; }
+.tensor-traversal__controls fieldset { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; min-width: 0; margin: 0; border: 0; padding: 0; }
+.tensor-traversal__controls legend { padding: 0; margin-block-end: 0.3rem; color: var(--sl-color-gray-2); font-size: 0.85rem; font-weight: 700; }
+.tensor-traversal__controls label { display: inline-flex; gap: 0.35rem; align-items: center; margin: 0; }
+.tensor-traversal__controls select { border: 1px solid var(--diagram-border); border-radius: 7px; padding: 0.35rem 0.45rem; color: var(--sl-color-text); background: var(--sl-color-bg); }
+.tensor-traversal .tensor-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tensor-counts span { margin: 0; padding: 0.5rem 0.2rem; font-size: 0.82rem; line-height: 1.4; }
+.tensor-counts small { display: block; color: var(--sl-color-gray-2); font-size: 0.8rem; }
+.lattice-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.lattice-panel { min-width: 0; margin: 0; }
+.lattice-panel > strong { color: var(--sl-color-text); font-size: 0.92rem; }
+.lattice-set { display: flex; flex-wrap: wrap; gap: 0.9rem 1rem; margin-block-start: 0.5rem; }
+.lattice { --square: 3.1rem; display: grid; grid-template-columns: auto auto; justify-content: start; margin: 0; }
+.lattice-set:has(.lattice__slice) .lattice { --square: 1.95rem; }
+.lattice__slice { grid-column: 2; color: var(--sl-color-text); font-size: 0.85rem; font-weight: 700; }
+.lattice__side { position: relative; display: grid; grid-auto-rows: var(--square); min-width: 1.6rem; margin: 1.7rem 0 0; padding-inline-end: 0.45rem; }
+.lattice__side i { position: absolute; inset-block-start: -1.7rem; inset-inline-end: 0.35rem; white-space: nowrap; }
+.lattice__side span { align-self: center; margin: 0; text-align: end; }
+.lattice__squares { position: relative; display: grid; grid-column: 2; grid-auto-rows: var(--square); align-self: end; width: max-content; margin: 0; }
+.lattice__side ~ .lattice__squares { margin-block-start: 1.7rem; }
+.lattice__foot { display: flex; grid-column: 2; align-items: center; margin: 0.15rem 0 0; }
+.lattice__foot span { width: var(--square); margin: 0; text-align: center; }
+.lattice__foot i { margin: 0; padding-inline-start: 0.2rem; white-space: nowrap; }
+.lattice :is(.lattice__side, .lattice__foot) { color: var(--sl-color-gray-2); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.interactive-figure .lattice__squares svg { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; pointer-events: none; }
+.lattice__squares polyline { fill: none; stroke: var(--diagram-second); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.interactive-figure .lattice__squares button { position: relative; display: grid; width: var(--square); margin: 0; border: 1px solid var(--diagram-border); padding: 0; place-items: center; color: var(--sl-color-text); background: none; cursor: pointer; }
+.lattice__squares button > span { min-width: 1.35em; margin: 0; border-radius: 50%; padding: 0.1em; background: var(--diagram-surface); font-size: 0.85rem; font-variant-numeric: tabular-nums; line-height: 1.35; text-align: center; }
+.interactive-figure .lattice__squares button:hover { background: color-mix(in srgb, var(--diagram-result) 10%, transparent); }
+.interactive-figure .lattice__squares button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--diagram-result); }
+.lattice__squares button[aria-pressed="true"] > span { color: var(--sl-color-bg); background: var(--diagram-result); font-weight: 800; }
+.interactive-figure .lattice__squares button:focus-visible { z-index: 1; }
+@media (max-width: 620px) { .lattice-panels { grid-template-columns: minmax(0, 1fr); } }
+
+/* RateVertexExplorer */
+.rate-explorer__result { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 1rem; align-items: start; min-height: 18rem; }
+.rate-explorer__result > * { margin: 0; }
+.interactive-figure .rate-box { height: 18rem; user-select: none; }
+.rate-box text { fill: var(--sl-color-text); font: 13px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.rate-box .rate-box__name { font: italic 18px "STIX Two Text", Cambria, serif; }
+.rate-box__name--edge { stroke: var(--diagram-surface); stroke-width: 6; paint-order: stroke; }
+.rate-box__axis { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 1.5; }
+.rate-box__zero { stroke: var(--sl-color-gray-3); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.rate-box__area { fill: var(--diagram-result); fill-opacity: 0.12; }
+.rate-box__edge { stroke: var(--diagram-result); stroke-width: 2.5; }
+.rate-box__vertex { cursor: pointer; }
+.rate-box__vertex circle { fill: var(--sl-color-bg); stroke: var(--diagram-result); stroke-width: 2.5; }
+.rate-box__vertex text { font-weight: 750; }
+.rate-box__vertex.is-selected circle { fill: var(--diagram-result); }
+.rate-box__vertex.is-selected text { fill: var(--sl-color-bg); }
+.rate-explorer .vertex-list { grid-template-columns: repeat(auto-fit, minmax(8.2rem, 1fr)); }
+.rate-explorer .vertex-list li { margin: 0; border: 0; padding: 0; }
+.interactive-figure .vertex-list button { width: 100%; margin: 0; border: 1px solid var(--diagram-border); border-radius: 7px; padding: 0.4rem 0.5rem; color: var(--sl-color-text); background: var(--sl-color-bg); cursor: pointer; text-align: start; }
+.interactive-figure .vertex-list button[aria-pressed="true"] { border-color: var(--diagram-result); box-shadow: inset 4px 0 var(--diagram-result); }
+.vertex-list button code { padding: 0; background: none; font-size: 0.78rem; overflow-wrap: anywhere; }
+.rate-explorer__symbol { font: italic 1.15em "STIX Two Text", Cambria, serif; }
+.rate-explorer__formula { display: inline-block; font-weight: 700; }
+@media (max-width: 700px) { .rate-explorer__result { grid-template-columns: minmax(0, 1fr); } }
+
+/* PlotFigure: exported plots keep their white background in both themes. A pair shows
+   the left and right half of one two-panel file, so the halves can stack on phones. */
+.plot-figure__card { padding: clamp(0.6rem, 2vw, 1rem); background: #fff; }
+.plot-figure .plot-figure__card img { display: block; width: 100%; max-width: 40rem; height: auto; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; }
+.plot-figure__card--pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.2rem; }
+.plot-figure .plot-figure__card--pair img { max-width: 26rem; aspect-ratio: var(--plot-panel); object-fit: cover; object-position: left; }
+.plot-figure .plot-figure__card--pair img + img { object-position: right; }
+.plot-figure > figcaption p { margin: 0; }
+.plot-figure__boxes { display: block; width: 100%; max-width: 28rem; height: auto; margin: 0 auto; }
+.plot-figure__boxes text { fill: var(--sl-color-text); font: 13px system-ui, sans-serif; }
+.plot-figure__boxes .name { font: italic 16px "STIX Two Text", Cambria, serif; }
+.plot-figure__boxes .tag { font-weight: 700; }
+.plot-figure__boxes .axis { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
+.plot-figure__boxes .box { fill-opacity: 0.12; stroke-width: 2.5; }
+.plot-figure__boxes .box--constant { fill: var(--diagram-input); stroke: var(--diagram-input); }
+.plot-figure__boxes .box--varying { fill: var(--diagram-second); stroke: var(--diagram-second); stroke-dasharray: 7 4; }

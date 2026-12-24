@@ -49,7 +49,7 @@ import ApiInventory from "../../../../../components/ApiInventory.astro";
 
 ## Scope Boundary
 
-`pdvar` represents expressions. Solver handoff begins with
+`pdvar` represents expressions and does not call a solver. Solver handoff begins with
 [`pdlmi`](/GriD-LMIA/documents/reference/pdlmi/), followed by the caller's
 solver choice and `optimize` call.
 Its common matrix operations are centralized in `pdbase`, but every inherited

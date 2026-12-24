@@ -67,9 +67,10 @@ Every symbolic coefficient must have an assigned finite real numeric value.
 Unassigned, nonnumeric, nonreal, nonfinite, or unavailable values raise
 `pdvar:UnassignedValue`.
 
-`value` evaluates stored coefficients. Use
-[`pdmat evaluate`](/GriD-LMIA/documents/reference/pdmat/evaluate/) after
-conversion when an exact point evaluation is needed.
+`value` recovers the stored coefficients and does not evaluate them at a point.
+For an exact evaluation at one point,
+apply [`pdmat evaluate`](/GriD-LMIA/documents/reference/pdmat/evaluate/) after
+the conversion.
 
 ## See Also
 

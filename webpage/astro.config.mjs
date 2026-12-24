@@ -11,7 +11,7 @@ import remarkTerminologyLinks from "./src/lib/remark-terminology-links.js";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://thebigoranger.github.io",
+  site: "https://www.ethanyxu.com",
   base: "/GriD-LMIA",
   markdown: {
     processor: unified({
@@ -44,22 +44,12 @@ export default defineConfig({
           label: "Learn",
           items: [
             { label: "Documents Hub", slug: "documents" },
-            { label: "Notation", slug: "documents/math/notation" },
-            {
-              label: "Modeling And Analysis",
-              items: [
-                { label: "DPD-LMI And LPV L2-Gain Model", slug: "documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain" },
-                { label: "Rate-Box Reduction And Interface Analysis", slug: "documents/math/modeling-and-analysis/rate-box-and-interface-analysis" },
-              ],
-            },
-            {
-              label: "Coordinates And Bernstein",
-              items: [
-                { label: "Gridding And Local Coordinates", slug: "documents/math/gridding-and-degree" },
-                { label: "Bernstein Basis, Continuity, And Storage", slug: "documents/math/bernstein-polynomial" },
-                { label: "Coefficient Algebra", slug: "documents/math/coordinates-and-bernstein/coefficient-algebra" },
-              ],
-            },
+            { label: "Splines And Bernstein Polynomials From Scratch", slug: "documents/math/primer" },
+            { label: "DPD-LMI And LPV L2-Gain Model", slug: "documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain" },
+            { label: "Gridding And Local Coordinates", slug: "documents/math/gridding-and-degree" },
+            { label: "Bernstein Basis, Continuity, And Storage", slug: "documents/math/bernstein-polynomial" },
+            { label: "Coefficient Algebra", slug: "documents/math/coordinates-and-bernstein/coefficient-algebra" },
+            { label: "Rate-Box Reduction And Interface Analysis", slug: "documents/math/modeling-and-analysis/rate-box-and-interface-analysis" },
             {
               label: "Finite Certificates",
               items: [
@@ -70,6 +60,7 @@ export default defineConfig({
                 { label: "SparseFullBox And FullBox", slug: "documents/math/finite-certificates/sparsefullbox-and-fullbox" },
               ],
             },
+            { label: "Notation", slug: "documents/math/notation" },
           ],
         },
         {
@@ -170,9 +161,9 @@ export default defineConfig({
         {
           label: "Examples",
           items: [
-            { label: "Workflow Index", slug: "examples" },
-            { label: "Certificate Selection", slug: "examples/certificate-selection" },
-            { label: "Solver Smoke Cases", slug: "examples/solver-smoke" },
+            { label: "Examples Overview", slug: "examples" },
+            { label: "Compare The Six Certificates", slug: "examples/certificate-selection" },
+            { label: "Stability, Gain, And Feedback", slug: "examples/solver-smoke" },
           ],
         },
         { label: "Citing", slug: "citing" },

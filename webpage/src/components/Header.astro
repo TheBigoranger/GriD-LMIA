@@ -33,6 +33,34 @@ const shouldRenderSearch = config.pagefind
   </div>
 </div>
 
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>(".site-header__more")!;
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary")!.focus();
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!menu.contains(event.target as Node)) menu.open = false;
+  });
+
+  // Starlight sets aria-expanded on the wrapper element of its phone menu button. Screen readers read the button.
+  const phoneMenu = document.querySelector("starlight-menu-button");
+  if (phoneMenu) {
+    new MutationObserver(() => {
+      phoneMenu.querySelector("button")!.setAttribute("aria-expanded", phoneMenu.getAttribute("aria-expanded")!);
+    }).observe(phoneMenu, { attributeFilter: ["aria-expanded"] });
+  }
+
+  // Browsers open a details element for a hash inside it, but not for a hash that names it.
+  const openHashTarget = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  };
+  openHashTarget();
+  window.addEventListener("hashchange", openHashTarget);
+</script>
+
 <style>
   @layer starlight.core {
     .site-header { display: grid; grid-template-columns: max-content minmax(9rem, 28rem) max-content; gap: clamp(0.35rem, 1.2vw, 1rem); align-items: center; justify-content: space-between; height: 100%; min-width: 0; }

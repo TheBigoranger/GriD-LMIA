@@ -22,6 +22,8 @@ test("elevates unequal degrees exactly before addition", () => {
   assert.deepEqual(aligned.left, [1, 1.5, 2]);
   assert.deepEqual(aligned.right, [10, 20, 30]);
   assert.deepEqual(aligned.sum, [11, 21.5, 32]);
+  // A line and its negative at degree four cancel up to rounding, which must read as zero.
+  assert.deepEqual(alignAndAdd([0, 0.3], [0, -0.075, -0.15, -0.225, -0.3]).sum, [0, 0, 0, 0, 0]);
 });
 
 test("elevation preserves endpoints and the represented function", () => {
@@ -55,7 +57,7 @@ test("rejects oversized input and recovers both addends atomically", () => {
   assert.equal(accepted.valid.left.length, maxAdditionCoefficients);
 
   const oversized = updateAdditionInput(accepted, "right", `${maximum},1`);
-  assert.match(oversized.errors.right, /at most 256 coefficients per addend/i);
+  assert.match(oversized.errors.right, /at most 9 coefficients per addend/i);
   assert.deepEqual(oversized.valid, accepted.valid);
 
   const leftEdit = updateAdditionInput(oversized, "left", "5, 6");
@@ -63,6 +65,14 @@ test("rejects oversized input and recovers both addends atomically", () => {
   const recovered = updateAdditionInput(leftEdit, "right", "7, 8");
   assert.deepEqual(recovered.errors, { left: "", right: "" });
   assert.deepEqual(recovered.valid, { left: [5, 6], right: [7, 8] });
+});
+
+test("starts from two curved rows of different degree", () => {
+  assert.deepEqual(initialAdditionInput.valid, { left: [0, 3, 0], right: [3, 0, 1, 2] });
+  // (0, 3, 0) at degree three is (0, 2, 2, 0).
+  const { left, sum } = alignAndAdd([0, 3, 0], [3, 0, 1, 2]);
+  [0, 2, 2, 0].forEach((value, index) => assert.ok(Math.abs(left[index] - value) < 1e-12));
+  [3, 2, 3, 2].forEach((value, index) => assert.ok(Math.abs(sum[index] - value) < 1e-12));
 });
 
 test("rejects nonfinite derived sums without replacing the last valid pair", () => {

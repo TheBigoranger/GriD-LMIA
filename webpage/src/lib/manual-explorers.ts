@@ -1,4 +1,8 @@
-import { evaluateBernstein, parseCoefficients, sampleBernstein } from "./bernstein.ts";
+import { minimumOnUnit } from "./bernstein-plot.ts";
+import { dropNoise, evaluateBernstein, parseCoefficients, plotScale, sampleBernstein } from "./bernstein.ts";
+import type { PlotPoint } from "./bernstein.ts";
+// This cycle is safe because the tolerance is read only inside buildElevation.
+import { COEFFICIENT_TOLERANCE } from "./polya-ladder.ts";
 
 export type CertificateSelector = "direct" | "polya" | "putinar" | "sparseputinar" | "sparsefullbox" | "fullbox";
 export type CertificateMode = "semidefinite" | "elementwise";
@@ -6,19 +10,28 @@ export type CertificateMode = "semidefinite" | "elementwise";
 export interface RateVertexModel {
   bounds: readonly (readonly [number, number])[];
   vertices: number[][];
-  coefficientColumns: number;
 }
+
+/**
+ * Result of the coefficient test after elevation. A failure is "negative" when the curve itself goes
+ * below zero, "touches" when its minimum is zero, and "inconclusive" when the curve stays positive.
+ */
+export type ElevationVerdict = "passes" | "inconclusive" | "touches" | "negative";
 
 export interface ElevationModel {
   original: number[];
   elevated: number[];
   increment: number;
   maximumSampleError: number;
+  /** Smallest elevated coefficient. */
+  minimum: number;
+  curveMinimum: PlotPoint;
+  verdict: ElevationVerdict;
 }
 
 export interface TensorModel {
   nodes: number[];
-  degree: number;
+  degree: number[];
   nodeCount: number;
   cellCount: number;
   coefficientsPerCell: number;
@@ -55,11 +68,12 @@ export function combinationRows<T>(axes: readonly (readonly T[])[]): T[][] {
   return axes.reduce<T[][]>((rows, axis) => rows.flatMap((row) => axis.map((value) => [...row, value])), [[]]);
 }
 
-export function parseRateBounds(input: string, coefficientColumns: number): RateVertexModel {
-  if (!Number.isInteger(coefficientColumns) || coefficientColumns < 1 || coefficientColumns > 64) {
-    throw new RangeError("Coefficient columns must be an integer from 1 to 64.");
-  }
-  const rows = input.split(/[;\n]+/).map((row) => row.trim()).filter(Boolean);
+/** Read `lower upper` rows separated by semicolons or line breaks, with or without MATLAB brackets. */
+export function parseRateBounds(input: string): RateVertexModel {
+  let text = input.replace(/[\s;]+$/, "").trimStart();
+  if (text.startsWith("[") && text.endsWith("]")) text = text.slice(1, -1);
+  if (/[[\]]/.test(text)) throw new TypeError("Use one matching pair of brackets, as in [-1 2; -3 5].");
+  const rows = text.split(/[;\n]+/).map((row) => row.trim()).filter(Boolean);
   if (rows.length < 1 || rows.length > 3) throw new RangeError("Enter one to three rate-bound rows.");
   const bounds = rows.map((row) => {
     const values = row.split(/[\s,]+/).filter(Boolean).map(Number);
@@ -69,7 +83,7 @@ export function parseRateBounds(input: string, coefficientColumns: number): Rate
     return values as [number, number];
   });
   const choices = bounds.map(([lower, upper]) => lower === upper ? [lower] : [lower, upper]);
-  return { bounds, vertices: combinationRows(choices), coefficientColumns };
+  return { bounds, vertices: combinationRows(choices) };
 }
 
 /** One-dimensional normalized Bernstein elevation, applied one degree at a time. */
@@ -93,31 +107,68 @@ export function elevateBernstein(coefficients: readonly number[], increment: num
   return result;
 }
 
+export const maxElevationCoefficients = 9;
+
 export function buildElevation(input: string, increment: number): ElevationModel {
   const original = parseCoefficients(input);
-  if (original.length > 16) throw new RangeError("Enter at most 16 coefficients.");
-  const elevated = elevateBernstein(original, increment);
+  if (original.length > maxElevationCoefficients) {
+    throw new RangeError(`Use at most ${maxElevationCoefficients} coefficients.`);
+  }
+  // Rejects rows whose plot, which always shows zero, would overflow.
+  plotScale([0, ...original]);
+  const size = Math.max(...original.map(Math.abs));
+  const elevated = elevateBernstein(original, increment).map((value) => dropNoise(value, size));
   const maximumSampleError = Math.max(...sampleBernstein(original).map((point) =>
     Math.abs(point.y - evaluateBernstein(elevated, point.x))));
-  return { original, elevated, increment, maximumSampleError };
+  const minimum = Math.min(...elevated);
+  const lowest = minimumOnUnit(original);
+  const curveMinimum = { x: lowest.x, y: dropNoise(lowest.y, size) };
+  const rounding = 1e-9 * size;
+  let verdict: ElevationVerdict = "touches";
+  if (minimum >= -COEFFICIENT_TOLERANCE) verdict = "passes";
+  else if (curveMinimum.y > rounding) verdict = "inconclusive";
+  else if (curveMinimum.y < -rounding) verdict = "negative";
+  return { original, elevated, increment, maximumSampleError, minimum, curveMinimum, verdict };
 }
 
-export function buildTensor(nodes: readonly number[], degree: number): TensorModel {
+/** Count nodes, cells, and labels. A scalar degree applies to every axis. */
+export function buildTensor(nodes: readonly number[], degree: number | readonly number[]): TensorModel {
   if (nodes.length < 1 || nodes.length > 3 || nodes.some((value) => !Number.isInteger(value) || value < 2 || value > 8)) {
     throw new RangeError("Use one to three integer node counts from 2 to 8.");
   }
-  if (!Number.isInteger(degree) || degree < 0 || degree > 6) {
+  const degrees = typeof degree === "number" ? nodes.map(() => degree) : [...degree];
+  if (degrees.length !== nodes.length) throw new RangeError("Give one degree per axis.");
+  if (degrees.some((value) => !Number.isInteger(value) || value < 0 || value > 6)) {
     throw new RangeError("Degree must be an integer from 0 to 6.");
   }
   const cells = combinationRows(nodes.map((count) => Array.from({ length: count - 1 }, (_, index) => index + 1)));
-  const labels = combinationRows(nodes.map(() => Array.from({ length: degree + 1 }, (_, index) => index)));
+  const labels = combinationRows(degrees.map((value) => Array.from({ length: value + 1 }, (_, index) => index)));
   return {
-    nodes: [...nodes], degree,
+    nodes: [...nodes], degree: degrees,
     nodeCount: nodes.reduce((product, value) => product * value, 1),
     cellCount: cells.length,
     coefficientsPerCell: labels.length,
     cells, labels,
   };
+}
+
+/**
+ * Next flat index after an arrow key in a lattice drawn with its last axis upward and the axis before it
+ * to the right. Three axes are drawn as slices from left to right, so ArrowRight continues into the next
+ * slice. Returns null for keys that do not move the selection.
+ */
+export function stepLattice(index: number, counts: readonly number[], key: string): number | null {
+  const last = counts.reduce((product, count) => product * count, 1) - 1;
+  const rows = counts.length === 1 ? 1 : counts[counts.length - 1];
+  switch (key) {
+    case "ArrowRight": return index + rows <= last ? index + rows : index;
+    case "ArrowLeft": return index >= rows ? index - rows : index;
+    case "ArrowUp": return index % rows < rows - 1 ? index + 1 : index;
+    case "ArrowDown": return index % rows > 0 ? index - 1 : index;
+    case "Home": return 0;
+    case "End": return last;
+    default: return null;
+  }
 }
 
 function masks(nPar: number): number[][] {

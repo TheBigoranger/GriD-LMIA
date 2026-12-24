@@ -16,7 +16,7 @@ const mathMarkup = {
   termBasis: Array.from({ length: 9 }, (_, index) => {
     const i = Math.floor(index / 3);
     const j = index % 3;
-    return renderMath(`B_{(${i},${j})}^{2}(\\vect\\alpha)`);
+    return renderMath(`B_{(${i},${j})}^{2}`);
   }),
   termWeightPrefix: Array.from({ length: 9 }, (_, index) => {
     const i = Math.floor(index / 3);

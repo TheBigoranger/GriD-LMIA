@@ -1,7 +1,5 @@
-export interface PlanState<T> {
-  model: T;
-  error: string;
-}
+/** One message per form field, so that a form can mark the input that needs a change. */
+export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
 
 export interface ElevationEntry {
   target: number[];
@@ -12,6 +10,7 @@ export interface ElevationEntry {
 export interface ElevationPlan {
   sourceDegree: number[];
   targetDegree: number[];
+  sourceCoefficients: number[];
   packedShape: number[];
   targetShape: number[];
   entries: ElevationEntry[];
@@ -49,45 +48,82 @@ export interface GramMapEntry {
 }
 
 export interface GramBlockPlan {
+  /** Gram matrix of the term, such as "Q₀" or "Q₁₂". The digits list the axes of the generator. */
+  name: string;
+  /** Weight that multiplies the term, such as "1" or "α₁(1−α₁)". */
   generator: string;
   generatorPowers: { alpha: number[]; oneMinusAlpha: number[] };
+  /** Bernstein degree of the complete Gram basis of the term. */
+  degree: number[];
   windowStart: number[];
   windowShape: number[];
+  /** Block size for a scalar target. An n x n target multiplies it by n. */
   psdDimension: number;
   map: GramMapEntry[];
 }
 
 export interface GramAssembly {
   family: GramFamily;
+  /** State that pdlmi stores after the window endpoints are applied. */
+  effectiveFamily: GramFamily | "direct";
   residualDegree: number[];
   order: number[];
   targetDegree: number[];
   targetLabels: number[][];
+  /** Empty when the request returns the Direct coefficient test. */
   blocks: GramBlockPlan[];
-  reusableNumericMaps: number;
-  freshGramCopies: number;
 }
 
-/** Keep the prior model when a draft cannot be converted into a valid plan. */
-export function updateLastValid<T>(current: T, build: () => T): PlanState<T> {
+export interface GramTerm {
+  name: string;
+  generator: string;
+  degree: number[];
+  /** Basis labels of the rows and columns. */
+  labels: number[][];
+  /** Entry (a, b): its target label, the weight of the ordered pair, and the number of windows that hold it. */
+  entries: { target: number[]; weight: number; windows: number }[][];
+  windowShape: number[];
+  windowCount: number;
+}
+
+/** Run one field reader and store its message under the field name. */
+function readField<T, Field extends string>(errors: FieldErrors<Field>, field: Field, read: () => T): T | undefined {
   try {
-    return { model: build(), error: "" };
+    return read();
   } catch (reason) {
-    return {
-      model: current,
-      error: reason instanceof Error ? reason.message : "Invalid plan input.",
-    };
+    errors[field] = reason instanceof Error ? reason.message : "Check this field.";
+    return undefined;
   }
 }
 
-/** Parse the residual-degree field used by the Gram assembly explorer. */
-export function parseGramResidualDegreeDraft(draft: string): number[] {
-  const values = draft.split(/[\s,]+/).filter(Boolean).map(Number);
-  if (values.length < 1 || values.length > 2
-    || values.some((value) => !Number.isInteger(value) || value < 0 || value > 8)) {
-    throw new RangeError("Residual degree needs one or two integers from 0 to 8.");
+function listed(text: string): number[] {
+  return text.split(/[\s,]+/).filter(Boolean).map(Number);
+}
+
+/** Read one whole number for every axis, or a single number that applies to all axes. */
+function readAxisNumbers(text: string, axes: number, max: number, name: string): number[] {
+  const values = listed(text);
+  if ((values.length !== 1 && values.length !== axes)
+    || values.some((value) => !Number.isInteger(value) || value < 0 || value > max)) {
+    throw new RangeError(axes === 1
+      ? `${name} must be a whole number from 0 to ${max}.`
+      : `${name} must be one or ${axes} whole numbers from 0 to ${max}.`);
+  }
+  return values.length === axes ? values : Array(axes).fill(values[0]);
+}
+
+function readCoefficients(text: string, count: number): number[] {
+  const wrong = text.split(/[\s,]+/).find((entry) => !Number.isFinite(Number(entry)));
+  if (wrong) throw new RangeError(`"${wrong}" is not a finite decimal number. Write a value such as 0.25.`);
+  const values = listed(text);
+  if (values.length !== count) {
+    throw new RangeError(`Enter ${count} finite number${count === 1 ? "" : "s"} for this degree. There ${values.length === 1 ? "is" : "are"} ${values.length} now.`);
   }
   return values;
+}
+
+function labelCount(degree: readonly number[]): number {
+  return degree.reduce((product, value) => product * (value + 1), 1);
 }
 
 function binomial(n: number, k: number): number {
@@ -161,6 +197,8 @@ export function buildElevationPlan(input: {
     return sum + input.coefficients[sourceIndex] * weight;
   }, 0));
 
+  if (transformed.some((value) => !Number.isFinite(value))) throw new RangeError("These coefficients are too large to elevate.");
+
   const sampleAxes = sourceDegree.map(() => [0, 0.25, 0.5, 0.75, 1]);
   const samplePoints = sampleAxes.reduce<number[][]>(
     (rows, axis) => rows.flatMap((row) => axis.map((value) => [...row, value])),
@@ -174,6 +212,7 @@ export function buildElevationPlan(input: {
   return {
     sourceDegree,
     targetDegree,
+    sourceCoefficients: [...input.coefficients],
     packedShape: sourceDegree.map((value) => value + 1),
     targetShape: targetDegree.map((value) => value + 1),
     entries,
@@ -181,6 +220,29 @@ export function buildElevationPlan(input: {
     transformed,
     maximumSampleError,
   };
+}
+
+/** Read the elevation form. The number of source degrees sets the number of parameters. */
+export function readElevationDraft(draft: { source: string; target: string; coefficients: string }): {
+  plan: ElevationPlan | null;
+  errors: FieldErrors<"source" | "target" | "coefficients">;
+} {
+  const errors: FieldErrors<"source" | "target" | "coefficients"> = {};
+  const axes = Math.min(2, Math.max(1, listed(draft.source).length));
+  const sourceDegree = readField(errors, "source", () => readAxisNumbers(draft.source, axes, 4, "Degree"));
+  const targetDegree = readField(errors, "target", () => {
+    const values = readAxisNumbers(draft.target, axes, 4, "Degree");
+    if (sourceDegree && values.some((value, axis) => value < sourceDegree[axis])) {
+      throw new RangeError(`The new degree must be at least ${sourceDegree.join(", ")}.`);
+    }
+    return values;
+  });
+  const coefficients = sourceDegree
+    && readField(errors, "coefficients", () => readCoefficients(draft.coefficients, labelCount(sourceDegree)));
+  const plan = sourceDegree && targetDegree && coefficients
+    ? readField(errors, "coefficients", () => buildElevationPlan({ sourceDegree, targetDegree, coefficients }))
+    : undefined;
+  return { plan: plan ?? null, errors };
 }
 
 /** Build the normalized coefficient-pair plan used by each product payload route. */
@@ -229,6 +291,7 @@ export function buildProductPlan(input: {
         const rightIndex = rightLabels.findIndex((label) => label.every((value, axis) => value === item.right[axis]));
         return sum + input.leftCoefficients![leftIndex] * input.rightCoefficients![rightIndex] * item.weight;
       }, 0));
+    if (outputCoefficients.some((value) => !Number.isFinite(value))) throw new RangeError("These coefficients are too large to multiply.");
   }
 
   const contractionBlocks = {
@@ -248,12 +311,38 @@ export function buildProductPlan(input: {
   };
 }
 
+type ProductField = "leftDegree" | "rightDegree" | "left" | "right";
+
+/** Read the product form. Coefficients are read for the numeric route only. */
+export function readProductDraft(draft: Record<ProductField, string> & { route: ProductRoute }): {
+  plan: ProductPlan | null;
+  errors: FieldErrors<ProductField>;
+} {
+  const errors: FieldErrors<ProductField> = {};
+  const axes = Math.min(2, Math.max(1, listed(draft.leftDegree).length));
+  const leftDegree = readField(errors, "leftDegree", () => readAxisNumbers(draft.leftDegree, axes, 3, "Degree"));
+  const rightDegree = readField(errors, "rightDegree", () => readAxisNumbers(draft.rightDegree, axes, 3, "Degree"));
+  const numeric = draft.route === "numeric";
+  const leftCoefficients = numeric && leftDegree
+    ? readField(errors, "left", () => readCoefficients(draft.left, labelCount(leftDegree))) : undefined;
+  const rightCoefficients = numeric && rightDegree
+    ? readField(errors, "right", () => readCoefficients(draft.right, labelCount(rightDegree))) : undefined;
+  if (!leftDegree || !rightDegree || Object.keys(errors).length > 0) return { plan: null, errors };
+  const plan = readField(errors, "right", () => buildProductPlan({
+    leftDegree, rightDegree, route: draft.route, leftCoefficients, rightCoefficients,
+  }));
+  return { plan: plan ?? null, errors };
+}
+
 interface GramSpec {
   degree: number[];
   alpha: number[];
   oneMinusAlpha: number[];
+  name: string;
   label: string;
 }
+
+const subscript = (value: number) => String.fromCharCode(0x2080 + value);
 
 /** Mirror putSpec/boxSpec, including the one-dimensional parity split. */
 function gramSpecs(family: GramFamily, residualDegree: readonly number[], order: readonly number[]): {
@@ -265,51 +354,41 @@ function gramSpecs(family: GramFamily, residualDegree: readonly number[], order:
     return {
       targetDegree: [2 * order[0] + 1],
       specs: [
-        { degree: [order[0]], alpha: [0], oneMinusAlpha: [1], label: "(1-alpha) endpoint" },
-        { degree: [order[0]], alpha: [1], oneMinusAlpha: [0], label: "alpha endpoint" },
+        { degree: [order[0]], alpha: [0], oneMinusAlpha: [1], name: "Q₀", label: "1−α" },
+        { degree: [order[0]], alpha: [1], oneMinusAlpha: [0], name: "Q₁", label: "α" },
       ],
     };
   }
   if (nPar === 1) {
     const specs: GramSpec[] = [
-      { degree: [order[0]], alpha: [0], oneMinusAlpha: [0], label: "unweighted" },
+      { degree: [order[0]], alpha: [0], oneMinusAlpha: [0], name: "Q₀", label: "1" },
     ];
     if (order[0] > 0) {
       specs.push({
         degree: [order[0] - 1], alpha: [1], oneMinusAlpha: [1],
-        label: "alpha(1-alpha)",
+        name: "Q₁", label: "α(1−α)",
       });
     }
     return { targetDegree: [2 * order[0]], specs };
   }
 
-  if (family === "putinar" || family === "sparseputinar") {
-    const masks = [Array(nPar).fill(0), ...Array.from({ length: nPar }, (_, axis) =>
-      Array.from({ length: nPar }, (__, index) => Number(index === axis)))];
-    return {
-      targetDegree: order.map((value) => 2 * value),
-      specs: masks.map((mask) => ({
+  // Rows of helper.combRows for the box family, and the empty and singleton masks for Putinar.
+  const masks = family === "putinar" || family === "sparseputinar"
+    ? [Array(nPar).fill(0), ...Array.from({ length: nPar }, (_, axis) =>
+      Array.from({ length: nPar }, (__, index) => Number(index === axis)))]
+    : tensorRows(Array(nPar).fill(1));
+  return {
+    targetDegree: order.map((value) => 2 * value),
+    specs: masks.map((mask) => {
+      const axes = mask.flatMap((value, axis) => (value ? [subscript(axis + 1)] : []));
+      return {
         degree: order.map((value, axis) => value - mask[axis]),
         alpha: mask,
         oneMinusAlpha: [...mask],
-        label: mask.every((value) => value === 0)
-          ? "unweighted"
-          : `axis ${mask.findIndex(Boolean) + 1} generator`,
-      })).filter((spec) => spec.degree.every((value) => value >= 0)),
-    };
-  }
-  const masks = Array.from({ length: 2 ** nPar }, (_, mask) =>
-    Array.from({ length: nPar }, (__, axis) => (mask >> (nPar - axis - 1)) & 1));
-  return {
-    targetDegree: order.map((value) => 2 * value),
-    specs: masks.map((mask) => ({
-      degree: order.map((value, axis) => value - mask[axis]),
-      alpha: mask,
-      oneMinusAlpha: [...mask],
-      label: mask.every((value) => value === 0)
-        ? "unweighted"
-        : `axes ${mask.map((value, axis) => value ? axis + 1 : null).filter(Boolean).join(", ")} generator`,
-    })).filter((spec) => spec.degree.every((value) => value >= 0)),
+        name: `Q${axes.join("") || "₀"}`,
+        label: axes.map((axis) => `α${axis}(1−α${axis})`).join(" ") || "1",
+      };
+    }).filter((spec) => spec.degree.every((value) => value >= 0)),
   };
 }
 
@@ -317,55 +396,54 @@ function sameLabel(left: readonly number[], right: readonly number[]): boolean {
   return left.every((value, axis) => value === right[axis]);
 }
 
-/** Build reusable Bernstein–Gram maps and count independent Gram allocations. */
+/** Smallest order that pdlmi accepts for one residual degree. */
+export function minimumGramOrder(residualDegree: readonly number[]): number[] {
+  return residualDegree.map((value) => (residualDegree.length === 1 ? Math.floor(value / 2) : Math.ceil(value / 2)));
+}
+
+/** Build the Bernstein–Gram maps of one certificate for a scalar target on one cell. */
 export function buildGramAssembly(input: {
   family: GramFamily;
   residualDegree: readonly number[];
   order: readonly number[];
-  windowSize: number;
-  matrixSize: number;
-  entries: number;
-  cells: number;
-  rateRows: number;
+  /** Side of the sliding windows. The dense families ignore it. */
+  windowSize?: number;
 }): GramAssembly {
+  const { family } = input;
   const residualDegree = validateDegree(input.residualDegree, "Residual degree");
   const order = validateDegree(input.order, "Gram order");
   if (residualDegree.length !== order.length) {
     throw new RangeError("Residual degree and Gram order must use the same number of axes.");
   }
-  const minimumOrder = residualDegree.map((value) => order.length === 1
-    ? Math.floor(value / 2)
-    : Math.ceil(value / 2));
+  const minimumOrder = minimumGramOrder(residualDegree);
   if (order.some((value, axis) => value < minimumOrder[axis])) {
-    throw new RangeError(`Gram order must be at least [${minimumOrder.join(", ")}] for this residual degree.`);
+    throw new RangeError(`Order must be at least ${minimumOrder.join(", ")} for this degree.`);
   }
-  const maxBasisSide = Math.max(...order.map((value) => value + 1));
-  if (!Number.isInteger(input.windowSize) || input.windowSize < 1 || input.windowSize > maxBasisSide) {
-    throw new RangeError(`Window size must be an integer from 1 to at most ${maxBasisSide}.`);
-  }
-  for (const [name, value, maximum] of [
-    ["Matrix size", input.matrixSize, 4], ["Matrix entries", input.entries, 16],
-    ["Physical cells", input.cells, 12], ["Rate rows", input.rateRows, 8],
-  ] as const) {
-    if (!Number.isInteger(value) || value < 1 || value > maximum) {
-      throw new RangeError(`${name} must be an integer from 1 to ${maximum}.`);
-    }
+  const sparse = family === "sparseputinar" || family === "sparsefullbox";
+  const window = input.windowSize ?? Number.NaN;
+  if (sparse && (!Number.isInteger(window) || window < 1)) {
+    throw new RangeError("Window side must be a whole number of at least 1.");
   }
 
-  const sparse = input.family === "sparseputinar" || input.family === "sparsefullbox";
-  const { targetDegree, specs } = gramSpecs(input.family, residualDegree, order);
-  const targetLabels = tensorRows(targetDegree);
+  // Endpoint rules of pdlmi.m.
+  let effectiveFamily: GramAssembly["effectiveFamily"] = family;
+  if (sparse && window === 1) {
+    if (family === "sparsefullbox" || order.length === 1) effectiveFamily = "direct";
+  } else if (sparse && order.every((value) => window >= value + 1)) {
+    effectiveFamily = family === "sparseputinar" ? "putinar" : "fullbox";
+  }
+  if (effectiveFamily === "direct") {
+    return {
+      family, effectiveFamily, residualDegree, order,
+      targetDegree: residualDegree, targetLabels: tensorRows(residualDegree), blocks: [],
+    };
+  }
+
+  const { targetDegree, specs } = gramSpecs(family, residualDegree, order);
   const blocks: GramBlockPlan[] = [];
-
   for (const spec of specs) {
-    const windowShape = spec.degree.map((value) => sparse ? Math.min(input.windowSize, value + 1) : value + 1);
-    const startAxes = spec.degree.map((value, axis) =>
-      Array.from({ length: value - windowShape[axis] + 2 }, (_, start) => start));
-    const starts = startAxes.reduce<number[][]>(
-      (rows, axis) => rows.flatMap((row) => axis.map((value) => [...row, value])),
-      [[]],
-    );
-    for (const windowStart of starts) {
+    const windowShape = spec.degree.map((value) => sparse ? Math.min(window, value + 1) : value + 1);
+    for (const windowStart of tensorRows(spec.degree.map((value, axis) => value - windowShape[axis] + 1))) {
       const basisLabels = tensorRows(windowShape.map((value) => value - 1))
         .map((label) => label.map((value, axis) => value + windowStart[axis]));
       const map: GramMapEntry[] = [];
@@ -388,24 +466,92 @@ export function buildGramAssembly(input: {
         }
       }
       blocks.push({
+        name: spec.name,
         generator: spec.label,
         generatorPowers: { alpha: [...spec.alpha], oneMinusAlpha: [...spec.oneMinusAlpha] },
+        degree: [...spec.degree],
         windowStart,
         windowShape,
-        psdDimension: input.matrixSize * windowShape.reduce((product, value) => product * value, 1),
+        psdDimension: basisLabels.length,
         map,
       });
     }
   }
 
-  return {
-    family: input.family,
-    residualDegree,
-    order,
-    targetDegree,
-    targetLabels,
-    blocks,
-    reusableNumericMaps: blocks.length,
-    freshGramCopies: input.entries * input.cells * input.rateRows * blocks.length,
-  };
+  return { family, effectiveFamily, residualDegree, order, targetDegree, targetLabels: tensorRows(targetDegree), blocks };
+}
+
+/** Order Q₀, Q₁, Q₂, Q₁₂: fewer axes first, then the smaller axis number. */
+const byAxes = (left: string, right: string) => left.length - right.length || (left < right ? -1 : Number(left > right));
+
+/** Collect the windows of each generator term into one square array that a figure can draw. */
+export function gramTerms(assembly: GramAssembly): GramTerm[] {
+  return [...new Set(assembly.blocks.map((block) => block.name))].sort(byAxes).map((name) => {
+    const blocks = assembly.blocks.filter((block) => block.name === name);
+    const { degree, generator, generatorPowers, windowShape } = blocks[0];
+    const labels = tensorRows(degree);
+    const covered = (start: readonly number[], label: readonly number[]) =>
+      label.every((value, axis) => value >= start[axis] && value < start[axis] + windowShape[axis]);
+    const entries = labels.map((left) => labels.map((right) => {
+      const target = left.map((value, axis) => value + right[axis] + generatorPowers.alpha[axis]);
+      return {
+        target,
+        weight: target.reduce((product, value, axis) => product
+          * binomial(degree[axis], left[axis]) * binomial(degree[axis], right[axis])
+          / binomial(assembly.targetDegree[axis], value), 1),
+        windows: blocks.filter((block) => covered(block.windowStart, left) && covered(block.windowStart, right)).length,
+      };
+    }));
+    return { name, generator, degree, labels, entries, windowShape, windowCount: blocks.length };
+  });
+}
+
+/** Gram entries that build the coefficient at one target label. Symmetric pairs are listed once with their doubled weight. */
+export function gramIdentity(assembly: GramAssembly, target: readonly number[]): { name: string; pair: [number[], number[]]; weight: number }[] {
+  const seen = new Map<string, { name: string; pair: [number[], number[]]; weight: number }>();
+  for (const block of assembly.blocks) {
+    for (const entry of block.map) {
+      if (sameLabel(entry.target, target)) {
+        seen.set(`${block.name}|${entry.pair.join("|")}`, { name: block.name, pair: entry.pair, weight: entry.weight });
+      }
+    }
+  }
+  return [...seen.values()].sort((left, right) => byAxes(left.name, right.name));
+}
+
+const gramCommands = { putinar: "usePutinar", sparseputinar: "useSpPut", sparsefullbox: "useSpBox", fullbox: "useFullBox" };
+
+/** Read the Gram form. A blank order means the minimum, as in L.usePutinar(). `call` is MATLAB code, blank while a field is invalid. */
+export function readGramDraft(draft: { family: GramFamily; axes: number; degree: string; order: string; window: string }): {
+  model: GramAssembly | null;
+  errors: FieldErrors<"degree" | "order" | "window">;
+  call: string;
+} {
+  const errors: FieldErrors<"degree" | "order" | "window"> = {};
+  const { family, axes } = draft;
+  // shortcut: the drawing stays legible up to a 9 x 9 Gram matrix, so two parameters stop at order 2.
+  const maximumOrder = axes === 1 ? 4 : 2;
+  const residualDegree = readField(errors, "degree", () => readAxisNumbers(draft.degree, axes, 2 * maximumOrder, "Degree"));
+  const order = readField(errors, "order", () => {
+    const minimum = residualDegree && minimumGramOrder(residualDegree);
+    if (draft.order.trim() === "") return minimum;
+    const values = readAxisNumbers(draft.order, axes, maximumOrder, "Order");
+    if (minimum && values.some((value, axis) => value < minimum[axis])) {
+      throw new RangeError(`Order must be at least ${minimum.join(", ")} for degree ${residualDegree.join(", ")}.`);
+    }
+    return values;
+  });
+  const sparse = family === "sparseputinar" || family === "sparsefullbox";
+  const windowSize = sparse
+    ? readField(errors, "window", () => {
+      const value = draft.window.trim() === "" ? Number.NaN : Number(draft.window);
+      if (!Number.isInteger(value) || value < 1 || value > 9) throw new RangeError("Window side must be a whole number from 1 to 9.");
+      return value;
+    })
+    : undefined;
+  if (!residualDegree || !order || Object.keys(errors).length > 0) return { model: null, errors, call: "" };
+  const typedOrder = listed(draft.order);
+  const orderText = typedOrder.length > 1 ? `[${typedOrder.join(" ")}]` : typedOrder[0];
+  const call = `L.${gramCommands[family]}(${[windowSize, orderText].filter((value) => value !== undefined).join(", ")})`;
+  return { model: buildGramAssembly({ family, residualDegree, order, windowSize }), errors, call };
 }

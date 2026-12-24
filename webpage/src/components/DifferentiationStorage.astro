@@ -1,9 +1,9 @@
 ---
 import DiagramFrame from "./DiagramFrame.astro";
 
-const width = 420;
-const height = 220;
-const margin = { left: 42, right: 16, top: 22, bottom: 34 };
+const width = 260;
+const height = 190;
+const margin = { left: 24, right: 14, top: 16, bottom: 30 };
 const plotWidth = width - margin.left - margin.right;
 const plotHeight = height - margin.top - margin.bottom;
 
@@ -24,20 +24,21 @@ const boundaryX = margin.left + plotWidth / 2;
 ---
 
 <DiagramFrame
-  class="differentiation-storage"
+  class="differentiation-storage not-content"
   label="A continuous two-cell quadratic spline and its piecewise-linear rhodiff result"
-  caption="On grid [0, 0.5, 1], rhodiff differentiates each physical cell independently. The +1 rate row is shown. The −1 rate row is its negative."
+  caption="Left: P is continuous at 0.5 because both cells share the coefficient 1.4. Right: the slope jumps there from −3.2 to −6.4, because each cell is differentiated on its own. The plot shows the stored row for the rate +1, and the row for the rate −1 is its negative."
 >
   <div class="diff-plots">
     <section class="diff-panel">
-      <header><strong>Before · degree 2</strong><code>[0.8, 2.2, 1.4] | [1.4, −0.2, 1.8]</code></header>
-      <div class="diff-legend"><i></i><span>continuous quadratic spline P(ρ)</span></div>
+      <header><strong>Before · degree 2</strong><code>Cell 1: [0.8, 2.2, 1.4]</code><code>Cell 2: [1.4, −0.2, 1.8]</code></header>
+      <div class="diff-legend"><i></i><span>P(ρ), two quadratic pieces</span></div>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Continuous two-cell quadratic spline">
         <path class="diff-axis" d={`M${margin.left} ${height - margin.bottom} H${width - margin.right} M${margin.left} ${height - margin.bottom} V${margin.top}`} />
         <path class="diff-boundary" d={`M${boundaryX} ${margin.top} V${height - margin.bottom}`} />
         <polyline class="diff-curve" points={points(sampleQuadratic([0.8, 2.2, 1.4], 0), 0.5, 2)} />
         <polyline class="diff-curve" points={points(sampleQuadratic([1.4, -0.2, 1.8], 1), 0.5, 2)} />
         <circle class="diff-node" cx={boundaryX} cy={margin.top + (2 - 1.4) / 1.5 * plotHeight} r="5" />
+        <text class="diff-value" x={boundaryX + 10} y={margin.top + (2 - 1.4) / 1.5 * plotHeight - 6}>1.4</text>
         <text x={margin.left} y={height - 10}>0</text><text x={boundaryX} y={height - 10} text-anchor="middle">0.5</text><text x={width - margin.right} y={height - 10} text-anchor="end">1</text>
       </svg>
     </section>
@@ -45,8 +46,8 @@ const boundaryX = margin.left + plotWidth / 2;
     <div class="diff-arrow" aria-hidden="true"><span>rhodiff</span><i /></div>
 
     <section class="diff-panel diff-panel--result">
-      <header><strong>After · degree 1</strong><code>[5.6, −3.2] | [−6.4, 8]</code></header>
-      <div class="diff-legend"><i></i><span>rate row at ρ̇ = +1</span></div>
+      <header><strong>After · degree 1</strong><code>Cell 1: [5.6, −3.2]</code><code>Cell 2: [−6.4, 8]</code></header>
+      <div class="diff-legend"><i></i><span>Slope of P, for the rate +1</span></div>
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Piecewise-linear cell-wise derivative row">
         <path class="diff-axis" d={`M${margin.left} ${height - margin.bottom} H${width - margin.right} M${margin.left} ${height - margin.bottom} V${margin.top}`} />
         <path class="diff-zero" d={`M${margin.left} ${margin.top + 8 / 16 * plotHeight} H${width - margin.right}`} />
@@ -55,6 +56,9 @@ const boundaryX = margin.left + plotWidth / 2;
         <polyline class="diff-curve" points={points(sampleLinear([-6.4, 8], 1), -8, 8)} />
         <circle class="diff-node" cx={boundaryX} cy={margin.top + (8 + 3.2) / 16 * plotHeight} r="4" />
         <circle class="diff-node diff-node--open" cx={boundaryX} cy={margin.top + (8 + 6.4) / 16 * plotHeight} r="4" />
+        <text class="diff-value" x={boundaryX - 10} y={margin.top + (8 + 3.2) / 16 * plotHeight + 14} text-anchor="end">−3.2</text>
+        <text class="diff-value" x={boundaryX + 12} y={margin.top + (8 + 6.4) / 16 * plotHeight + 6}>−6.4</text>
+        <text x={margin.left - 6} y={margin.top + 8 / 16 * plotHeight + 4} text-anchor="end">0</text>
         <text x={margin.left} y={height - 10}>0</text><text x={boundaryX} y={height - 10} text-anchor="middle">0.5</text><text x={width - margin.right} y={height - 10} text-anchor="end">1</text>
       </svg>
     </section>
@@ -62,18 +66,19 @@ const boundaryX = margin.left + plotWidth / 2;
 </DiagramFrame>
 
 <style>
-  .diff-plots { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; }
+  .diff-plots { display: grid; grid-template-columns: minmax(0, 1fr) 3.8rem minmax(0, 1fr); gap: 0.75rem; align-items: center; }
   .diff-panel { min-width: 0; border: 1px solid var(--diagram-border); border-radius: 10px; padding: 0.7rem; background: var(--sl-color-bg); }
   header { display: grid; gap: 0.2rem; }
-  header code { overflow-wrap: anywhere; color: var(--sl-color-gray-2); font-size: 0.72rem; }
-  .diff-legend { display: flex; gap: 0.4rem; align-items: center; min-height: 1.5rem; margin-block-start: 0.45rem; color: var(--sl-color-gray-2); font-size: 0.72rem; font-weight: 700; }
+  header code { overflow-wrap: anywhere; color: var(--sl-color-gray-2); font-size: 0.78rem; }
+  .diff-legend { display: flex; gap: 0.4rem; align-items: center; min-height: 1.5rem; margin-block-start: 0.45rem; color: var(--sl-color-gray-2); font-size: 0.78rem; font-weight: 700; }
   .diff-legend i { width: 1.5rem; border-block-start: 3px solid var(--diagram-input); }
   .diff-panel--result .diff-legend i { border-color: var(--diagram-result); }
   svg { display: block; width: 100%; height: auto; }
-  text { fill: var(--sl-color-gray-2); font: 13px system-ui, sans-serif; }
+  text { fill: var(--sl-color-gray-2); font: 15px system-ui, sans-serif; }
+  .diff-value { fill: var(--sl-color-text); font-weight: 700; }
   .diff-axis { fill: none; stroke: var(--sl-color-gray-4); stroke-width: 1.5; }
   .diff-boundary, .diff-zero { fill: none; stroke: var(--sl-color-gray-4); stroke-width: 1.2; stroke-dasharray: 5 5; }
-  .diff-curve { fill: none; stroke: var(--diagram-input); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .diff-curve { fill: none; stroke: var(--diagram-input); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .diff-panel--result .diff-curve { stroke: var(--diagram-result); }
   .diff-node { fill: var(--diagram-input); stroke: var(--sl-color-bg); stroke-width: 2; }
   .diff-panel--result .diff-node { fill: var(--diagram-result); }

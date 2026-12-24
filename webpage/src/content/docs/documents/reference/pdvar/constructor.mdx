@@ -46,10 +46,10 @@ $$
 P^{(\vect c)}(\vect\rho)=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}X^{(\vect c)}[\vect i]B_{\vect i}^{\vect m}(\vect\alpha).
 $$
 
-Here every $X^{(\vect c)}[\vect i]$ is stored in the corresponding
+Every $X^{(\vect c)}[\vect i]$ is stored in the corresponding
 `LocalValues` leaf. With default continuity, adjacent cells share YALMIP handles for every face
-label. Higher-order continuity uses spline extraction, so both constructions
-enforce their requested smoothness through coefficient construction.
+label, while higher-order continuity uses spline extraction. In both cases the
+requested smoothness follows from how the coefficients are constructed.
 
 ## Purpose
 
@@ -107,15 +107,15 @@ arithmetic validation also rejects integer zero. Single-precision payloads and o
 
 `Continuity=orders` accepts a scalar or one nonnegative integer or `Inf` per
 parameter direction. Explicit multidimensional scalar input warns once with
-`pdvar:ScalarContinuityExpansion`. Omitted defaults and vector inputs are
-silent. Single-cell axes and requests at least the corresponding degree
+`pdvar:ScalarContinuityExpansion`. Omitted defaults and vector inputs do not
+warn. Single-cell axes and requests at least the corresponding degree
 normalize to `Inf`. Invalid orders, including `-1`, fractional values, NaN,
 negative infinity, and wrong lengths, raise `pdvar:InvalidContinuity`.
 A repeated option raises `pdvar:DuplicateOption`.
 
 The default is order zero, which shares adjacent Bernstein control faces.
-Higher requested orders use spline controls and Bernstein extraction, with
-zero auxiliary continuity equalities. In direction $s$, degree $m_s$, $N_s$ cells,
+Higher requested orders use spline controls and Bernstein extraction and add no
+continuity equalities. In direction $s$, degree $m_s$, $N_s$ cells,
 and finite order $r_s<m_s$ require $m_s+1+(N_s-1)(m_s-r_s)$ independent scalar
 controls. Infinite order requires $m_s+1$ controls and gives one polynomial
 continuation across that direction. Tensor products combine the directional
@@ -150,14 +150,12 @@ floating-point range and precision.
 ## Returned Object
 
 `P` is a parameter-dependent `pdvar < pdbase` object with
-`ContainsDecision=true`. It is a cell-wise coefficient family of `sdpvar`
-matrices. For the
-default degree-1 constructor, each local grid cell stores the Bernstein
-coefficient matrices that define `P(rho)` on that cell. The coefficient payloads
-are YALMIP `sdpvar` matrices, and the cell-wise storage lives in
-`LocalValues`.
+`ContainsDecision=true`. Its coefficients are YALMIP `sdpvar` matrices, and
+`LocalValues` stores them cell by cell. For the default degree-1 constructor, the
+coefficients of one grid cell are the Bernstein coefficient matrices that define
+`P(rho)` on that cell.
 
-For one parameter segment, the scalar-entry mental model is:
+For one parameter, the expansion on one cell is:
 
 $$
 \begin{aligned}
@@ -170,10 +168,9 @@ P^{(c)}(\rho)
 \end{aligned}
 $$
 
-Here $P^{(c)}[0]$ and $P^{(c)}[1]$ stand for YALMIP matrix coefficients. Adjacent
-degree-1 cells share the boundary coefficient handle, so continuity is stored
-directly in the coefficient graph instead of being enforced by a separate LMI
-constraint. An all-zero degree reuses one symbolic coefficient over all
+Both $P^{(c)}[0]$ and $P^{(c)}[1]$ are YALMIP matrix coefficients. Adjacent
+degree-1 cells share the coefficient handle at their boundary, so continuity holds
+by construction instead of being enforced by a separate LMI constraint. An all-zero degree reuses one symbolic coefficient over all
 physical cells while still carrying grid metadata. A zero component on one
 axis makes the decision constant in that direction. Positive-degree axes
 retain their control lattice and shared faces.
@@ -205,8 +202,9 @@ access:
 | `RateBounds` | `P.RateBounds` | Empty or the $\ell\times2$ rate-bound table. |
 | `SourceSummary` | `P.SourceSummary` | Source label such as `decision` or `derivative`. |
 
-`pdvar` stores symbolic coefficient expressions in `LocalValues` and uses
-coefficient evaluation in place of a `FunctionHandle` field. These fields are inspectable and remain
+`pdvar` stores symbolic coefficient expressions in `LocalValues`. It has no
+`FunctionHandle` field, so evaluation always uses the coefficients. These fields
+are inspectable and remain
 read-only so that `Degree`, grid dimension, label order, continuity metadata,
 and coefficient storage stay synchronized.
 
@@ -305,8 +303,8 @@ disp(T)
        {[1 1]}       "(1-α1)^2 * 1*[internal(1)] + 2(1-α1)α1 * 1*[internal(2)] + α1^2 * 1*[internal(3)]"
 ```
 
-The second zero component makes `P` constant along that parameter direction
-while the first direction retains a quadratic control lattice.
+The zero in the second component makes `P` constant along that parameter
+direction, while the first direction retains a quadratic control lattice.
 The `internal(1)`, `internal(2)`, and `internal(3)` identifiers are
 session-local YALMIP names from this clean session. The stable output is the
 three-term tensor expression and its constant factor along the second axis.
@@ -322,8 +320,8 @@ three-term tensor expression and its constant factor along the second axis.
 - A repeated `Degree` or `RateBounds` option raises `pdvar:DuplicateOption`, like a repeated `Continuity` option.
 - `pdvar` takes no `LocalValues` argument. Its coefficients are always fresh decisions. Use `pdmat` for explicit data.
 - An explicit multidimensional scalar expands uniformly and warns
-  `pdvar:ScalarDegreeExpansion`. Omitted defaults and one-dimensional forms are
-  silent.
+  `pdvar:ScalarDegreeExpansion`. Omitted defaults and one-dimensional forms do
+  not warn.
 - Invalid constructor rate metadata raises inherited `pdbase:InvalidRateBounds`.
 - Invalid or missing validation values raise `pdvar:InvalidValidationMode`.
 - Unknown options raise `pdvar:UnknownOption`. Internal metadata options raise `pdvar:UnsupportedOption`.

@@ -40,12 +40,13 @@ A(\vect\rho)=\sum_{\vect i\in\prod_{s=1}^{\ell}\{0,\ldots,m_s\}}B_{\vect i}^{\ve
 $$
 
 The weights $B_{\vect i}^{\vect m}(\vect\alpha)$ are numeric, so a symbolic payload evaluates to an
-affine expression in the same decisions. The method sums the basis directly and reserves
-the de Casteljau recursion for restriction to subcells.
+affine expression in the same decisions. The method sums the basis directly. It
+does not run the de Casteljau recursion, which the package uses for restriction
+to subcells.
 
-At an interior grid node the cell on the right owns the evaluation. At the
-last grid node, the final cell owns it. Numeric coefficients return a numeric
-matrix. Symbolic coefficients return an `sdpvar` expression. A derivative
+At an interior grid node the evaluation uses the cell on the right, and at the
+last grid node it uses the final cell. Numeric coefficients return a numeric
+matrix, while symbolic coefficients return an `sdpvar` expression. A derivative
 leaf returns a `1 × NumRateRows` cell array, one reconstructed payload per
 distinct stored rate row in `helper.combRows` order.
 
@@ -63,9 +64,9 @@ rightInterior =
    20.0000
 ```
 
-The example uses discontinuous backend evidence deliberately: the exact
-interior point uses the second cell, demonstrating right-cell ownership.
-A degree-zero object makes the seam explicit.
+The coefficients jump at the interior node on purpose, and the output shows that
+the evaluation exactly at this node uses the second cell. A degree-zero object
+shows the same rule on constant pieces.
 
 ```matlab
 jump = pdbase({[0 1 2]}, [1 1], 0, {{1}, {5}});
@@ -130,10 +131,11 @@ values =
     1.6000    1.6000
 ```
 
-Validation matches `elevate`, including the function-only missing-evidence
-boundary. Degree elevation changes the Bernstein representation while
-preserving the represented polynomial, physical grid, and ownership of
-interior boundaries.
+For a function-only object, `elevate` raises the missing-evidence error, because
+the object has no coefficients to elevate. Degree elevation changes the
+Bernstein
+representation while preserving the represented polynomial, the physical grid,
+and the cell used at each interior boundary.
 
 ## <span id="pdbase-rhodiff"></span>`rhodiff`
 

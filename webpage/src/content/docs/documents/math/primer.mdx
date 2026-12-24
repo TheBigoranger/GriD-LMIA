@@ -1,0 +1,546 @@
+---
+title: Splines And Bernstein Polynomials From Scratch
+description: A first course for readers who know linear matrix inequalities and are new to splines, grids, and Bernstein coefficients.
+---
+
+import PrimerCoefficientLab from "../../../../components/PrimerCoefficientLab.tsx";
+import PrimerGridFigure from "../../../../components/PrimerGridFigure.astro";
+import PrimerSamplingGap from "../../../../components/PrimerSamplingGap.tsx";
+import PrimerSharedNode from "../../../../components/PrimerSharedNode.tsx";
+import PrimerWeights from "../../../../components/PrimerWeights.tsx";
+
+<nav class="manual-trail">
+  <a href="/GriD-LMIA/documents/">Documents</a>
+  <span>/</span>
+  <span>Splines And Bernstein Polynomials From Scratch</span>
+</nav>
+
+This page is for readers who can write and solve an LMI and are new to splines
+and Bernstein polynomials. It takes one scalar inequality that must hold on an
+interval and turns it into a finite problem that YALMIP can solve. In four
+interactive figures you can try the ideas by hand.
+
+## One Inequality At Every Parameter Value
+
+Take a first-order plant whose decay rate depends on a measured load
+$\rho(t)\in[0,1]$, with a running cost that weights the middle of the load range
+most:
+
+$$
+\begin{gathered}
+\dot x=-a(\rho)x,\qquad a(\rho)=1+\rho,\\
+\text{cost}=\int_{0}^{\infty}q(\rho)x^2\,dt,\\
+q(\rho)=1+4\rho(1-\rho).
+\end{gathered}
+$$
+
+The load drifts slowly, with $|\dot\rho|\le0.1$, and we want an upper bound on
+the cost for every such load. Choose the Lyapunov function $V=P(\rho)x^2$ and
+require $\dot V+q(\rho)x^2\le0$. Dividing by $x^2$ leaves
+
+$$
+\begin{gathered}
+\dot\rho\,P'(\rho)-2a(\rho)P(\rho)+q(\rho)\le0\\
+\text{for all }\rho\in[0,1],\ |\dot\rho|\le0.1.
+\end{gathered}
+$$
+
+At zero rate this inequality forces the Lyapunov function to be nonnegative, so
+integrating the requirement over time shows that the cost is at most
+$P(\rho(0))\,x(0)^2$. A smaller $P$ is a better bound, and we therefore minimize
+its average $J=\int_{0}^{1}P(\rho)\,d\rho$.
+
+Compared with an ordinary LMI, two things are new:
+
+- **The unknown is a function**, while a solver works with finitely many numbers.
+- **The inequality must hold at infinitely many points**, while a solver accepts
+  finitely many constraints.
+
+The rest of the page handles them one at a time. It is easier to discuss a
+quantity that must be nonnegative, so flip the sign. Also hold the load constant,
+$\dot\rho=0$, until the rate returns
+[below](#products-and-derivatives-stay-in-the-same-form). The goal is then
+$S\ge0$ for the **target**
+
+$$
+S(\rho)=2a(\rho)P(\rho)-q(\rho).
+$$
+
+## Why Sample Points Leave A Gap
+
+The quickest approach is to impose $S\ge0$ at a few sample points. The smallest
+value allowed at a sample is $P=q/(2a)$, which for the samples $0$, $\tfrac12$,
+$1$ gives $\tfrac12$, $\tfrac23$, $\tfrac14$. Join these values by straight
+pieces and call the result $P_{\mathrm{low}}$.
+
+<PrimerSamplingGap client:visible />
+
+The violation has a physical meaning. If the load is held at $\rho=\tfrac14$ and
+the plant starts at $x(0)=1$, the true cost is $q/(2a)=0.70$, while
+$P_{\mathrm{low}}$ would bound it by $0.583$. Every valid $P$ stays at or above the limit
+$q/(2a)$, so its average is at least $0.574$. The average of the sampled $P$ is
+always smaller than that, because its straight pieces run below the limit between
+the samples.
+
+One repair is to keep some distance from this limit and require $S=0.4$ at the
+three samples. Solving $2aP-q=0.4$ gives the values $0.7$, $0.8$, $0.35$. Join
+them and call the result $P_{\mathrm{safe}}$. So far this function is only a
+guess, and the next sections prove that it is valid on the whole interval.
+
+A finite list of conditions that implies $S(\rho)\ge0$ at every $\rho$ is called
+a **certificate**.
+
+## Describe A Function By A Few Numbers
+
+$P_{\mathrm{low}}$ and $P_{\mathrm{safe}}$ already show the method: cut the
+interval into short pieces, put a low-degree polynomial on each piece, and make
+neighboring pieces meet.
+
+- **Interpolation** means choosing a simple function through given values.
+- A **spline** is a function made of polynomial pieces that join with a chosen
+  smoothness.
+
+<PrimerGridFigure />
+
+| Word | Meaning | In the figure |
+| :--- | :--- | :--- |
+| node, also called knot | a point where pieces meet or the interval ends | $0$, $0.5$, $1$ |
+| grid | the ordered list of nodes | $\{0,0.5,1\}$ |
+| cell | the closed interval between two neighboring nodes | $[0,0.5]$ and $[0.5,1]$ |
+| width $h$ | the length of a cell | $0.5$ for both |
+| local coordinate $\alpha$ | the position inside a cell, from $0$ at its left node to $1$ at its right node | $\rho=0.6$ is $\alpha=0.2$ in cell 2 |
+| degree $m$ | the polynomial degree of the pieces | $1$ |
+
+Three facts make this description useful:
+
+1. **It follows curves well.** In the first plot above, the largest distance from
+   the limit $q/(2a)$ is $0.118$ with two straight pieces, $0.039$ with four, and
+   $0.011$ with eight.
+2. **Each number acts locally.** Moving the value at $0.5$ changes $P$ only on the
+   two cells that touch $0.5$.
+3. **The numbers enter linearly.** On cell 1,
+   $P=(1-\alpha)p_0+\alpha p_1$ is affine in $p_0$ and $p_1$, so an LMI in $P$
+   stays an LMI in the unknown numbers.
+
+Samples and cells play different roles. Samples are isolated points where something
+is checked, while cells cover the whole interval, and the test below holds on all
+of each cell.
+
+*Full treatment:* [Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/).
+
+## Bernstein Coefficients
+
+On each cell, $S$ is now a polynomial in $\alpha\in[0,1]$, and we want to read its
+sign from a few numbers. The usual power coefficients are a poor guide. On cell 1,
+for example, the cost weight is $q=1+2\alpha-\alpha^2$, which has a negative
+coefficient although its values run from $1$ to $2$.
+
+A weighted average is a better description. If the weights are nonnegative and
+sum to one, the average lies between the smallest and the largest of the averaged
+numbers. To get such weights, square $(1-\alpha)+\alpha=1$:
+
+$$
+\underset{B_0}{(1-\alpha)^2}+\underset{B_1}{2(1-\alpha)\alpha}+\underset{B_2}{\alpha^2}=1.
+$$
+
+These are the **Bernstein weights** of degree two. In the same way, power $m$
+gives $m+1$ weights $B_i^m(\alpha)=\binom{m}{i}(1-\alpha)^{m-i}\alpha^i$. Every
+quadratic can be written as $C[0]B_0+C[1]B_1+C[2]B_2$ in exactly one way. The
+numbers $C[i]$ are its **Bernstein coefficients**. Plotted above the positions
+$\alpha=i/m$, they are the control points of the curve. For
+$\beta_0+\beta_1\alpha+\beta_2\alpha^2$ the coefficients are
+
+$$
+\begin{aligned}
+C[0]&=\beta_0,\\
+C[1]&=\beta_0+\tfrac12\beta_1,\\
+C[2]&=\beta_0+\beta_1+\beta_2,
+\end{aligned}
+$$
+
+so $q$ has the coefficients $(1,2,2)$ on cell 1.
+
+<PrimerWeights client:visible />
+
+Look at two things in the curve plot:
+
+- **The first and last coefficients are values** of the curve at its two ends,
+  because one weight is $1$ there and the others are zero. The middle coefficient $2$ differs from
+  the value at $\alpha=\tfrac12$, which is $1.75$.
+- **The curve stays inside the shaded hull** of the plotted points. The weights
+  that average the coefficients also average their positions $0,\tfrac12,1$ to
+  $\alpha$, so every point of the curve is a weighted average of the three points.
+
+For a matrix function the weights stay scalars and each coefficient becomes a
+matrix.
+
+*Full treatment:* [Bernstein Basis, Continuity, And Storage](/GriD-LMIA/documents/math/bernstein-polynomial/).
+
+## From Coefficients To A Proof
+
+The weights are nonnegative, so nonnegative coefficients give a nonnegative sum:
+
+$$
+\begin{gathered}
+S[i]\succeq0\ \text{ for }i=0,\ldots,M\quad\Longrightarrow\\
+S(\alpha)=\sum_{i=0}^{M}B_i^M(\alpha)\,S[i]\succeq0\\
+\text{for every }\alpha\in[0,1].
+\end{gathered}
+$$
+
+The degree of $S$ is $M$, and for numbers $\succeq$ reads as $\ge$. This is the
+**Direct** certificate, the default test of the package. With $M+1$ inequalities
+per cell it proves a statement about infinitely many points.
+
+Apply it to $P_{\mathrm{safe}}$ on cell 2. There $a=\tfrac32+\tfrac12\alpha$,
+$q=2-\alpha^2$, and $P=0.8-0.45\alpha$, so
+
+$$
+\begin{gathered}
+S=0.4-0.55\alpha+0.55\alpha^2\\
+\longrightarrow\quad(0.4,\ 0.125,\ 0.4).
+\end{gathered}
+$$
+
+All three coefficients are positive, so $S\ge0$ on all of $[0.5,1]$.
+
+## When The Test Misses, And What To Do
+
+On cell 1 the same $P_{\mathrm{safe}}$ gives $S=0.4-1.1\alpha+1.1\alpha^2$ with
+the coefficients $(0.4,-0.15,0.4)$. The middle one is negative, so the test
+fails. Is the inequality violated?
+
+<PrimerCoefficientLab client:visible />
+
+The figure separates three answers:
+
+- **Proved nonnegative.** Every coefficient is at least $0$.
+- **Inconclusive.** Some coefficient is negative, while the curve stays at or
+  above $0$. A failed coefficient test alone does not show a violation.
+- **Violated.** A negative end coefficient proves this, because that number is a
+  value of $S$. When only a middle coefficient is negative, look at the curve.
+
+Two remedies keep the curve and move the coefficients closer to it.
+
+**Elevate the degree.** A quadratic is also a cubic with leading term zero, so it
+has four coefficients of degree three. Each new one is a weighted average of two
+old neighbors:
+
+$$
+\begin{gathered}
+(C[0],\,C[1],\,C[2])\ \longrightarrow\\
+\left(C[0],\ \tfrac13C[0]+\tfrac23C[1],\ \tfrac23C[1]+\tfrac13C[2],\ C[2]\right).
+\end{gathered}
+$$
+
+The row $(0.4,-0.15,0.4)$ becomes $(0.4,\tfrac1{30},\tfrac1{30},0.4)$ and passes.
+Elevating before the coefficient test is the **Pólya** certificate.
+
+**Split the cell.** Cut it at the middle and rescale each half to $[0,1]$. Repeated
+averages of neighbors give $(0.4,0.125,0.125)$ and $(0.125,0.125,0.4)$, and both
+rows pass. When $P$ is unknown, splitting the grid of $P$ also adds coefficients
+that the solver can choose.
+
+The package computes the same rows. `pdmat` stores a known function on a grid,
+and `coeffs(c)` returns the coefficients of cell $c$.
+
+```matlab
+grid = [0 0.5 1];
+a = pdmat(grid, @(rho) 1 + rho, Degree=1);
+q = pdmat(grid, @(rho) 1 + 4*rho.*(1 - rho), Degree=2);
+Psafe = pdmat(grid, {0.7, 0.8, 0.35}, Degree=1);
+S = 2*a*Psafe - q;
+E = S.elevate(1);
+cell1 = cell2mat(S.coeffs(1))
+cell2 = cell2mat(S.coeffs(2))
+cell1Elevated = cell2mat(E.coeffs(1))
+```
+
+```text
+cell1 =
+
+    0.4000   -0.1500    0.4000
+
+
+cell2 =
+
+    0.4000    0.1250    0.4000
+
+
+cell1Elevated =
+
+    0.4000    0.0333    0.0333    0.4000
+```
+
+**Search for a matrix.** A third remedy writes $S$ as a quadratic form in the
+degree-one weights:
+
+$$
+S=\begin{bmatrix}1-\alpha\\\alpha\end{bmatrix}^{\!\top}
+\begin{bmatrix}0.4&-0.15\\-0.15&0.4\end{bmatrix}
+\begin{bmatrix}1-\alpha\\\alpha\end{bmatrix}.
+$$
+
+The matrix has the eigenvalues $0.25$ and $0.55$, so $S\ge0$ although the off-diagonal
+entry is negative. Such a **Gram matrix** can be a solver variable, which is how the Putinar
+and FullBox certificates work.
+
+*Full treatment:* [Certificate Map And Selection Guide](/GriD-LMIA/documents/math/sos-certificates/).
+
+## Continuity Is A Shared Coefficient
+
+$P$ has to be continuous, because a jump in $P$ would let $V$ jump up when the load
+crosses a node, and the bound would be invalid. In Bernstein form this is easy to
+arrange. The last coefficient of cell 1 and the first coefficient of cell 2 are
+both the value at the common node, so the solver uses one variable for both.
+
+<PrimerSharedNode client:visible />
+
+With degree $m\ge1$ on $n$ cells, a continuous $P$ has $nm+1$ free coefficients.
+`pdvar` creates and shares them. Its `Continuity=1` option matches the slopes at
+the inner nodes as well, which removes one free coefficient per inner node.
+
+## Products And Derivatives Stay In The Same Form
+
+To apply the test to an unknown $P$, we need rules that compute new coefficients
+directly from old ones.
+
+**Product.** Multiply every coefficient of $a$ by every coefficient of $P$, then
+take a weighted average of the products whose labels have the same sum. For two linear pieces:
+
+$$
+\begin{aligned}
+(aP)[0]&=a[0]P[0],\\
+(aP)[1]&=\tfrac12\bigl(a[0]P[1]+a[1]P[0]\bigr),\\
+(aP)[2]&=a[1]P[1].
+\end{aligned}
+$$
+
+On cell 1, $a=(1,1.5)$ and $P_{\mathrm{safe}}=(0.7,0.8)$ give $(0.7,0.925,1.2)$.
+Then $2aP-q=(1.4,1.85,2.4)-(1,2,2)=(0.4,-0.15,0.4)$, the starting row of the
+coefficient figure. Since $a$ is known, the product is linear in the coefficients
+of $P$.
+
+**Derivative.** Take differences of neighboring coefficients, multiply by the
+degree, and divide by the cell width. For $P_{\mathrm{safe}}$ the slope is
+$(0.8-0.7)/0.5=0.2$ on cell 1 and $(0.35-0.8)/0.5=-0.9$ on cell 2, and each cell
+uses its own slope.
+
+**Rate.** Now let the load move again, so $S=2aP-q-\dot\rho P'$. The rate enters
+affinely, so at each load the smallest $S$ occurs at $\dot\rho=-0.1$ or
+$\dot\rho=0.1$, and checking these two ends covers every rate between them. On
+cell 1 the rows are $(0.42,-0.13,0.42)$ and $(0.38,-0.17,0.38)$, and one elevation
+makes both positive. On cell 2 every coefficient is already positive. This proves
+that $P_{\mathrm{safe}}$ is valid for all loads and rates, with the average bound
+$J=0.6625$.
+
+*Full treatment:* [Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/)
+and [Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/).
+
+## Solve For The Unknown Function
+
+Replace $0.7$, $0.8$, $0.35$ by unknowns $p_0,p_1,p_2$. Three labels, two cells,
+and two rate ends give $3\cdot2\cdot2=12$ linear inequalities, each of which
+becomes one LMI in the matrix case. The average of $P$ is
+$J=\tfrac14(p_0+2p_1+p_2)$.
+
+This listing continues the one above. It uses MOSEK, but another semidefinite
+solver works too. The comparison `<=` builds the Direct test.
+
+```matlab
+yalmip('clear')
+P = pdvar(1, grid, Degree=1, RateBounds=[-0.1 0.1]);
+C = rhodiff(P) - 2*a*P + q <= 0;
+numberOfConstraints = numel(C.Constraints)
+
+left = P.coeffs(1);
+right = P.coeffs(2);
+J = (left{1} + left{2} + right{1} + right{2}) / 4;
+opts = sdpsettings('solver', 'mosek', 'verbose', 0);
+tests = {C, C.usePolya(1), C.usePutinar()};
+bounds = zeros(1, 3);
+for k = 1:3
+    sol = optimize(tests{k}.toYalmip(), J, opts);
+    assert(sol.problem == 0, sol.info)
+    bounds(k) = value(J);
+end
+bounds
+```
+
+```text
+numberOfConstraints =
+
+    12
+
+
+bounds =
+
+    0.6818    0.6438    0.6155
+```
+
+The three numbers come from Direct, Pólya, and Putinar, in this order. Up to solver
+accuracy, all of them are valid bounds, and smaller is better. In this example,
+cutting every cell in half lowers the bound from each certificate:
+
+| Cells, linear $P$ | Direct | Pólya | Putinar |
+| :--- | ---: | ---: | ---: |
+| 1 | 0.8481 | 0.7664 | 0.6806 |
+| 2 | 0.6818 | 0.6438 | 0.6155 |
+| 4 | 0.6155 | 0.6086 | 0.6012 |
+| 8 | 0.5992 | 0.5977 | 0.5966 |
+
+With one parameter the Putinar test is exact, so its column shows the best value
+for each grid. Refine the grid or raise the degree while this column still falls,
+and change the certificate when the Direct value lies far above it.
+
+## Two Parameters
+
+With a second parameter, apply the same construction in each direction. A grid for
+$\rho_1$ and a grid for $\rho_2$ cut the square into rectangular cells, and on each
+cell the weights of the two directions are multiplied:
+
+$$
+B_{(i_1,i_2)}(\alpha_1,\alpha_2)=B_{i_1}^{m_1}(\alpha_1)\,B_{i_2}^{m_2}(\alpha_2).
+$$
+
+The products are nonnegative and sum to $1\cdot1=1$, so the coefficient test and
+its proof carry over. This is a **tensor product**. The numbers of cells and labels
+multiply across directions. Four cells per direction and target degree $3$ give
+$16$ constraints per rate corner with one parameter and $16^3=4096$ with three, so
+start with coarse grids and low degrees.
+
+## The Same Steps With Matrices
+
+For some plants no constant $P$ works, while a parameter-dependent one does.
+Take the oscillator $\ddot\xi+0.6\,\dot\xi+(1+3\rho)\xi=0$ with $|\dot\rho|\le0.1$, whose
+stiffness varies between $1$ and $4$. Its state matrix is
+
+$$
+A(\rho)=\begin{bmatrix}0&1\\-(1+3\rho)&-0.6\end{bmatrix}.
+$$
+
+Stability follows from a symmetric $P(\rho)\succ0$ with
+$\dot P+A^\top P+PA+I\preceq0$. Each coefficient of $P$ is now a $2\times2$ matrix,
+and the code looks as before. Comparisons in the package are non-strict, so the
+strict condition $P\succ0$ is written with a small margin, here $10^{-3}I$. The loop
+tries a constant $P$ first and a piecewise linear one second.
+
+```matlab
+yalmip('clear')
+grid = [0 0.5 1];
+A = pdmat(grid, @(rho) [0 1; -(1 + 3*rho) -0.6], Degree=1);
+opts = sdpsettings('solver', 'mosek', 'verbose', 0);
+problemCode = zeros(1, 2);
+for m = [0 1]
+    P = pdvar(2, grid, Degree=m, RateBounds=[-0.1 0.1]);
+    positive = P >= 1e-3*eye(2);
+    decay = rhodiff(P) + A'*P + P*A + eye(2) <= 0;
+    sol = optimize([positive, decay], [], opts);
+    problemCode(m + 1) = sol.problem;
+end
+problemCode
+```
+
+```text
+problemCode =
+
+     1     0
+```
+
+Code $1$ means infeasible and code $0$ means solved. The problem is therefore
+infeasible with a constant function and becomes feasible once $P$ may vary with
+the stiffness.
+
+## From Ideas To Calls
+
+Each call links to its reference page.
+
+| Idea | Call |
+| :--- | :--- |
+| Cut the domain into cells | [`grid = [0 0.5 1]`](/GriD-LMIA/documents/math/gridding-and-degree/) |
+| Store a known function | [`pdmat(grid, f, Degree=1)`](/GriD-LMIA/documents/reference/pdmat/constructor/) |
+| Create an unknown continuous function | [`pdvar(n, grid, Degree=1)`](/GriD-LMIA/documents/reference/pdvar/constructor/) |
+| Read the coefficients of cell $c$ | [`P.coeffs(c)`](/GriD-LMIA/documents/reference/pdbase/storage-inspection/#pdbase-coeffs) |
+| Evaluate at a point | [`a.evaluate(0.25)`](/GriD-LMIA/documents/reference/pdmat/evaluate/) |
+| Multiply and add | [`2*a*P - q`](/GriD-LMIA/documents/reference/pdvar/algebra/) |
+| Differentiate along the rate | [`rhodiff(P)`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) |
+| Elevate the degree | [`S.elevate(1)`](/GriD-LMIA/documents/reference/pdmat/elevate/) |
+| Apply the coefficient test | [`C = residual <= 0`](/GriD-LMIA/documents/reference/pdvar/comparisons/) |
+| Test after elevation | [`C.usePolya(1)`](/GriD-LMIA/documents/reference/pdlmi/usepolya/) |
+| Test with Gram matrices | [`C.usePutinar()`](/GriD-LMIA/documents/reference/pdlmi/useputinar/) |
+| Hand over to YALMIP | [`optimize(C.toYalmip(), J, opts)`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) |
+| Recover the solved function | [`value(P)`](/GriD-LMIA/documents/reference/pdvar/value/) |
+
+When a bound is larger than you hoped, find the step that caused the loss:
+
+| Step | What it gives away | Remedy |
+| :--- | :--- | :--- |
+| Cover the interval by cells | nothing, this step is exact | none needed |
+| Search $P$ among piecewise polynomials | a better $P$ may not be of this form | finer grid, higher degree |
+| Check the two ends of the rate interval | nothing, this step is exact | none needed |
+| Test the coefficients of $S$ | a failure is inconclusive | elevation, splitting, Gram matrices |
+
+## Check Yourself
+
+Answer first, then open the solution.
+
+<details>
+<summary>1. A target is positive at 1000 sample points of [0, 1]. What is proved about the interval?</summary>
+
+Only the 1000 inequalities at those points. Nothing is proved about the gaps between
+samples, which need an argument that covers them, such as a coefficient test on each
+cell.
+
+</details>
+
+<details>
+<summary>2. S has the coefficients (1, −1, 3). Is S ≥ 0 on the cell, and how many elevations does the test need?</summary>
+
+Yes. $S=1-4\alpha+6\alpha^2$ has its minimum $\tfrac13$ at $\alpha=\tfrac13$. One
+elevation gives $(1,-\tfrac13,\tfrac13,3)$, which is still inconclusive. A second
+gives $(1,0,0,1,3)$ and passes.
+
+</details>
+
+<details>
+<summary>3. S has the coefficients (2, 1, −0.1). Can elevation or splitting rescue the test?</summary>
+
+No. The last coefficient is the value at the right end, so $S=-0.1$ there and the
+violation is real. Neither elevation nor splitting changes this value, so only a
+different $P$ helps.
+
+</details>
+
+<details>
+<summary>4. P is a continuous symmetric 2×2 function of degree two on four cells of one parameter. How many scalar unknowns does it have?</summary>
+
+$4\cdot2+1=9$ coefficients with $3$ entries each give $27$ unknowns.
+
+</details>
+
+<details>
+<summary>5. In the running example, use four cells and degree two for P. How many Direct constraints appear?</summary>
+
+The product $aP$ has degree $3$, so it has $4$ coefficients. With $4$ cells and
+$2$ rate ends the count is $4\cdot2\cdot4=32$.
+
+</details>
+
+## Next Step
+
+Continue with the [DPD-LMI And LPV L2-Gain Model](/GriD-LMIA/documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/).
+It takes the same steps for a matrix plant with a disturbance. For more models to
+run, open the [solver examples](/GriD-LMIA/examples/solver-smoke/).
+
+## Further Reading
+
+- Farouki, [The Bernstein polynomial basis: A centennial retrospective](https://doi.org/10.1016/j.cagd.2012.03.001), for the basis, elevation, and subdivision.
+- Xu and Jabbari, [LPV analysis with parameter gridding and spline decision functions](https://doi.org/10.1016/j.automatica.2024.111785), for splines as Lyapunov functions.
+
+## See Also
+
+[Next: DPD-LMI And LPV L2-Gain Model](/GriD-LMIA/documents/math/modeling-and-analysis/dpd-lmi-and-lpv-l2-gain/) ·
+[Gridding And Local Coordinates](/GriD-LMIA/documents/math/gridding-and-degree/) ·
+[Bernstein Basis, Continuity, And Storage](/GriD-LMIA/documents/math/bernstein-polynomial/) ·
+[Notation](/GriD-LMIA/documents/math/notation/) ·
+[Install And Download](/GriD-LMIA/install/)

@@ -72,6 +72,18 @@ export function clampPitch(pitch: number): number {
   return Math.min(PITCH_LIMIT, Math.max(-PITCH_LIMIT, pitch));
 }
 
+/** Return the view after a key press, or null when the key does not turn the view. */
+export function rotationForKey({ yaw, pitch }: Rotation, key: string): Rotation | null {
+  switch (key) {
+    case "ArrowLeft": return { yaw: yaw - 10, pitch };
+    case "ArrowRight": return { yaw: yaw + 10, pitch };
+    case "ArrowUp": return { yaw, pitch: clampPitch(pitch + 10) };
+    case "ArrowDown": return { yaw, pitch: clampPitch(pitch - 10) };
+    case "Home": return resetRotation();
+    default: return null;
+  }
+}
+
 /** Rotate a unit-cube point and return an orthographic projection with depth. */
 export function projectPoint(
   point: Point3,

@@ -34,10 +34,10 @@ C = A >= M
 
 For two `pdmat` operands, `A == B` returns one scalar logical. Subtraction
 performs the normal grid compatibility, common-grid refinement, and exact
-degree elevation. The result is true exactly when the aligned coefficient
-difference is provably zero. Provably zero means that every aligned coefficient of the difference equals zero exactly in floating point, so a difference of rounding size returns `false`. The predicate `isequal` instead applies a relative tolerance. This operator returns logical data.
+degree elevation. The result is true exactly when every aligned
+coefficient of the difference equals zero exactly in floating point, so a difference of rounding size returns `false`. The predicate `isequal` instead applies a relative tolerance.
 
-Every comparison stores the residual $R=\texttt{lhs}-\texttt{rhs}$ and the relation. Inequalities certify the positive target $S=R$ for `>=` and $S=-R$ for `<=`, equivalently $R\preceq0$, and equality asks that every coefficient of $R$ vanish. The [`pdlmi` constructor](/GriD-LMIA/documents/reference/pdlmi/constructor/#residual-orientation) tabulates the orientation.
+Every comparison stores the residual $R=\texttt{lhs}-\texttt{rhs}$ and the relation. Inequalities certify the positive target $S=R$ for `>=` and $S=-R$ for `<=`, equivalently $R\preceq0$, and equality requires every coefficient of $R$ to vanish. The [`pdlmi` constructor](/GriD-LMIA/documents/reference/pdlmi/constructor/#residual-orientation) tabulates the orientation.
 
 <span id="pdmat-le"></span>
 <span id="pdmat-ge"></span>
@@ -78,7 +78,7 @@ polyaCertificate = logical
 ```
 
 The exported known-data test uses the wrapper’s single global inequality
-classification and inclusive absolute tolerance `1e-10`. A true verdict therefore certifies the sign condition on the coefficients up to `1e-10` and is a floating-point statement that is exact only up to that tolerance. Semidefinite mode
+classification and inclusive absolute tolerance `1e-10`. A true verdict is therefore a floating-point statement, which certifies the sign condition on the coefficients only up to `1e-10`. Semidefinite mode
 symmetrizes each coefficient as `(C + C.')/2` and tests eigenvalues. Only
 entry-wise mode tests individual scalar entries.
 
@@ -123,7 +123,7 @@ ans = 'pdlmi'
 - Comparing an `n × n` object (`n > 1`) with a nonzero scalar or nonzero `1 × 1` `pdmat` raises `pdmat:AmbiguousScalarComparison`. Write `eye(n)` for an LMI shift, or an explicit numeric matrix.
 - A false Direct or Pólya export warns with
   `pdlmi:InconclusiveCertificate`. Failure of this sufficient coefficient
-  test remains inconclusive about a continuous violation or matrix indefiniteness.
+  test does not prove a continuous violation or matrix indefiniteness.
 - Known-data Putinar, SparsePutinar, SparseFullBox, and FullBox paths still return YALMIP
   constraints and may introduce auxiliary Gram variables.
 
@@ -132,4 +132,4 @@ ans = 'pdlmi'
 [`pdmat algebra`](/GriD-LMIA/documents/reference/pdmat/algebra/) ·
 [`pdlmi constructor`](/GriD-LMIA/documents/reference/pdlmi/constructor/) ·
 [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) ·
-[`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/) · [Direct](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/#direct) · [Certificate Map](/GriD-LMIA/documents/math/sos-certificates/#certificate-map) · [Residual And Positive Target](/GriD-LMIA/documents/math/notation/#residual-and-positive-target)
+[`pdvar comparisons`](/GriD-LMIA/documents/reference/pdvar/comparisons/) · [Compare The Six Certificates](/GriD-LMIA/examples/certificate-selection/) · [Direct](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/#direct) · [Certificate Map](/GriD-LMIA/documents/math/sos-certificates/#certificate-map) · [Residual And Positive Target](/GriD-LMIA/documents/math/notation/#residual-and-positive-target)

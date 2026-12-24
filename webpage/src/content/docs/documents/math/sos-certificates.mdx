@@ -1,12 +1,11 @@
 ---
 title: Certificate Map And Selection Guide
-description: Choose among Direct, Pólya, Putinar, SparsePutinar, SparseFullBox, and FullBox while keeping finite certificates distinct from exact rate reduction.
+description: What a sum-of-squares certificate is, which of the six pdlmi certificates to try next, and what each one costs.
 ---
 
 import CertificateChooser from "../../../../components/CertificateChooser.astro";
-import CertificateFlow from "../../../../components/CertificateFlow.astro";
 import ConstraintAssemblyDiagram from "../../../../components/ConstraintAssemblyDiagram.astro";
-import CallGraph from "../../../../components/CallGraph.astro";
+import GramExampleExplorer from "../../../../components/GramExampleExplorer.tsx";
 import Term from "../../../../components/Term.astro";
 
 <nav class="manual-trail">
@@ -17,121 +16,113 @@ import Term from "../../../../components/Term.astro";
   <span>Certificate Map And Selection Guide</span>
 </nav>
 
-`pdlmi` exposes exactly six certificate states: **Direct**, **Pólya**,
-**Putinar**, **SparsePutinar**, **SparseFullBox**, and **FullBox**. One-parameter
-Markov–Lukács supplies the one-parameter interval form inside the Putinar and
-FullBox software states.
-
-A <Term id="psd" definition /> matrix has nonnegative quadratic forms. A <Term id="sos" definition /> representation writes a polynomial target through squared polynomial factors or an equivalent Gram form. The coefficient identities and PSD Gram constraints form a finite <Term id="sdp" definition /> for YALMIP.
-
-## Certificate Map
-
-<CertificateFlow />
-
-All six paths start from the same cell-wise original residual
-$\mathcal F^{(\vect c)}$. The comparison relation determines
-$S^{(\vect c)}=-\mathcal F^{(\vect c)}$ and
-$C^{(\vect c)}=-\mathcal C^{(\vect c)}$.
-Alternative selectors rebuild from $\mathcal F$ and replace the previous state.
-
-<CertificateChooser />
-
-## Implementation Call Path
-
-Each `use*` selector validates its order or window, rebuilds the `pdlmi` from
-the original residual, and stores coefficient or Gram constraints. `toYalmip`
-returns and preserves those stored constraints.
-
-<CallGraph family="certificates" caption="Certificate selection and finite-constraint assembly." links={[
-  { href: "/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/", label: "Direct And Pólya Mathematics" },
-  { href: "/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/", label: "Putinar mathematics" },
-  { href: "/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/", label: "Box-certificate mathematics" },
-  { href: "/GriD-LMIA/documents/reference/pdlmi/toyalmip/", label: "toYalmip API" },
-]} />
-
-Exact rate-box vertex reduction occurs before this map. Each certificate is a
-finite sufficient condition over the remaining parameter cell. These are
-different logical steps.
-
-## Explore The Stored Constraint Shape
-
-<ConstraintAssemblyDiagram />
-
-`toYalmip` returns the already assembled finite YALMIP constraints. Solver
-selection and calls to `optimize` remain with the caller.
+A certificate is a finite list of conditions that proves $S(\vect\alpha)\succeq0$ at every point of a grid cell. `pdlmi` offers six of them: **Direct**, **Pólya**, **Putinar**, **SparsePutinar**, **SparseFullBox**, and **FullBox**. Direct and Pólya test the [Bernstein coefficients](/GriD-LMIA/documents/math/primer/) of $S$, while the other four search for a sum of squares. This page explains sums of squares on one small example, then gives a rule for choosing the next certificate and a table of costs.
 
 ## A Tiny Example: Positive Polynomial, Failed Direct Test
 
-The polynomial $p(\alpha)=\alpha^2-\alpha+0.35=(\alpha-\frac12)^2+0.10$ is positive on
-$[0,1]$ with minimum $0.10$. Its degree-two Bernstein coefficients are
-$[0.35,-0.15,0.35]$, so Direct fails. Pólya elevation by one gives
-$[0.35,\frac{1}{60},\frac{1}{60},0.35]$ and succeeds. The Gram block
-$\begin{bmatrix}0.35&-0.15\\-0.15&0.35\end{bmatrix}\succeq0$ certifies the same
-polynomial at the minimum order. Failure of Direct is therefore inconclusive.
-
-## Full-Space SOS
-
-Full-space SOS is useful background. The selectable `pdlmi` states use box-specific certificates.
-The implemented Gram paths use interval or box generators and exact Bernstein
-coefficient matching on $[0,1]^\ell$.
-
-## Direct Bernstein Coefficient Certificate
-
-Direct requires
+Take one cell with local coordinate $\alpha\in[0,1]$ and the scalar target
 
 $$
-C^{(\vect c)}[\vect i]\succeq0
+S(\alpha)=\alpha^2-\alpha+0.35=\left(\alpha-\tfrac12\right)^2+0.1 .
 $$
 
-for every physical cell, stored rate row, and local label. It is the default,
-uses coefficient tests, and applies exactly the positivity margin written by
-the modeler.
+Its smallest value is $0.1$, so $S$ is positive on the whole cell. Its Bernstein coefficients are $C=(0.35,-0.15,0.35)$, and the Direct test fails because the middle one is negative. This failure is inconclusive, because $S$ itself is positive.
 
-## <span id="polya-type-coefficient-relaxation"></span>Pólya-Type Coefficient Relaxation
+A second kind of proof uses squares. Collect the two degree-one Bernstein functions in $z=(1-\alpha,\ \alpha)^\top$ and look for a symmetric matrix $Q_0$ and a number $q_1$ with
 
-Pólya applies exact degree elevation by direction-wise increment $\vect d$,
-then runs the Direct
-test on the elevated coefficients. Read
-[Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/)
-for the formula and selection boundary.
+$$
+S(\alpha)=z^\top Q_0z+\alpha(1-\alpha)\,q_1 .
+$$
 
-## Putinar Quadratic Modules
+If $Q_0$ is positive semidefinite and $q_1\ge0$, then both terms are nonnegative on $[0,1]$, and so is $S$. Expanding the right side in the Bernstein functions of degree two and comparing coefficients gives three equations:
 
-For $K=\{\vect\xi:g_1(\vect\xi)\ge0,\ldots,g_q(\vect\xi)\ge0\}$ the quadratic
-module generated by $g_1,\ldots,g_q$ is the set
-$\mathcal M(g)=\left\{\sigma_0+\sum_{j=1}^{q}\sigma_jg_j:\ \sigma_0,\ldots,\sigma_q\text{ SOS}\right\}$.
-It is Archimedean when $N-\sum_{s=1}^{\ell}\xi_s^2\in\mathcal M(g)$ for some
-$N>0$, and then every polynomial strictly positive on $K$ lies in $\mathcal M(g)$
-at some degree. The box generators $g_s=\alpha_s(1-\alpha_s)$ satisfy this with
-$N=\ell$, because $1-\alpha_s^2=(1-\alpha_s)^2+2g_s$. The package fixes the degree
-through the absolute order $\vect r$, so a fixed order gives a sufficient certificate only.
-A Schmüdgen preordering uses every square-free product of the generators, which
-is the FullBox family.
+$$
+C[0]=Q_{00},\qquad C[1]=Q_{01}+\tfrac12q_1,\qquad C[2]=Q_{11}.
+$$
 
-For one parameter, write $\vect M=(M_1)$ and $\vect r=(r_1)$. The minimum
-component is $r_1=\lfloor M_1/2\rfloor$. For two or more parameters
-$(\ell\ge2)$, Putinar uses an unweighted Gram/SOS term plus the singleton
-generators $g_s=\alpha_s(1-\alpha_s)$, with componentwise minimum
-$\vect r=\lceil\vect M/2\rceil$.
+They fix $Q_{00}=Q_{11}=0.35$ and $Q_{01}=-0.15-\frac12q_1$, so one number, $q_1$, stays free. Move the slider to change it and watch the eigenvalues.
 
-### Implemented Putinar Selector
+<GramExampleExplorer client:visible />
+
+At $q_1=0$ the matrix is $Q_0=\begin{bmatrix}0.35&-0.15\\-0.15&0.35\end{bmatrix}$ with eigenvalues $0.2$ and $0.5$, and it reproduces the squares $0.1+(\alpha-\frac12)^2$ that we started from.
+
+## Sums Of Squares And Gram Matrices
+
+A symmetric matrix $Q$ is <Term id="psd" definition /> when $x^\top Qx\ge0$ for every vector $x$, written $Q\succeq0$. A polynomial is a <Term id="sos" definition /> when it can be written as $h_1^2+\cdots+h_N^2$ with polynomials $h_j$. The expression $z^\top Qz$ connects the two definitions. If $Q\succeq0$, it can be factored as $Q=R^\top R$, so $z^\top Qz=(Rz)^\top(Rz)$ is the sum of the squared entries of $Rz$. In the other direction, write each $h_j$ in the basis $z$ and stack the coefficient rows into $R$. The same product as above then gives a positive semidefinite matrix that reproduces the polynomial. The matrix $Q$ is called a **Gram matrix** of the polynomial.
+
+**Finding $Q$ is an <Term id="sdp" definition />.** The unknowns are the entries of the Gram matrices, the coefficient equations are linear in them, and $Q\succeq0$ is the usual cone constraint. When $S$ depends affinely on decision variables, as every `pdvar` residual does, the solver looks for these variables and for $Q$ at the same time.
+
+**Weights use the cell.** A sum of squares alone is nonnegative on the whole real line, which is more than we need. A term with the weight $\alpha(1-\alpha)$ is nonnegative on $[0,1]$ and may be negative outside, so adding it also covers targets that are positive on the cell only. The four Gram certificates differ in the weights that they use and in the size of the blocks of $Q$.
+
+**Matrix targets work in the same way.** For an $n\times n$ target, each Bernstein function $B_i$ is replaced by $B_iI_n$, so an entry of $Q$ becomes an $n\times n$ block. The $z$ of the example becomes $Z=\vect b\otimes I_n$, where $\vect b$ lists the Bernstein functions and $\otimes$ is the Kronecker product.
+
+## Which Certificate Next
+
+1. **Start with Direct.** It is the default and adds no unknowns.
+2. **If the solver reports infeasibility, try Pólya** with `L.usePolya(1)` or `L.usePolya(2)`. It still adds no unknowns. With several parameters, put the increment in the direction with the negative coefficients.
+3. **If that fails, use a Gram certificate at its default order.** Compare the size of its largest block with what your solver can handle. FullBox has a block of side $n\prod_{s=1}^{\ell}(r_s+1)$, and windows of side two reduce this to at most $2^\ell n$.
+   - If the full block fits, call `L.useFullBox()`. With one parameter `L.usePutinar()` is the same certificate.
+   - If it is too large, start with windows. Call `L.useSpBox(2)`, then raise the window side while the solver still copes.
+4. **If the Gram certificate fails, read the failure by the number of parameters.**
+   - With one parameter, FullBox and Putinar are [exact at the default order](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/#what-a-failure-means-in-one-parameter). Skip higher orders and go to step 5.
+   - With several parameters, raise the order by one, or go to step 5.
+5. **Change the decision function.** Refine the grid or raise its degree. A finer grid also tends to sharpen every certificate, because each cell covers a shorter piece of the target.
+
+You can take step 5 earlier when you already suspect that the decision function has too little freedom.
+
+A failure is inconclusive, with the one-parameter exception of step 4: $S\succeq0$ may still hold, and a suitable decision function may still exist. When the target contains decision functions, a failure never decides the original problem over all continuous ones. After a solve, check `sol.problem == 0` before you use the result.
+
+### Cost Of One Certificate
+
+The table counts one cell and one rate vertex for an $n\times n$ target in two parameters with degree $\vect M=(3,3)$, so multiply the counts by the number of cells and rate vertices. The last column is for $n=1$.
+
+| Certificate | Call | Largest PSD block | PSD blocks | Identities | Extra unknowns |
+| :--- | :--- | :-: | :-: | :-: | :-: |
+| Direct | `L` | $n$ | 16 | 0 | 0 |
+| Pólya | `L.usePolya(1)` | $n$ | 25 | 0 | 0 |
+| SparsePutinar | `L.useSpPut(2)` | $4n$ | 8 | 25 | 80 |
+| SparseFullBox | `L.useSpBox(2)` | $4n$ | 9 | 25 | 90 |
+| Putinar | `L.usePutinar()` | $9n$ | 3 | 25 | 87 |
+| FullBox | `L.useFullBox()` | $9n$ | 4 | 25 | 97 |
+
+The largest block usually determines the solve time of an interior-point solver. Here windows reduce it from $9n$ to $4n$, while the number of unknowns stays about the same.
+
+## Certificate Map
+
+Enter your own sizes in the calculator below. All six certificates start from the residual $\mathcal F^{(\vect c)}$ that your comparison stored on cell $\vect c$. For `F <= 0` the target is $S^{(\vect c)}=-\mathcal F^{(\vect c)}$ with coefficients $C^{(\vect c)}=-\mathcal C^{(\vect c)}$, and for `E >= 0` it is $E$ itself. Each `use*` call returns to this residual, so a new choice replaces the previous one.
+
+<CertificateChooser />
+
+## The Six Certificates
+
+Write $M_s$ for the degree of the target in parameter $s$ and $\ell$ for the number of parameters.
+
+### Direct Bernstein Coefficient Certificate
+
+Direct requires $C^{(\vect c)}[\vect i]\succeq0$ for every cell, rate vertex, and label. The target is a weighted average of its coefficients, which makes the test sufficient.
+
+### <span id="polya-type-coefficient-relaxation"></span>Pólya-Type Coefficient Relaxation
+
+Pólya writes $S$ at the higher degree $\vect M+\vect d$ and runs the Direct test on the new coefficients. The polynomial stays the same while its coefficients move toward it. In the tiny example, $\vect d=(1)$ gives $(0.35,\frac1{60},\frac1{60},0.35)$, which passes. See [Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/).
+
+### One-Dimensional Markov–Lukács Forms
+
+In one parameter the weights depend on the parity of $M_1$. An even degree uses $1$ and $\alpha(1-\alpha)$, as in the tiny example, and an odd degree uses $1-\alpha$ and $\alpha$. All four Gram certificates use these forms for $\ell=1$. The order is the degree of the Bernstein functions in $\vect b$, and its minimum is $r_1=\lfloor M_1/2\rfloor$. With full Gram matrices these forms are exact at the minimum order, for scalar and for symmetric matrix targets.
+
+### <span id="implemented-putinar-selector"></span>Putinar
+
+For $\ell\ge2$, Putinar uses the weight $1$ and one weight $g_s=\alpha_s(1-\alpha_s)$ for each parameter. The minimum order is $\vect r=\lceil\vect M/2\rceil$, taken in each parameter.
 
 ```matlab
-selected = L.usePutinar();   % default absolute order
-selected = L.usePutinar(r);  % explicit absolute order
+selected = L.usePutinar();   % minimum order
+selected = L.usePutinar(r);  % chosen order
 ```
 
-In one parameter this selector uses the exact parity-specific
-Markov–Lukács interval form. See
-[Markov–Lukács And Putinar](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/).
+See [Markov–Lukács And Putinar](/GriD-LMIA/documents/math/finite-certificates/markov-lukacs-and-putinar/).
 
-## SparsePutinar Tensor Windows
+### SparsePutinar Tensor Windows
 
-SparsePutinar keeps the Putinar parity or singleton-generator terms, but it
-splits each dense Bernstein Gram basis into overlapping tensor windows. For a
-Gram degree vector $\vect d$ and `CliqueSize` value $b$, the side length is
-$w_s=\min(b,d_s+1)$. Each window has an independent PSD block, while every
-target coefficient identity accumulates all overlapping contributions.
+SparsePutinar keeps the terms of Putinar and splits each Gram matrix into overlapping blocks. A term of Gram degree $\vect a$ uses the window side $w_s=\min\{b,a_s+1\}$ in parameter $s$, where $b$ is the `CliqueSize` value.
 
 ```matlab
 selected = L.useSpPut();
@@ -139,85 +130,93 @@ selected = L.useSpPut(b);
 selected = L.useSpPut(b, r);
 ```
 
-The [SparsePutinar mathematics page](/GriD-LMIA/documents/math/finite-certificates/sparseputinar/)
-defines the window labels, dimensions, counts, endpoints, and its distinction
-from structural-matrix graph-chordal decomposition.
+See [SparsePutinar Tensor Windows](/GriD-LMIA/documents/math/finite-certificates/sparseputinar/).
 
-## Schmüdgen And Full Preorderings
+### <span id="schmüdgen-and-full-preorderings"></span>FullBox
 
-The full-box preordering uses every square-free product
-$g_J=\prod_{s\in J}\alpha_s(1-\alpha_s)$. The software state is
-`FullBox`.
+FullBox uses every product $g_J=\prod_{s\in J}\alpha_s(1-\alpha_s)$ with $J\subseteq\{1,\ldots,\ell\}$. For two parameters the weights are $1$, $g_1$, $g_2$, and $g_1g_2$, so it adds one term to Putinar.
 
 <span id="sparse-full-box-tensor-windows"></span>
 
-## SparseFullBox Tensor-Window Certificate
+### SparseFullBox Tensor-Window Certificate
 
-The software state is `SparseFullBox`. Each dense tensor Bernstein basis is replaced by overlapping sliding windows with side length $w$, and each window receives an independent PSD Gram block. Side length one returns the Direct state at the assembled degree $\vect M$ after order validation and discards the order. A side that spans every active basis axis canonicalizes to FullBox.
+SparseFullBox applies windows of side $w$ to the FullBox terms. Side one returns the Direct test at the original degree $\vect M$, and a side of at least $r_s+1$ in every parameter returns FullBox. See [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/).
 
 ### Worked Full-Box Example: Two Parameters, Degree Three
 
-For a two-parameter target with assembled degree $\vect M=(3,1)$ the minimum order
-is $\vect r=(2,1)$ and the matching degree is $2\vect r=(4,2)$. FullBox introduces
-four Gram terms, for the empty subset, both singleton subsets, and their product.
-Their basis degrees are $(2,1)$, $(1,1)$, $(2,0)$, and $(1,0)$, so an $n\times n$
-target has blocks of sizes $6n$, $4n$, $3n$, and $2n$. The target is first
-elevated exactly from $(3,1)$ to $(4,2)$, which gives, for example,
-$\tilde C[1,0]=\frac14C[0,0]+\frac34C[1,0]$. Each term is mapped into the
-Bernstein basis, and the sum is matched exactly to every
-$\tilde C^{(\vect c)}[\vect k]$, which gives $5\cdot3=15$ matrix equalities in
-all. SparseFullBox retains those term families and identities but replaces each
-dense basis by overlapping tensor-window blocks of side length $w$.
-The coefficient map and a numeric example are in
-[SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/).
+Take a target of degree $\vect M=(3,1)$. The minimum order is $\vect r=(\lceil3/2\rceil,\lceil1/2\rceil)=(2,1)$, and the coefficients are compared at the matching degree $2\vect r=(4,2)$. The assembler therefore first writes the target at degree $(4,2)$. For example, $\tilde C[1,0]=\frac14C[0,0]+\frac34C[1,0]$.
 
-## One-Dimensional Markov–Lukács Forms
+FullBox has four terms. A weight $\alpha_s(1-\alpha_s)$ uses up two degrees in parameter $s$, so the basis of that term is one degree lower there.
 
-Even and odd assembled degrees use different endpoint weights. The package
-implements those parity forms through Putinar, SparsePutinar, SparseFullBox, and FullBox
-selectors in one parameter.
+| Weight | Gram degree | Block size for $n\times n$ |
+| :-: | :-: | :-: |
+| $1$ | $(2,1)$ | $3\cdot2\cdot n=6n$ |
+| $g_1$ | $(1,1)$ | $2\cdot2\cdot n=4n$ |
+| $g_2$ | $(2,0)$ | $3\cdot1\cdot n=3n$ |
+| $g_1g_2$ | $(1,0)$ | $2\cdot1\cdot n=2n$ |
+
+The sum of the four terms must equal the target in each of the $5\cdot3=15$ coefficients. SparseFullBox keeps the terms and the 15 identities and cuts each block into windows. [SparseFullBox And FullBox](/GriD-LMIA/documents/math/finite-certificates/sparsefullbox-and-fullbox/) gives the coefficient map with numbers.
 
 <span id="five-operations-that-are-not-interchangeable"></span>
 
 ## Five Distinct Operations
 
-- Refine $\mathcal G_s$ to change physical cells.
-- Raise decision degree $\vect m$ to enlarge the decision family.
-- Raise Pólya increment $\vect d$ to elevate the representation.
-- Raise absolute Gram order $\vect r$ to change a Gram certificate.
-- Change SparsePutinar `CliqueSize` value $b$ or SparseFullBox window side $w$ to
-  change the sparse Gram support.
+These settings are easy to confuse, although each one changes a different part of the problem.
 
-Assembled residual degree $\vect M$ is determined after algebra and alignment. It
-is derived from the assembled residual and stays independent of the user-selected certificate controls.
+| Setting | Symbol | What it changes |
+| :--- | :-: | :--- |
+| Grid | $\mathcal G_s$ | The cells, and with them the decision functions |
+| Decision degree | $\vect m$ | The decision functions on each cell |
+| Pólya increment | $\vect d$ | The degree at which the same target is tested |
+| Gram order | $\vect r$ | The size of the sums of squares |
+| Window side | $b$ or $w$ | The size of the blocks inside each Gram matrix |
 
-## Exact Software Boundary
+The table omits the target degree $\vect M$, because you do not set it. It follows from the algebra that you write.
 
-The package implements six finite states for tensor-product boxes. A
-general-domain Putinar parser and adaptive sparse-pattern search lie outside the
-solver-owned hierarchy loop. A failed fixed $\vect d$, $\vect r$, or $w$, a nonzero
-`diagnostics.problem`, or an aborted solve is inconclusive for the original
-continuous feasibility question.
+<span id="explore-the-stored-constraint-shape"></span>
+
+## From Residual To YALMIP Constraints
+
+<ConstraintAssemblyDiagram />
+
+`toYalmip` returns the constraints that the selected certificate already stored. It does not call a solver, so choose one and call `optimize` yourself.
+
+<span id="implementation-call-path"></span>
+
+The [`pdlmi` overview](/GriD-LMIA/documents/reference/pdlmi/) shows which internal functions build them.
+
+<span id="exact-software-boundary"></span>
 
 ## Limitations
 
-Every certificate is sufficient over a tensor-product cell. Gram blocks can
-grow quickly with dimension and order. Equality assembly is direct-only, and
-every strict margin is written explicitly by the modeler.
-The mathematical target is $S^{(\vect c)}\succ0$. Encode strictness
-explicitly as $S^{(\vect c)}-\varepsilon I\succeq0$ before exporting the
-non-strict software constraints.
+Every certificate here is sufficient on a box-shaped cell. The set of certificates is fixed, and the package does not cover general domains or search for the sparsity pattern automatically. Equality constraints accept Direct only. The software constraints are non-strict, so write a margin such as $S^{(\vect c)}-\varepsilon I\succeq0$ yourself when the theory needs $S^{(\vect c)}\succ0$. A failed $\vect d$, $\vect r$, $b$, or $w$, a nonzero `sol.problem`, or an aborted solve is inconclusive for the original question. The [list above](#which-certificate-next) names the one case, one parameter without windows, in which a failure decides more.
+
+## Theory Background
+
+This section gives the general theorems behind the weights. You can skip it and still use every certificate.
+
+### Putinar Quadratic Modules
+
+For $K=\{\vect\xi:g_1(\vect\xi)\ge0,\ldots,g_q(\vect\xi)\ge0\}$ the quadratic module generated by $g_1,\ldots,g_q$ is the set $\mathcal M(g)=\left\{\sigma_0+\sum_{j=1}^{q}\sigma_jg_j:\ \sigma_0,\ldots,\sigma_q\text{ SOS}\right\}$. It is called Archimedean when $N-\sum_{s=1}^{\ell}\xi_s^2\in\mathcal M(g)$ for some $N>0$. Putinar proved that, under this condition, every polynomial that is strictly positive on $K$ lies in $\mathcal M(g)$ at some degree. The weights $g_s=\alpha_s(1-\alpha_s)$ satisfy the condition with $N=\ell$, because $1-\alpha_s^2=(1-\alpha_s)^2+2g_s$. The package fixes the degree through the order $\vect r$, so one fixed order gives a sufficient test.
+
+### Schmüdgen Preorderings
+
+A preordering uses every product of distinct generators, which for the box is the family of FullBox. Schmüdgen proved the corresponding theorem for preorderings on every compact $K$.
+
+### Full-Space SOS
+
+A sum of squares with the weight $1$ alone proves nonnegativity on all of $\mathbb R^\ell$. The certificates of the package add the box weights, because the target has to be positive semidefinite on the cell only.
 
 ## Further Reading
 
 - Putinar, [Positive polynomials on compact semi-algebraic sets](https://www.jstor.org/stable/24897130).
 - Schmüdgen, [The K-moment problem for compact semi-algebraic sets](https://doi.org/10.1007/BF01446568).
 - Scherer and Hol, [Matrix sum-of-squares relaxations for robust semi-definite programs](https://doi.org/10.1007/s10107-005-0684-2).
-- Zheng and Fantuzzi, [Sum-of-squares chordal decomposition of polynomial matrix inequalities](https://arxiv.org/abs/2007.11410), for structural-matrix chordal SOS and its distinct graph-clique setting.
+- Zheng and Fantuzzi, [Sum-of-squares chordal decomposition of polynomial matrix inequalities](https://doi.org/10.1007/s10107-021-01728-w). Their cliques come from the zero pattern of the matrix, while the windows of this package group Bernstein labels.
 
 ## See Also
 
-[Previous: Coefficient Algebra](/GriD-LMIA/documents/math/coordinates-and-bernstein/coefficient-algebra/) ·
+[Previous: Rate-Box Reduction And Interface Analysis](/GriD-LMIA/documents/math/modeling-and-analysis/rate-box-and-interface-analysis/) ·
 [Next: Direct And Pólya](/GriD-LMIA/documents/math/finite-certificates/direct-and-polya/) ·
 [Notation](/GriD-LMIA/documents/math/notation/#gram-basis-and-certificate-parameters) ·
 [`pdlmi` overview](/GriD-LMIA/documents/reference/pdlmi/) ·
@@ -229,4 +228,4 @@ non-strict software constraints.
 [`useSpBox`](/GriD-LMIA/documents/reference/pdlmi/usespbox/) ·
 [`useFullBox`](/GriD-LMIA/documents/reference/pdlmi/usefullbox/) ·
 [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) ·
-[Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/)
+[Compare The Six Certificates](/GriD-LMIA/examples/certificate-selection/)

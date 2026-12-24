@@ -23,12 +23,23 @@ const closeTo = (actual: number, expected: number, tolerance = 1e-12) => {
 test("parses finite coefficient lists separated by commas or whitespace", () => {
   assert.deepEqual(parseCoefficients(" 1, 2  3,4 "), [1, 2, 3, 4]);
   assert.deepEqual(parseCoefficients("-1.5 2e2"), [-1.5, 200]);
+  // A MATLAB row, with the trailing comma that MATLAB accepts too.
+  assert.deepEqual(parseCoefficients("[1, 2, 3]"), [1, 2, 3]);
+  assert.deepEqual(parseCoefficients(" [0.4 -0.15 0.4,] "), [0.4, -0.15, 0.4]);
 });
 
 test("rejects empty and nonfinite coefficient lists", () => {
   assert.throws(() => parseCoefficients(" ,  "), /at least one finite number/i);
   assert.throws(() => parseCoefficients("1, Infinity"), /finite number/i);
   assert.throws(() => parseCoefficients("1, nope"), /finite number/i);
+  // An empty entry must not shorten the row in silence.
+  for (const input of ["1,,2", "1, , 2", ", 1", "1 2,,"]) {
+    assert.throws(() => parseCoefficients(input), /empty entry/i, input);
+  }
+  for (const input of ["[1, 2", "1, 2]", "[[1, 2]]", "[1] 2]"]) {
+    assert.throws(() => parseCoefficients(input), /matching pair of brackets/i, input);
+  }
+  assert.throws(() => parseCoefficients("[ ]"), /at least one finite number/i);
 });
 
 test("evaluates normalized Bernstein coefficients at endpoints", () => {
@@ -86,6 +97,11 @@ test("evaluates the documented degree-two bivariate surface", () => {
 
 test("multiplies normalized Bernstein coefficients exactly", () => {
   assert.deepEqual(bernsteinProduct([4, 2], [0.5, 3]), [2, 6.5, 6]);
+  // The middle terms 0.1(-0.9)/2 and 0.3(0.3)/2 cancel, and doubles leave -6.9e-18.
+  assert.equal(bernsteinProduct([0.1, 0.3], [0.3, -0.9])[1], 0);
+  // A small coefficient beside large ones is data, because its own terms are small.
+  const spread = bernsteinProduct([123456.789, 0.000012345], [-98765.4321, 3.14159265]);
+  assert.ok(Math.abs(spread[2] - 3.878296126425e-5) < 1e-16);
 
   const product = bernsteinProduct([1, 2, 6], [2, 4]);
   const expected = [2, 4, 28 / 3, 24];
@@ -123,6 +139,8 @@ test("adds readable padding for negative and constant plot ranges", () => {
   assert.deepEqual(plotScale([-4, -2]), { min: -4.2, max: -1.8 });
   assert.deepEqual(plotScale([4, 4]), { min: 3, max: 5 });
   assert.throws(() => plotScale([-1e308, 1e308]), /finite plot range/i);
+  // The data span is finite here, but the padded span overflows.
+  assert.throws(() => plotScale([0, 1.6e308]), /finite plot range/i);
 });
 
 test("maps pointer positions through the SVG plot-area margins", () => {
@@ -135,5 +153,8 @@ test("maps pointer positions through the SVG plot-area margins", () => {
   assert.equal(clientXToUnit(bounds.left, bounds), 0);
   assert.equal(clientXToUnit(bounds.left + bounds.width, bounds), 1);
   closeTo(clientXToUnit((left + right) / 2, bounds), 0.5);
+  // A measured plot passes its own size: the plot area here runs from 40 to 190.
+  const measured = { width: 200, margin: { left: 40, right: 10 } };
+  assert.equal(clientXToUnit(115, { left: 0, width: 200 }, measured), 0.5);
   assert.throws(() => clientXToUnit(100, { left: 100, width: 0 }), /positive width/i);
 });

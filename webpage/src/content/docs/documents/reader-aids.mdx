@@ -15,13 +15,15 @@ import { referenceEntries } from "../../../data/reference-index.js";
   <span>Task, Example, And Diagnostic Lookup</span>
 </nav>
 
-This page supports direct lookup after a reader has identified a modeling task.
-The [Learn path](/GriD-LMIA/documents/#learn) supplies prerequisites and the
-[Reference path](/GriD-LMIA/documents/#reference) supplies per-symbol contracts.
+Use this page when you know what you want to do and need the function, example,
+or error message for it. New to splines and Bernstein polynomials? Start with
+[the primer](/GriD-LMIA/documents/math/primer/). The
+[Learn path](/GriD-LMIA/documents/#learn) explains the ideas, and the
+[Reference path](/GriD-LMIA/documents/#reference) describes each symbol.
 
 ## Modeling Path
 
-The upper panel turns known data and decisions into one `pdlmi`. The lower panel selects a certificate, exports it, solves, and recovers values after a zero problem code.
+The upper panel turns known data and decisions into one `pdlmi`. The lower panel selects a certificate, exports it, solves, and recovers values only after a zero problem code.
 
 <ModelingPathFigure />
 
@@ -33,7 +35,7 @@ The upper panel turns known data and decisions into one `pdlmi`. The lower panel
 | Create a decision function | [`pdvar`](/GriD-LMIA/documents/reference/pdvar/) | Affine YALMIP coefficient expression on a tensor grid |
 | Add scheduling-rate vertices | [`rhodiff`](/GriD-LMIA/documents/reference/pdvar/rhodiff/) | One derivative row for each distinct rate-box vertex |
 | Form an equality or inequality | [`pdlmi`](/GriD-LMIA/documents/reference/pdlmi/) | Stored residual with a selected finite certificate |
-| Select a finite certificate | [certificate methods](/GriD-LMIA/documents/reference/pdlmi/#api-usepolya) | Rebuilt value object with Direct (`useDirect`), Pólya, Putinar, SparsePutinar, SparseFullBox, or FullBox state |
+| Select a finite certificate | [certificate methods](/GriD-LMIA/documents/reference/pdlmi/#selector-call-forms) | Rebuilt value object with Direct (`useDirect`), Pólya, Putinar, SparsePutinar, SparseFullBox, or FullBox state |
 | Export solver constraints | [`toYalmip`](/GriD-LMIA/documents/reference/pdlmi/toyalmip/) | YALMIP constraint array |
 | Inspect normalized metadata | [`pdbase`](/GriD-LMIA/documents/reference/pdbase/) | Grid, degree, storage, continuity, decision, and rate metadata |
 | Validate package setup | [`install_pd_lmi`](/GriD-LMIA/documents/getting-started/installation/) | Installation report and verified MATLAB path setup |
@@ -43,21 +45,28 @@ The upper panel turns known data and decisions into one `pdlmi`. The lower panel
 | Read or assign a matrix block | [`pdmat` indexing](/GriD-LMIA/documents/reference/pdmat/indexing-and-inspection/) and [`pdvar` indexing](/GriD-LMIA/documents/reference/pdvar/indexing-and-inspection/) | Object with the same grid and degree |
 | Inspect the storage order | [`bernTable`](/GriD-LMIA/documents/reference/pdvar/berntable/) | Labels, rate rows, and coefficient subscripts |
 | Recover solved decisions | [`value`](/GriD-LMIA/documents/reference/pdvar/value/) | Known `pdmat` data |
+
 ## Example Map
 
 | Example | Object | Parameter dimension | Certificate | Demonstrated result |
 |---|---|---:|---|---|
-| [Known scalar data](/GriD-LMIA/examples/#known-scalar-data) | `pdmat` | 1 | — | Exact Bernstein interpolation |
-| [Known matrix data](/GriD-LMIA/examples/#known-matrix-data) | `pdmat` | 2 | — | Tensor-cell storage and evaluation |
-| [Rate derivative](/GriD-LMIA/examples/#rate-derivative) | `pdvar` | 1 | — | Rate-vertex rows from `rhodiff` |
-| [Direct constraint](/GriD-LMIA/examples/#direct-constraint) | `pdlmi` | 1 | Direct | Coefficientwise YALMIP constraints |
-| [Lyapunov feasibility](/GriD-LMIA/examples/solver-smoke/#parameter-dependent-lyapunov-feasibility) | `pdvar`, `pdlmi` | 1 | Direct | Feasible parameter-dependent Lyapunov matrix |
-| [Induced gain](/GriD-LMIA/examples/solver-smoke/#induced-l2-gain-with-rate-vertex-derivatives) | `pdvar`, `pdlmi` | 1 | Direct | Rate-aware gain objective and recovered decision |
+| [A known function](/GriD-LMIA/examples/#known-scalar-data) | `pdmat` | 1 | — | Exact Bernstein interpolation |
+| [A function of two parameters](/GriD-LMIA/examples/#known-matrix-data) | `pdmat` | 2 | — | Tensor-cell storage and evaluation |
+| [A function beyond polynomials](/GriD-LMIA/examples/#function-backed-pdmat) | `pdmat` | 1 | — | Exact evaluation of a stored function handle |
+| [An unknown function and its derivative](/GriD-LMIA/examples/#rate-derivative) | `pdvar` | 1 | — | Rate-vertex rows from `rhodiff` |
+| [An inequality for every parameter value](/GriD-LMIA/examples/#direct-constraint) | `pdlmi` | 1 | Direct | Coefficientwise YALMIP constraints |
+| [Lower bound of a quadratic](/GriD-LMIA/examples/certificate-selection/#lower-bound-of-a-quadratic) | `pdvar`, `pdlmi` | 1 | Direct, Pólya, Putinar | Certified lower bounds from −0.15 to the true minimum 0.10 |
+| [Six certificates on a quartic](/GriD-LMIA/examples/certificate-selection/#six-certificates-on-a-quartic) | `pdvar`, `pdlmi` | 1 | All six | Bound and problem size for each certificate |
+| [One Lyapunov matrix or a family](/GriD-LMIA/examples/solver-smoke/#one-lyapunov-matrix-or-a-family) | `pdvar`, `pdlmi` | 1 | Direct | A constant matrix is infeasible, a linear one is feasible |
+| [Gain bound](/GriD-LMIA/examples/solver-smoke/#how-much-can-the-plant-amplify-a-disturbance) | `rhodiff`, `pdlmi` | 1 | Direct, Pólya, Putinar | Certified gain against cells, degree, and certificate |
+| [Failed solve](/GriD-LMIA/examples/solver-smoke/#the-solver-reports-infeasible-what-now) | `pdlmi` | 1 | Direct, Putinar | Three steps that find the cause of an infeasible report |
+| [Scheduled state feedback](/GriD-LMIA/examples/solver-smoke/#which-feedback-gain-suits-each-parameter-value) | `rhodiff`, `pdlmi`, `value` | 1 | Direct | Feedback gain that follows the parameter, with a guaranteed cost |
+| [Published results](/GriD-LMIA/examples/#published-results) | `pdmat`, `pdvar`, `pdlmi` | 1 to 3 | Direct, Putinar | Five scripts that reproduce the literature |
 
-The [generated reference lookup](/GriD-LMIA/documents/reference-index/) exposes
-all {referenceEntries.length} public records. Each owner overview lists the call forms, validation boundary,
-and source and test evidence of every constructor, method, overload, operator, property,
-helper, installer, and test entry point, and links to the detailed page of that symbol.
+The [generated reference lookup](/GriD-LMIA/documents/reference-index/) lists
+all {referenceEntries.length} public records. Each owner overview covers every constructor, method, overload,
+operator, property, helper, installer, and test entry point. It gives the call forms, validation boundary,
+and source and test evidence of each symbol and links to its detailed page.
 
 ## Capability Matrix
 
@@ -70,31 +79,32 @@ helper, installer, and test entry point, and links to the detailed page of that 
 | `pdlmi` certificate selection | Residual evidence | Affine residual | Independent rows | `pdlmi` |
 | `pdlmi.toYalmip` | Residual evidence | Affine residual | Independent rows | YALMIP `constraint` |
 
-Decision dependence remains affine. Supported products contain decision
-dependence on one operand. Equality uses direct coefficient identities.
+Decision dependence must stay affine, so the package does not support a product with
+decisions in both operands. Equality uses direct coefficient identities.
 
 ## Certificate Selection
 
 | Method | Main control | Matrix positivity representation | Useful starting point |
 |---|---|---|---|
-| Direct | Bernstein degree and grid | Coefficientwise semidefinite tests | Low cost and transparent coefficient evidence |
-| Pólya | Degree-elevation increment | Elevated coefficientwise tests | Direct leaves inconclusive coefficient evidence |
-| Putinar | Absolute Gram order | Singleton-generator Gram module | Moderate dimension and fixed-order Gram certificate |
-| SparsePutinar | Window side and absolute order | Overlapping local Gram blocks | Smaller maximum Gram blocks with more blocks |
-| SparseFullBox | Window side and absolute order | Windowed square-free generator products | Local preordering blocks |
-| FullBox | Absolute Gram order | Complete square-free generator products | Canonical dense endpoint |
+| Direct | Bernstein degree and grid | Coefficientwise semidefinite tests | Low cost, with conditions read directly from the coefficients |
+| Pólya | Degree-elevation increment | Elevated coefficientwise tests | The Direct test is inconclusive |
+| Putinar | Absolute Gram order | Gram matrices with one weight for each parameter | One parameter, where the test is exact |
+| SparsePutinar | Window side and absolute order | The Putinar terms split into small overlapping blocks | Many parameters, where the products of weights add too many blocks |
+| SparseFullBox | Window side and absolute order | The FullBox terms split into small overlapping blocks | Several parameters when the FullBox blocks are too large |
+| FullBox | Absolute Gram order | Gram matrices with every product of the weights | Several parameters with blocks that fit the solver |
 
-The [Certificate Selection Example](/GriD-LMIA/examples/certificate-selection/) runs all six on one residual.
+[Which Certificate Next](/GriD-LMIA/documents/math/sos-certificates/#which-certificate-next) gives the order in which to try them. [Compare The Six Certificates](/GriD-LMIA/examples/certificate-selection/) runs all six on one residual.
 
-Grid refinement changes physical cells. Bernstein degree changes the local
-decision space. Degree elevation preserves the represented polynomial. A Pólya
-increment raises coefficient-test degree. Gram order controls basis size.
-Window or clique size controls local block extent. Rate-vertex reduction is exact
-for affine rate dependence and stores one row per distinct vertex.
+Grid refinement changes the physical cells, and the Bernstein degree changes the
+local decision space. Degree elevation preserves the represented polynomial, while
+a Pólya increment raises the degree of the coefficient test. The Gram order sets
+the basis size, and the window or clique size sets the extent of each local block.
+Rate-vertex reduction is exact for affine rate dependence and stores one row per
+distinct vertex.
 
 ## Generated Diagnostic And Error Index
 
-Each entry retains detailed interpretation beside its owning API. Use this index
-to locate that contract by symbol.
+Find the function that raised your error, then open its page for the meaning of
+each message.
 
 <DiagnosticIndex />

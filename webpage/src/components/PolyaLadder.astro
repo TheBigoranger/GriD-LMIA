@@ -13,8 +13,8 @@ const { c = 0.31, increments = [0, 1, 2, 3] } = Astro.props;
 const levels = polyaLevels([c, c - 0.5, c], increments);
 
 const width = 220;
-const height = 170;
-const margin = { left: 12, right: 12, top: 34, bottom: 44 };
+const height = 140;
+const margin = { left: 20, right: 12, top: 16, bottom: 20 };
 const plotWidth = width - margin.left - margin.right;
 const plotHeight = height - margin.top - margin.bottom;
 
@@ -36,7 +36,7 @@ const title = (level: (typeof levels)[number]) => (level.increment === 0 ? "d = 
 <DiagramFrame
   class="polya-ladder"
   label="Control polygons of alpha squared minus alpha plus c at several Pólya increments"
-  caption="The dotted curve is the polynomial and the solid polygon joins its Bernstein coefficients c_k over k/n, so the polygon rises to the curve and clears the horizontal axis at the first passing increment."
+  caption="The dotted curve is the same polynomial in every panel. The circles are its Bernstein coefficients, drawn at equal spacing from α = 0 to α = 1, and each increment moves them closer to the curve. The Direct test passes once every circle is at or above zero."
 >
   <ul class="polya-legend">
     <li><i class="swatch swatch--curve"></i><span>polynomial</span></li>
@@ -52,6 +52,7 @@ const title = (level: (typeof levels)[number]) => (level.increment === 0 ? "d = 
         </figcaption>
         <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${title(level)}: coefficients ${level.coefficients.map(format).join(", ")}, smallest ${format(level.minimum)}, ${level.passes ? "Direct test passes" : "Direct test fails"}`}>
           <path class="zero" d={`M${margin.left} ${y(0)} H${width - margin.right}`} />
+          <text x={margin.left - 7} y={y(0) + 4} text-anchor="end">0</text>
           <polyline class="curve" points={curve.map((point) => `${x(point.alpha)},${y(point.value)}`).join(" ")} />
           <polyline class="polygon" points={polygon(level)} />
           {level.coefficients.map((value, k) => (
@@ -59,7 +60,7 @@ const title = (level: (typeof levels)[number]) => (level.increment === 0 ? "d = 
           ))}
         </svg>
         <p class={level.passes ? "verdict pass" : "verdict fail"}>
-          smallest {format(level.minimum)}, {level.passes ? "succeeds" : "fails"}
+          smallest {format(level.minimum)}, {level.passes ? "passes" : "fails"}
         </p>
       </figure>
     ))}
@@ -88,10 +89,11 @@ const title = (level: (typeof levels)[number]) => (level.increment === 0 ? "d = 
   .swatch--curve { border-color: var(--sl-color-gray-3); border-block-start-style: dotted; }
   .swatch--polygon { border-color: var(--sl-color-text); }
   .swatch--negative { width: 0.8rem; height: 0.8rem; border: 2.5px solid var(--diagram-warning); border-radius: 50%; }
-  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.7rem; }
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 1.2rem; }
   .panel { margin: 0; min-width: 0; }
   .panel figcaption { display: flex; justify-content: space-between; gap: 0.4rem; color: var(--sl-color-gray-2); font-size: 0.78rem; }
   svg { display: block; width: 100%; height: auto; }
+  text { fill: var(--sl-color-gray-2); font-size: 12px; }
   .zero { fill: none; stroke: var(--sl-color-gray-4); stroke-width: 1.5; }
   .curve { fill: none; stroke: var(--sl-color-gray-3); stroke-width: 3; stroke-dasharray: 1 5; stroke-linecap: round; }
   .polygon { fill: none; stroke: var(--sl-color-text); stroke-width: 2; }
@@ -103,10 +105,12 @@ const title = (level: (typeof levels)[number]) => (level.increment === 0 ? "d = 
   .polya-table th, .polya-table td { padding: 0.25rem 0.4rem; overflow-wrap: anywhere; }
   .pass { color: var(--diagram-result); font-weight: 700; }
   .fail { color: var(--diagram-warning); font-weight: 700; }
+  @media (max-width: 420px) { .panels { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 620px) {
+    .polya-table, .polya-table tbody, .polya-table caption { display: block; }
     .polya-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
     .polya-table tr { display: grid; gap: 0.1rem; border-block-start: 1px solid var(--diagram-border); padding-block: 0.4rem; }
-    .polya-table th, .polya-table td { display: block; padding: 0; }
+    .polya-table th, .polya-table td { display: block; border: 0; padding: 0; }
     .polya-table th[scope="row"]::before { content: "Increment "; font-weight: 400; }
     .polya-table td::before { content: attr(data-label) " "; font-weight: 400; color: var(--sl-color-gray-2); }
   }

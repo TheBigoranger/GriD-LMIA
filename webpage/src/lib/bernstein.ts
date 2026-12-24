@@ -28,18 +28,27 @@ export const bernsteinPlotGeometry = {
 
 const separators = /[\s,]+/;
 
-/** Parse a nonempty list of finite coefficients separated by commas or whitespace. */
+/** Parse a nonempty list of finite coefficients separated by commas or whitespace, with or without MATLAB brackets. */
 export function parseCoefficients(input: string): number[] {
-  const parts = input.trim().split(separators).filter(Boolean);
+  let text = input.trim();
+  if (text.startsWith("[") && text.endsWith("]")) text = text.slice(1, -1);
+  if (/[[\]]/.test(text)) throw new TypeError("Use one matching pair of brackets, as in [1, 2, 3].");
+  const parts = text.split(separators).filter(Boolean);
   if (parts.length === 0) {
     throw new TypeError("Enter at least one finite number.");
   }
+  if (/(^|,)\s*,/.test(text)) throw new TypeError("Remove the empty entry before a comma.");
 
   const values = parts.map(Number);
   if (values.some((value) => !Number.isFinite(value))) {
     throw new TypeError("Every coefficient must be a finite number.");
   }
   return values;
+}
+
+/** Return 0 for a result that is rounding noise beside the numbers it was computed from. */
+export function dropNoise(value: number, size: number): number {
+  return Math.abs(value) < 1e-12 * size ? 0 : value;
 }
 
 /** Evaluate normalized Bernstein coefficients on the local coordinate [0, 1]. */
@@ -121,12 +130,14 @@ export function bernsteinProduct(left: readonly number[], right: readonly number
     const { count, first, total } = fillWeights(m, n, k, weights);
     let sum = 0;
     let correction = 0;
+    let largest = 0;
     for (let offset = 0; offset < count; offset += 1) {
       const i = first + offset;
       const value = weightedProduct(left[i], right[k - i], weights[offset] / total);
       if (!Number.isFinite(value)) {
         throw new RangeError("Bernstein multiplication produced a non-finite product.");
       }
+      largest = Math.max(largest, Math.abs(value));
       const adjusted = value - correction;
       const next = sum + adjusted;
       correction = (next - sum) - adjusted;
@@ -135,7 +146,7 @@ export function bernsteinProduct(left: readonly number[], right: readonly number
     if (!Number.isFinite(sum)) {
       throw new RangeError("Bernstein multiplication produced a non-finite product.");
     }
-    return sum;
+    return dropNoise(sum, largest);
   });
 }
 
@@ -199,23 +210,26 @@ export function plotScale(values: readonly number[]): PlotRange {
   const span = max - min;
   const padding = span === 0 ? Math.max(1, Math.abs(min) * 0.1) : span * 0.1;
   const range = { min: min - padding, max: max + padding };
-  if (![span, padding, range.min, range.max].every(Number.isFinite)) {
-    throw new RangeError("Plot scaling requires a finite plot range.");
+  if (!Number.isFinite(range.max - range.min)) {
+    throw new RangeError("These numbers are too large for a finite plot range.");
   }
   return range;
 }
 
 /** Map a viewport x coordinate to [0, 1] using the rendered SVG plot area. */
-export function clientXToUnit(clientX: number, bounds: ClientBounds): number {
+export function clientXToUnit(
+  clientX: number,
+  bounds: ClientBounds,
+  geometry: { width: number; margin: { left: number; right: number } } = bernsteinPlotGeometry,
+): number {
   if (![clientX, bounds.left, bounds.width].every(Number.isFinite) || bounds.width <= 0) {
     throw new TypeError("Pointer mapping requires finite bounds with positive width.");
   }
 
   // The SVG scales uniformly, so its viewBox margins scale with the client width.
-  const scale = bounds.width / bernsteinPlotGeometry.width;
-  const left = bounds.left + bernsteinPlotGeometry.margin.left * scale;
-  const right = bounds.left
-    + (bernsteinPlotGeometry.width - bernsteinPlotGeometry.margin.right) * scale;
+  const scale = bounds.width / geometry.width;
+  const left = bounds.left + geometry.margin.left * scale;
+  const right = bounds.left + (geometry.width - geometry.margin.right) * scale;
   return Math.max(0, Math.min(1, (clientX - left) / (right - left)));
 }
 

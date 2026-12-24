@@ -13,14 +13,14 @@ import ApiInventory from "../../../../../components/ApiInventory.astro";
   <span>pdbase</span>
 </nav>
 
-`pdbase` is the backend parent of `pdmat` and `pdvar`. It centralizes the
-tensor-grid, cell-wise Bernstein, shape, evaluation, elevation, unary,
-structural, reduction, and MATLAB indexing protocols. Central ownership avoids
-duplicate implementations while `pdmat` and `pdvar` expose the inherited public
-features.
+`pdbase` is the backend parent of `pdmat` and `pdvar`. The tensor-grid,
+cell-wise Bernstein, shape, evaluation, elevation, unary, structural, reduction,
+and MATLAB indexing protocols are implemented once in this class, and `pdmat` and
+`pdvar` inherit them as public features.
 
 Ordinary modeling code should construct `pdmat` and `pdvar` values. The pages
-below make the common implementation and direct-backend behavior discoverable.
+below document the common implementation and the behavior of direct backend
+objects.
 
 ## Reference Index
 
@@ -28,18 +28,19 @@ below make the common implementation and direct-backend behavior discoverable.
 | :--- | :--- |
 | [`Constructor`](/GriD-LMIA/documents/reference/pdbase/constructor/) | Direct backend construction, private-set metadata, validation, and limitations. |
 | [`Storage and inspection`](/GriD-LMIA/documents/reference/pdbase/storage-inspection/) | Properties, cells, coefficients, labels, cell/label/parameter counts, and payload shape. |
-| [`Evaluation and elevation`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/) | Numeric/symbolic evaluation, right-cell ownership, `elevate`, and class-preserving `elevate`. |
+| [`Evaluation and elevation`](/GriD-LMIA/documents/reference/pdbase/evaluation-and-elevation/) | Numeric/symbolic evaluation, the right-cell rule at grid nodes, and class-preserving `elevate`. |
 | [`Matrix operations`](/GriD-LMIA/documents/reference/pdbase/matrix-operations/) | Unary sign, transpose, reshape, reductions, triangular transforms, repeat/reorder, and direct-base concatenation rejection. |
 | [`Indexing protocol`](/GriD-LMIA/documents/reference/pdbase/indexing-protocol/) | `end` and `numArgumentsFromSubscript` infrastructure inherited by both derived classes. |
 | [`Protected backend utilities`](/GriD-LMIA/documents/reference/bernstein-utilities/) | Ten maintainer-facing protected methods reached through public owning-class operations. |
 
 ## Current Boundary
 
-Direct `pdbase` values are validated coefficient containers. `pdvar` supplies
-decision variables and `pdlmi` supplies LMI wrappers. `pdmat` adds known-data construction, algebra,
-assignment, diagnostics, and plotting. `pdvar` adds YALMIP decisions, affine
-algebra, differentiation, comparisons, and value recovery. `pdlmi` owns finite
-certificate assembly and solver handoff.
+Direct `pdbase` values are validated coefficient containers without modeling
+features, which the other classes supply. `pdmat` adds known-data construction,
+algebra,
+assignment, diagnostics, and plotting, while `pdvar` adds YALMIP decisions, affine
+algebra, differentiation, comparisons, and value recovery. `pdlmi` wraps an LMI
+and handles finite certificate assembly and solver handoff.
 
 ## See Also
 

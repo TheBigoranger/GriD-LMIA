@@ -20,7 +20,7 @@ const stages = [
       <li>
         <div class="installer-stages__stage"><span>{stage.step}</span><strong>{stage.title}</strong></div>
         <ul class="installer-stages__errors" aria-label={`Errors of stage ${stage.step}`}>
-          {stage.errors.map((error) => <li><code>{error}</code></li>)}
+          {stage.errors.map((error) => <li><code>{error.split(/(?<=[a-z])(?=[A-Z])/).map((word) => <Fragment>{word}<wbr /></Fragment>)}</code></li>)}
         </ul>
       </li>
     ))}
@@ -30,7 +30,7 @@ const stages = [
 
 <style>
   .installer-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--diagram-gap); margin: 0; padding: 0; list-style: none; }
-  .installer-stages > li { display: grid; align-content: start; gap: 0.5rem; min-width: 0; }
+  .installer-stages > li { display: grid; align-content: start; gap: 0.5rem; min-width: 0; margin: 0; }
   .installer-stages__stage { display: grid; gap: 0.3rem; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 0.6rem; text-align: center; background: var(--sl-color-bg); }
   .installer-stages__stage span { color: var(--sl-color-text-accent); font-size: 0.78rem; font-weight: 800; }
   .installer-stages__stage strong { font-size: 0.85rem; }
