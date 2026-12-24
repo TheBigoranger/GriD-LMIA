@@ -11,10 +11,10 @@
 For a reproducible package checkout, clone the release tag:
 
 ```sh
-git clone --depth 1 --single-branch --branch v1.6.0 https://github.com/TheBigoranger/GriD-LMIA.git
+git clone --depth 1 --single-branch --branch v1.6.1 https://github.com/TheBigoranger/GriD-LMIA.git
 ```
 
-Alternatively, download the [v1.6.0 release](https://github.com/TheBigoranger/GriD-LMIA/releases/tag/v1.6.0). Make the package root the MATLAB working directory and run:
+Alternatively, download the [v1.6.1 release](https://github.com/TheBigoranger/GriD-LMIA/releases/tag/v1.6.1). Make the package root the MATLAB working directory and run:
 
 ```matlab
 report = install_pd_lmi();
@@ -26,15 +26,21 @@ For a future Code Ocean environment, use the same pinned checkout and provide MA
 
 For `install_pd_lmi:PathSaveFailed` specifically, the [installation guide](https://www.ethanyxu.com/GriD-LMIA/install/) explains how to re-add the repository root for the current MATLAB session. That fallback does not persist installation; other installer errors require correction. Code Ocean execution and its Markdown rendering have not been verified.
 
-## What changed in v1.6.0
+## What changed in v1.6.1
+
+- `pdmat.FunctionHandle` is read-only after construction, like every other property. In v1.6.0 an assignment such as `A.FunctionHandle = f` succeeded and could leave the function and the stored coefficients inconsistent. Construct a new `pdmat` to change the function.
+- The help examples of the six certificate selectors run as written, and the installer tests no longer need Java.
+- The PDF and Web manuals start with an introduction to splines and Bernstein polynomials and contain new solved examples.
+
+The v1.6 line also contains these changes from v1.6.0:
 
 - `pdlmi.useDirect` returns a relaxed wrapper to the default Direct assembly. `pdmat` and `pdvar` objects now support division and element-wise scaling by a numeric scalar, `size` with several dimensions, and scalar-style expansion of a 1-by-1 `pdmat` in sums, comparisons, and block concatenation.
 - Unsupported operations (`permute`, `ipermute`, `circshift`, `kron`, `<`, `>`, `~=`, `^`, `.^`, and `plot` of a `pdvar`) raise explicit class-qualified errors.
 - Check these changes before upgrading. Comparing a square object with a nonzero scalar raises `AmbiguousScalarComparison`, so write `eye(n)` or an explicit numeric matrix. `trace` requires square coefficient matrices. `UseFullBoxPreorder=false` together with `FullBoxOrder` raises an error, and an order-only `pdlmi` option such as `PutinarOrder` warns when it enables a relaxation.
 - Input and numerical handling is stricter. `pdbase` validates every cell by default, single-precision data enter as `double`, continuity and `isequal` tolerances are relative, grid nodes that differ only by rounding are merged, `toYalmip` reports an inconclusive certificate when a Gram certificate contains a numeric false entry, and `helper.fitVals` is no longer public.
-- The runtime suite passes all 964 cases in 161 test files, and the PDF and Web manuals document every public symbol of v1.6.0.
+- The runtime suite passes all 964 cases in 161 test files, and the PDF and Web manuals document every public symbol of v1.6.1.
 
-See the [v1.6.0 Release](https://github.com/TheBigoranger/GriD-LMIA/releases/tag/v1.6.0) for this immutable snapshot and the [Version History](https://www.ethanyxu.com/GriD-LMIA/version-history/) for earlier changes and migration guidance.
+See the [v1.6.1 Release](https://github.com/TheBigoranger/GriD-LMIA/releases/tag/v1.6.1) for this immutable snapshot and the [Version History](https://www.ethanyxu.com/GriD-LMIA/version-history/) for earlier changes and migration guidance.
 
 ## Mathematical problem and workflow
 
