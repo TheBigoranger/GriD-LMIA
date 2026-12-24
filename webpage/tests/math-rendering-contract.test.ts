@@ -146,7 +146,7 @@ test("authors the approved lightweight Welcome copy, target, navigation, and not
   assert.match(homePortal, /--welcome-surface:\s*#fff/);
 });
 
-test("keeps Welcome author, v1.6.0 highlights, and citation source-grounded", () => {
+test("keeps Welcome author, v1.6.1 highlights, and citation source-grounded", () => {
   const homePortal = read("src/components/HomePortal.astro");
   const citation = "Yicheng Xu and Faryar Jabbari, “GriD-LMIA: The Gridding-Based Differentiable Parameter-Dependent LMI Assembler,” IEEE Open Journal of Control Systems, vol. 5, pp. 718–733, 2026, doi:10.1109/OJCSYS.2026.3747212.";
   const bibtex = `@article{xu2026gridlmia,
@@ -161,9 +161,9 @@ test("keeps Welcome author, v1.6.0 highlights, and citation source-grounded", ()
 
   for (const copy of [
     "Created and maintained by Yicheng Xu.",
-    "Direct reset through the pdlmi useDirect selector",
-    "Scalar division and scaling of pdmat and pdvar objects",
-    "Explicit errors for unsupported operators",
+    "Read-only pdmat FunctionHandle after construction",
+    "New introduction to splines and Bernstein polynomials",
+    "New solved examples and interactive figures",
     "244 public API records",
   ]) assert.ok(homePortal.includes(copy), `Welcome project information missing: ${copy}`);
 
@@ -195,7 +195,7 @@ test("keeps Welcome project information in one open vertical stream", () => {
   assert.equal((infoMarkup.match(/class="welcome-info__stream"/g) ?? []).length, 1);
   assert.match(
     infoMarkup,
-    /Author and maintainer[\s\S]*<hr class="welcome-info__separator" \/>[\s\S]*Latest in v1\.6\.0[\s\S]*<hr class="welcome-info__separator" \/>[\s\S]*Cite GriD-LMIA/,
+    /Author and maintainer[\s\S]*<hr class="welcome-info__separator" \/>[\s\S]*Latest in v1\.6\.1[\s\S]*<hr class="welcome-info__separator" \/>[\s\S]*Cite GriD-LMIA/,
   );
   assert.equal((infoMarkup.match(/class="welcome-info__separator"/g) ?? []).length, 2);
   assert.doesNotMatch(infoMarkup, /welcome-info__(?:card|column|grid|tab)|role="tablist"|<details\b/i);

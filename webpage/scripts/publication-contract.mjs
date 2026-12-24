@@ -4,10 +4,10 @@ import path from "node:path";
 import { inflateSync } from "node:zlib";
 
 export const expectedPublication = Object.freeze({
-  documentationVersion: "v1.6.0",
-  latestTaggedRelease: "v1.6.0",
+  documentationVersion: "v1.6.1",
+  latestTaggedRelease: "v1.6.1",
   apiRecordCount: 244,
-  manualSha256: "37444466B8B850A507E62A6BDE548E99058D3E0B0A7965E72C82C2CEC5F0FCE2",
+  manualSha256: "CEE7CACC98A807501FFC3EE521881F075895F676D6E2D48D2923D202652DFBB6",
   manualPageCount: 260,
 });
 

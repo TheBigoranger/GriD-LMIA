@@ -40,10 +40,10 @@ test("pins the accepted printable manual identity", async () => {
   assert.equal(await sha256File(manual), expectedPublication.manualSha256);
   assert.equal(await pdfPageCount(manual), expectedPublication.manualPageCount);
   assert.deepEqual(expectedPublication, {
-    documentationVersion: "v1.6.0",
-    latestTaggedRelease: "v1.6.0",
+    documentationVersion: "v1.6.1",
+    latestTaggedRelease: "v1.6.1",
     apiRecordCount: 244,
-    manualSha256: "37444466B8B850A507E62A6BDE548E99058D3E0B0A7965E72C82C2CEC5F0FCE2",
+    manualSha256: "CEE7CACC98A807501FFC3EE521881F075895F676D6E2D48D2923D202652DFBB6",
     manualPageCount: 260,
   });
 });
@@ -62,7 +62,7 @@ test("keeps publish mode independent from unpublished documentation sources", ()
 
 test("validates the committed publication manifest", async () => {
   const manifest = await validatePublicationManifest(webpageRoot);
-  assert.equal(manifest.documentationVersion, "v1.6.0");
+  assert.equal(manifest.documentationVersion, "v1.6.1");
   assert.equal(manifest.apiRecordCount, 244);
   assert.equal(manifest.manual.pageCount, 260);
 });
@@ -80,10 +80,10 @@ test("rejects stale visible version-history roles", () => {
     { version: "v1.4.0", status: "latest tagged GitHub Release" },
   ];`;
   const staleTag = `export const versionHistory = [
-    { version: "v1.6.0", status: "current documentation snapshot" },
+    { version: "v1.6.1", status: "current documentation snapshot" },
     { version: "v1.3.8", status: "latest tagged GitHub Release" },
   ];`;
 
-  assert.throws(() => validateVersionHistorySource(staleCurrent), /row 1 must be v1\.6\.0/);
-  assert.throws(() => validateVersionHistorySource(staleTag), /tagged entry must be v1\.6\.0/);
+  assert.throws(() => validateVersionHistorySource(staleCurrent), /row 1 must be v1\.6\.1/);
+  assert.throws(() => validateVersionHistorySource(staleTag), /tagged entry must be v1\.6\.1/);
 });

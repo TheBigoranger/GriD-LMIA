@@ -29,7 +29,7 @@ const inventory = JSON.parse(await readFile(inventoryPath, "utf8"));
 const terminology = JSON.parse(await readFile(terminologyPath, "utf8"));
 
 if (inventory.schema_version !== 2) fail("Expected documentation inventory schema_version 2.");
-if (inventory.version !== "v1.6.0") fail("Expected documentation inventory version v1.6.0.");
+if (inventory.version !== "v1.6.1") fail("Expected documentation inventory version v1.6.1.");
 if (!Array.isArray(inventory.records) || inventory.records.length !== 244) {
   fail(`Expected 244 public API records, found ${inventory.records?.length ?? "none"}.`);
 }
