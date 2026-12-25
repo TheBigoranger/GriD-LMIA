@@ -58,7 +58,11 @@ async function run(check) {
     failures.push(check.name);
     console.log(`${kind} ${check.name}\n      ${error.message.split("\n").slice(0, 6).join("\n      ")}`);
   } finally {
-    await Promise.all(contexts.map((context) => context.close()));
+    // A request that a check still rewrites must not fail after its page is closed.
+    await Promise.all(contexts.map(async (context) => {
+      await Promise.all(context.pages().map((page) => page.unrouteAll({ behavior: "ignoreErrors" })));
+      await context.close();
+    }));
   }
 }
 
