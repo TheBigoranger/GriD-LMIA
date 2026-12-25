@@ -96,7 +96,7 @@ const operations = [
   .pi-sr { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .pi-row + .pi-row { border-block-start: 1px solid var(--diagram-border); padding-block-start: 1.1rem; }
 
-  @media (max-width: 620px) {
+  @container (max-width: 28rem) {
     .pi-row { grid-template-columns: minmax(0, 1fr); }
     .pi-arrow { transform: rotate(90deg); }
   }

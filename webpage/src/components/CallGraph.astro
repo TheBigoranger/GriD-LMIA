@@ -20,6 +20,12 @@ const image = (theme: "light" | "dark") => {
   if (!viewBox) throw new Error(`Missing intrinsic SVG viewBox for ${key}`);
   return { src: assets[key] as string, style: `--call-graph-ratio: ${viewBox[1]} / ${viewBox[2]}; --call-graph-width: ${viewBox[1]}px` };
 };
+// The text alternative follows the arrows of the diagram source.
+const source = (import.meta.glob("../diagrams/call-graphs/*.mmd", { eager: true, query: "?raw", import: "default" })[`../diagrams/call-graphs/${family}.mmd`] as string).replaceAll("<br/>", " ");
+const steps = new Map([...source.matchAll(/(\w+)([[{])"([^"]+)"/g)].map(([, id, shape, name]) => [id, { name, choice: shape === "{", next: [] as string[] }]));
+for (const [, from, condition, to] of source.matchAll(/^\s*(\w+)\S*(?:"[^"]*"\S*)? -->(?:\|"([^"]+)"\|)? (\w+)/gm)) steps.get(from)!.next.push(steps.get(to)!.name + (condition ? ` (${condition})` : ""));
+const alt = [...steps.values()].filter((step) => step.next.length).reduce((text, { name, choice, next }) =>
+  `${text.endsWith(`then ${name}`) ? text : `${text}${text && ". "}${name}`}, then ${next.join(choice ? " or " : " and ")}`, "") + ".";
 const light = image("light");
 const dark = image("dark");
 ---
@@ -27,10 +33,10 @@ const dark = image("dark");
 <DiagramFrame caption={caption} class="call-graph" label={`${caption}. Implementation call graph.`}>
   <div class="call-graph__images">
     <picture class="call-graph__image call-graph__image--light" style={light.style}>
-      <img src={light.src} alt="" loading="lazy" decoding="async" />
+      <img src={light.src} alt={alt} loading="lazy" decoding="async" />
     </picture>
     <picture class="call-graph__image call-graph__image--dark" style={dark.style}>
-      <img src={dark.src} alt="" loading="lazy" decoding="async" />
+      <img src={dark.src} alt={alt} loading="lazy" decoding="async" />
     </picture>
   </div>
   <nav class="call-graph__links" aria-label="Call graph references">

@@ -28,9 +28,16 @@ export const bernsteinPlotGeometry = {
 
 const separators = /[\s,]+/;
 
+/** Rewrite full-width characters, Chinese commas, and a typeset minus as the ASCII text that number parsers read. */
+export function plainNumberText(input: string): string {
+  // NFKC on the whole text would also read 10² as 102.
+  return input.replace(/[\uFF01-\uFF5E]/g, (character) => character.normalize("NFKC"))
+    .replaceAll("\u2212", "-").replaceAll("\u3001", ",");
+}
+
 /** Parse a nonempty list of finite coefficients separated by commas or whitespace, with or without MATLAB brackets. */
 export function parseCoefficients(input: string): number[] {
-  let text = input.trim();
+  let text = plainNumberText(input).trim();
   if (text.startsWith("[") && text.endsWith("]")) text = text.slice(1, -1);
   if (/[[\]]/.test(text)) throw new TypeError("Use one matching pair of brackets, as in [1, 2, 3].");
   const parts = text.split(separators).filter(Boolean);

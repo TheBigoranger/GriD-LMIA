@@ -31,15 +31,20 @@ const { before, after, beforeLabel, afterLabel, caption } = Astro.props;
 </DiagramFrame>
 
 <style>
-  .matrix-glyph { display: grid; grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr); gap: 0.9rem; align-items: center; }
+  .matrix-glyph { display: grid; grid-template-columns: minmax(min-content, 1fr) 3rem minmax(min-content, 1fr); gap: 0.9rem; align-items: center; overflow-x: auto; }
   section { display: grid; gap: 0.5rem; justify-items: center; min-width: 0; }
-  .matrix-grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(2.25rem, 1fr)); gap: 0.3rem; width: min(100%, 15rem); border-inline: 2px solid var(--diagram-input); padding: 0.35rem; }
+  .matrix-grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(max-content, 1fr)); gap: 0.3rem; width: min(100%, 15rem); min-width: min-content; border-inline: 2px solid var(--diagram-input); padding: 0.35rem; }
   .matrix-grid--after { border-color: var(--diagram-result); }
-  .matrix-grid span { display: grid; min-height: 2.1rem; place-items: center; background: var(--sl-color-bg); color: var(--sl-color-text); font-family: "STIX Two Math", Cambria, serif; font-weight: 750; }
+  .matrix-grid span { display: grid; min-width: 2.25rem; min-height: 2.1rem; padding-inline: 0.25rem; place-items: center; background: var(--sl-color-bg); color: var(--sl-color-text); font-family: "STIX Two Math", Cambria, serif; font-weight: 750; }
   svg { width: 100%; }
   svg path { fill: none; stroke: var(--sl-color-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  @media (max-width: 520px) {
-    .matrix-glyph { grid-template-columns: 1fr; }
-    svg { width: 3rem; transform: rotate(90deg); justify-self: center; }
+  @container (max-width: 34rem) {
+    .matrix-glyph { grid-template-columns: minmax(min-content, 1fr) 2rem minmax(min-content, 1fr); gap: 0.4rem; }
+    .matrix-grid { gap: 0.2rem; }
+    .matrix-grid span { padding-inline: 0.1rem; }
+  }
+  @container (max-width: 28rem) {
+    .matrix-glyph { grid-template-columns: 1fr; gap: 0.9rem; }
+    .matrix-glyph > svg { width: 3rem; transform: rotate(90deg); justify-self: center; }
   }
 </style>

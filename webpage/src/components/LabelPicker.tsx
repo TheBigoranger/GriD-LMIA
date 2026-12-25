@@ -5,7 +5,7 @@ export function labelTint(label: readonly number[], degree: readonly number[]): 
   const share = (axis: number) => (degree[axis] ? label[axis] / degree[axis] : 0);
   const strength = degree.length === 1 ? 32 : 12 + 34 * share(1);
   const hue = `color-mix(in srgb, var(--diagram-second) ${Math.round(100 * share(0))}%, var(--diagram-input))`;
-  return { background: `color-mix(in srgb, ${hue} ${Math.round(strength)}%, var(--sl-color-bg))` };
+  return { background: `color-mix(in srgb, ${hue} ${Math.round(strength)}%, var(--sl-color-bg))`, color: "var(--sl-color-white)" };
 }
 
 /**
@@ -31,7 +31,7 @@ export function LabelPicker({ degree, value, onChange, legend, tinted = false }:
       <div className="label-picker__grid" style={{ "--label-columns": columns.length } as CSSProperties}>
         {labels.map((label) => (
           <label key={label.join()} style={tinted ? labelTint(label, degree) : undefined}>
-            <input checked={label.join() === value.join()} name={name} onChange={() => onChange(label)} type="radio" />
+            <input autoComplete="off" checked={label.join() === value.join()} name={name} onChange={() => onChange(label)} type="radio" />
             <span>{label.join(",")}</span>
           </label>
         ))}

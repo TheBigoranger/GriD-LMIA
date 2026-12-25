@@ -52,6 +52,24 @@ const shouldRenderSearch = config.pagefind
     }).observe(phoneMenu, { attributeFilter: ["aria-expanded"] });
   }
 
+  // The search box prints its result count without telling screen readers. The delay skips the counts of half-typed words.
+  const searchBox = document.getElementById("starlight__search");
+  // The development server has no search box.
+  if (searchBox) {
+    const status = document.createElement("p");
+    status.className = "sr-only";
+    status.setAttribute("role", "status");
+    searchBox.closest("dialog")!.append(status);
+    let timer: number;
+    new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const message = searchBox.querySelector(".pagefind-ui__message")?.textContent ?? "";
+        if (message !== status.textContent) status.textContent = message;
+      }, 500);
+    }).observe(searchBox, { subtree: true, childList: true, characterData: true });
+  }
+
   // Browsers open a details element for a hash inside it, but not for a hash that names it.
   const openHashTarget = () => {
     const target = document.getElementById(location.hash.slice(1));

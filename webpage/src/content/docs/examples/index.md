@@ -229,7 +229,7 @@ diagnostic = optimize(F, -eta, opts);
 ```
 
 ```text
-Yu and Duan 2013, Example 4.9
+Duan and Yu 2013, Example 4.9
   solver=sdpt3, problem=0 (Successfully solved (SDPT3)), classification=solved
   elapsed=0.848 s, optimized margin=0.333333, min residual=-1.08e-07
   printed-P minimum endpoint margin=0.152614, source check=1
@@ -335,7 +335,7 @@ diagnostic = optimize(F, -eta, opts);
 ```
 
 ```text
-Yu and Duan 2013, Example 4.10
+Duan and Yu 2013, Example 4.10
   certified box: problem=0 (Successfully solved (SDPT3)), class=solved, eta=0.000108294, residual=-3.66e-08, elapsed=1.605 s
   non-certified box: problem=0 (Successfully solved (SDPT3)), class=solved, eta=-0.182879, residual=-1.07e-07, elapsed=0.143 s
   printed-P minimum vertex margin=0.00281394, source check=1

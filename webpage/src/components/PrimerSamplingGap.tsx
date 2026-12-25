@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import BernsteinPlot from "./BernsteinPlot.tsx";
 import PrimerFigure from "./PrimerFigure.tsx";
+import SettledStatus from "./SettledStatus.tsx";
 import { formatNumber } from "../lib/bernstein-plot.ts";
 import { lowerLimit, sampledBound } from "../lib/primer-sampling.ts";
 
@@ -48,12 +49,13 @@ export default function PrimerSamplingGap() {
           series={[{ label: "S = 2aP − q, shaded where violated", points: model.target, tone: "second", shortLabel: "S" }]}
         />
       </div>
-      <div aria-live="polite" className="elevation-readout" role="status">
+      <div className="elevation-readout">
         <dl>
-          <div><dt>Worst violation</dt><dd>{formatNumber(model.worst.y, 4)}</dd><dd>at ρ = {formatNumber(model.worst.x, 4)}</dd></div>
-          <div><dt>Violated intervals</dt><dd>{model.violated} of {count - 1}</dd><dd>between samples</dd></div>
+          <div><dt>Worst violation</dt><dd>{formatNumber(model.worst.y, 4)}</dd><dd>{`at ρ = ${formatNumber(model.worst.x, 4)}`}</dd></div>
+          <div><dt>Violated intervals</dt><dd>{`${model.violated} of ${count - 1}`}</dd><dd>between samples</dd></div>
           <div><dt>Average of P</dt><dd>{formatNumber(model.average, 4)}</dd><dd>a valid P has at least 0.574</dd></div>
         </dl>
+        <SettledStatus text={`Worst violation ${formatNumber(model.worst.y, 4)} at ρ = ${formatNumber(model.worst.x, 4)}. ${model.violated} of ${count - 1} intervals are violated.`} />
       </div>
     </PrimerFigure>
   );

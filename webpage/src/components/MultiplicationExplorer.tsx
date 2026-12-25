@@ -7,6 +7,7 @@ import {
   sampleBernstein,
 } from "../lib/bernstein.ts";
 import { formatNumber } from "../lib/bernstein-plot.ts";
+import { replayEarlyEdits } from "../lib/early-edits.ts";
 import {
   initialMultiplicationInput,
   maxMultiplicationCoefficients,
@@ -25,7 +26,7 @@ export default function MultiplicationExplorer() {
   const n = deferred.right.length - 1;
 
   return (
-    <figure className="diagram-frame interactive-figure">
+    <figure className="diagram-frame interactive-figure" ref={replayEarlyEdits}>
       <div className="diagram-frame__body explorer-stack">
         <div className="coefficient-inputs">
           <label>
@@ -65,7 +66,7 @@ export default function MultiplicationExplorer() {
             { label: `PQ · degree ${m + n}`, points: sampleBernstein(product), tone: "result" },
           ]}
         />
-        <p className="product-result"><strong>Result:</strong> [{product.map((value) => formatNumber(value)).join(", ")}]</p>
+        <p className="product-result"><strong>Result:</strong> <span>{`[${product.map((value) => formatNumber(value)).join(", ")}]`}</span></p>
         <div className="contribution-table" role="table" aria-label="Normalized Bernstein coefficient contributions">
           {product.map((value, k) => (
             <div role="row" key={k}>
@@ -73,11 +74,11 @@ export default function MultiplicationExplorer() {
               <span role="cell">
                 {bernsteinContributionsAt(deferred.left, deferred.right, k).map((term) => (
                   <span className="contribution-term" key={term.i}>
-                    {formatNumber(term.weight)} × P[{term.i}] ({formatNumber(deferred.left[term.i])}) × Q[{term.j}] ({formatNumber(deferred.right[term.j])}) = {formatNumber(term.value)}
+                    {`${formatNumber(term.weight)} × P[${term.i}] (${formatNumber(deferred.left[term.i])}) × Q[${term.j}] (${formatNumber(deferred.right[term.j])}) = ${formatNumber(term.value)}`}
                   </span>
                 ))}
               </span>
-              <code role="cell">C[{k}] = {formatNumber(value)}</code>
+              <code role="cell">{`C[${k}] = ${formatNumber(value)}`}</code>
             </div>
           ))}
         </div>

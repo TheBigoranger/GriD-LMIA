@@ -38,9 +38,9 @@ const stages = [
   .installer-stages__errors li { border: 1px dashed var(--diagram-warning); border-radius: 6px; padding: 0.25rem 0.35rem; text-align: center; }
   .installer-stages__errors code { overflow-wrap: anywhere; font-size: 0.72rem; }
   .installer-stages__rollback { margin: var(--diagram-gap) 0 0; border: 1px solid var(--diagram-certificate); border-radius: 8px; padding: 0.5rem 0.7rem; text-align: center; font-size: 0.85rem; }
-  @media (max-width: 760px) {
+  @container (max-width: 34rem) {
     .installer-stages { grid-template-columns: 1fr; }
     .installer-stages > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   }
-  @media (max-width: 420px) { .installer-stages > li { grid-template-columns: 1fr; } }
+  @container (max-width: 24rem) { .installer-stages > li { grid-template-columns: 1fr; } }
 </style>

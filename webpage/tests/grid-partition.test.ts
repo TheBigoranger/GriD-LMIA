@@ -55,8 +55,8 @@ test("turns the three-dimensional view with the arrow keys and resets it with Ho
   const view = { yaw: 35, pitch: 65 };
   assert.deepEqual(rotationForKey(view, "ArrowRight"), { yaw: 45, pitch: 65 });
   assert.deepEqual(rotationForKey(view, "ArrowLeft"), { yaw: 25, pitch: 65 });
-  assert.deepEqual(rotationForKey(view, "ArrowUp"), { yaw: 35, pitch: 70 });
-  assert.deepEqual(rotationForKey(view, "ArrowDown"), { yaw: 35, pitch: 55 });
+  assert.deepEqual(rotationForKey(view, "ArrowUp"), { yaw: 35, pitch: 55 });
+  assert.deepEqual(rotationForKey(view, "ArrowDown"), { yaw: 35, pitch: 70 });
   assert.deepEqual(rotationForKey(view, "Home"), { yaw: 35, pitch: 25 });
   assert.equal(rotationForKey(view, "Tab"), null);
 });

@@ -62,11 +62,11 @@ export default function PrimerWeights() {
           <div className={`plot-tone--${tones[label]}`} key={label}>
             <strong>{names[label]}</strong>
             <span className="primer-bars__track"><i style={{ width: `${100 * weight}%` }} /></span>
-            <span className="primer-bars__term">{weight.toFixed(4)} × {coefficients[label]}</span>
+            <span className="primer-bars__term">{`${weight.toFixed(4)} × ${coefficients[label]}`}</span>
           </div>
         ))}
       </div>
-      <p className="primer-readout">{average}<strong>{formatNumber(value, 5)}</strong>{remark}</p>
+      <p className="primer-readout"><span>{average}</span><strong>{formatNumber(value, 5)}</strong>{remark}</p>
       <SettledStatus text={average + formatNumber(value, 5) + remark} />
     </PrimerFigure>
   );

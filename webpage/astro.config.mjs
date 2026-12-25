@@ -13,6 +13,8 @@ import remarkTerminologyLinks from "./src/lib/remark-terminology-links.js";
 export default defineConfig({
   site: "https://www.ethanyxu.com",
   base: "/GriD-LMIA",
+  // Safari before 16.4 ignores the range media queries that the default target writes. Safari also needs -webkit-user-select.
+  vite: { build: { cssTarget: ["chrome111", "edge111", "firefox114", "safari15.4", "ios15.4"] } },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkTerminologyLinks, remarkMath],

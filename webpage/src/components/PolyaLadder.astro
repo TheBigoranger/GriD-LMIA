@@ -102,11 +102,11 @@ const title = (level: (typeof levels)[number]) => (level.increment === 0 ? "d = 
   .verdict { margin: 0; font-size: 0.76rem; font-weight: 700; }
   .polya-table { width: 100%; margin-block-start: 0.8rem; font-size: 0.8rem; }
   .polya-table caption { color: var(--sl-color-gray-2); text-align: start; }
-  .polya-table th, .polya-table td { padding: 0.25rem 0.4rem; overflow-wrap: anywhere; }
+  .polya-table th, .polya-table td { padding: 0.25rem 0.4rem; }
   .pass { color: var(--diagram-result); font-weight: 700; }
   .fail { color: var(--diagram-warning); font-weight: 700; }
-  @media (max-width: 420px) { .panels { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 620px) {
+  @container (max-width: 24rem) { .panels { grid-template-columns: minmax(0, 1fr); } }
+  @container (max-width: 28rem) {
     .polya-table, .polya-table tbody, .polya-table caption { display: block; }
     .polya-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
     .polya-table tr { display: grid; gap: 0.1rem; border-block-start: 1px solid var(--diagram-border); padding-block: 0.4rem; }

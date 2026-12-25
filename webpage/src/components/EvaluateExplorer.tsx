@@ -2,6 +2,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
@@ -84,6 +85,11 @@ const surfaceFitPoints: Point3[] = [
   ...surfaceAxes.flatMap((axis) => [axis.from, axis.to]),
   ...surfaceMesh.flatMap((cell) => cell.points),
 ];
+/** Result color mixed into the background, for the rules that also serve browsers without color-mix. */
+const resultTint = (percent: number) => ({
+  "--tint": `color-mix(in srgb, var(--diagram-result) ${percent}%, var(--sl-color-bg))`,
+  "--tint-share": percent / 100,
+}) as CSSProperties;
 const pointsAttribute = (points: readonly { x: number; y: number }[]) => (
   points.map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ")
 );
@@ -125,8 +131,8 @@ function OneDimensionalEvaluation() {
         onMarkerChange={setRho}
         series={[{ label: "A(ρ)", points: sampleBernstein(coefficients), tone: "first" }]}
       />
-      <table className="evaluate-weights">
-        <caption>Value at ρ = {formatNumber(rho, 3)} as a weighted average</caption>
+      <div className="table-scroll"><table className="evaluate-weights">
+        <caption>{`Value at ρ = ${formatNumber(rho, 3)} as a weighted average`}</caption>
         <thead>
           <tr><th scope="col">i</th><th scope="col">Weight Bᵢ(ρ)</th><th scope="col">C[i]</th><th scope="col">Weight × C[i]</th></tr>
         </thead>
@@ -143,7 +149,7 @@ function OneDimensionalEvaluation() {
         <tfoot>
           <tr><th scope="row">Sum</th><td>1</td><td /><td>{formatNumber(value, 5)}</td></tr>
         </tfoot>
-      </table>
+      </table></div>
       <button
         className="evaluate-reset"
         onClick={() => {
@@ -225,7 +231,7 @@ function TwoDimensionalEvaluation() {
       const dy = event.clientY - drag.current.y;
       drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       setYaw((current) => current + dx * 0.6);
-      setPitch((current) => clampPitch(current - dy * 0.6));
+      setPitch((current) => clampPitch(current + dy * 0.6));
       return;
     }
     drag.current = null;
@@ -242,7 +248,7 @@ function TwoDimensionalEvaluation() {
       setYaw((current) => current + (event.key === "ArrowRight" ? step : -step));
     } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      setPitch((current) => clampPitch(current + (event.key === "ArrowUp" ? step : -step)));
+      setPitch((current) => clampPitch(current + (event.key === "ArrowUp" ? -step : step)));
     } else if (event.key === "Home") {
       event.preventDefault();
       setYaw(surfaceRotation.yaw);
@@ -286,9 +292,9 @@ function TwoDimensionalEvaluation() {
               {tensorSamples.map((sample) => (
                 <rect
                   className="evaluate-surface__cell"
-                  fill={`color-mix(in srgb, var(--diagram-result) ${18 + (sample.value - 1) / 4 * 62}%, var(--sl-color-bg))`}
                   height={innerHeight / 12 + 0.4}
                   key={`${sample.row}-${sample.column}`}
+                  style={resultTint(18 + (sample.value - 1) / 4 * 62)}
                   width={innerWidth / 12 + 0.4}
                   x={tensorMargin.left + sample.column * innerWidth / 12}
                   y={tensorMargin.top + (11 - sample.row) * innerHeight / 12}
@@ -339,9 +345,9 @@ function TwoDimensionalEvaluation() {
               {surfaceProjection.cells.map((cell) => (
                 <polygon
                   className="evaluate-surface-3d__cell"
-                  fill={`color-mix(in srgb, var(--diagram-result) ${25 + normalizeSurfaceValue(cell.average) * 58}%, var(--sl-color-bg))`}
                   key={`${cell.row}-${cell.column}`}
                   points={pointsAttribute(cell.points)}
+                  style={resultTint(25 + normalizeSurfaceValue(cell.average) * 58)}
                 />
               ))}
               <g className="evaluate-surface-3d__axes">
@@ -374,11 +380,11 @@ function TwoDimensionalEvaluation() {
         </div>
         <div className="evaluate-coordinate-controls">
           <label>
-            <span>ρ₁ = {rho1.toFixed(2)}</span>
+            <span>{`ρ₁ = ${rho1.toFixed(2)}`}</span>
             <input aria-label="rho one" max="1" min="0" onChange={(event) => setRho1(Number(event.target.value))} step="0.01" type="range" value={rho1} />
           </label>
           <label>
-            <span>ρ₂ = {rho2.toFixed(2)}</span>
+            <span>{`ρ₂ = ${rho2.toFixed(2)}`}</span>
             <input aria-label="rho two" max="1" min="0" onChange={(event) => setRho2(Number(event.target.value))} step="0.01" type="range" value={rho2} />
           </label>
         </div>

@@ -43,3 +43,14 @@ test("the form attaches each message to its own field", () => {
   assert.deepEqual(Object.keys(readElevationDraft({ source: "4", target: "4", coefficients: "1e308 1e308 1e308 1e308 1e308" }).errors), []);
   assert.deepEqual(readElevationDraft({ source: "1 1", target: "2", coefficients: "1 2 3 4" }).plan?.targetDegree, [2, 2]);
 });
+
+test("an elevated coefficient that cancels is 0, without rounding noise", () => {
+  // 0.25 * (-0.3) + 0.75 * 0.1 = 0.
+  const { transformed } = buildElevationPlan({ sourceDegree: [1], targetDegree: [4], coefficients: [-0.3, 0.1] });
+  assert.equal(transformed[3], 0);
+});
+
+test("a small end coefficient keeps its value beside a large one", () => {
+  // The first coefficient has weight 1 in the new first coefficient, so elevation copies it.
+  assert.equal(buildElevationPlan({ sourceDegree: [1], targetDegree: [2], coefficients: [1e-9, 2000] }).transformed[0], 1e-9);
+});

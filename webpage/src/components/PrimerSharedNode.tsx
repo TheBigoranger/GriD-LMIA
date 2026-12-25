@@ -156,9 +156,9 @@ export default function PrimerSharedNode() {
       </div>
       <div className="elevation-readout">
         <dl>
-          <div><dt>Free numbers</dt><dd>{model.free}</dd><dd>6 coefficients, {smooth ? "2 equations" : "1 equation"}</dd></div>
+          <div><dt>Free numbers</dt><dd>{model.free}</dd><dd>{`6 coefficients, ${smooth ? "2 equations" : "1 equation"}`}</dd></div>
           <div><dt>Shared value y₂</dt><dd>{formatNumber(model.values[2], 4)}</dd><dd>{smooth ? "set by y₁, y₃, and the knot" : "free to choose"}</dd></div>
-          <div><dt>Slopes at the knot</dt><dd>{formatNumber(model.slopes[0], 3)} | {formatNumber(model.slopes[1], 3)}</dd><dd>left | right</dd></div>
+          <div><dt>Slopes at the knot</dt><dd>{`${formatNumber(model.slopes[0], 3)} | ${formatNumber(model.slopes[1], 3)}`}</dd><dd>left | right</dd></div>
         </dl>
         <SettledStatus text={`${model.free} free numbers. Shared value y₂ is ${formatNumber(model.values[2], 4)}. Slopes at the knot are ${formatNumber(model.slopes[0], 3)} on the left and ${formatNumber(model.slopes[1], 3)} on the right.`} />
       </div>

@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 import { hasModifier } from "../lib/bernstein-plot.ts";
+import { replayEarlyEdits } from "../lib/early-edits.ts";
 import { buildTensor, stepLattice } from "../lib/manual-explorers.ts";
 
 const subscripts = "₁₂₃";
@@ -46,10 +47,10 @@ function Lattice({ counts, items, name, onSelect, selected, symbol, text, title 
       <div aria-label={`${title}, numbered in storage order`} className="lattice-set" role="group">
         {slices.map((start) => (
           <div className="lattice" key={start}>
-            {axes === 3 ? <span className="lattice__slice">{symbol}₁ = {items[start][0]}</span> : null}
+            {axes === 3 ? <span className="lattice__slice">{`${symbol}₁ = ${items[start][0]}`}</span> : null}
             {axes > 1 ? (
               <div aria-hidden="true" className="lattice__side">
-                <i>{symbol}{subscripts[axes - 1]} ↑</i>
+                <i>{`${symbol}${subscripts[axes - 1]} ↑`}</i>
                 {Array.from({ length: rows }, (_, row) => <span key={row}>{items[rows - 1 - row][axes - 1]}</span>)}
               </div>
             ) : null}
@@ -77,7 +78,7 @@ function Lattice({ counts, items, name, onSelect, selected, symbol, text, title 
             </div>
             <div aria-hidden="true" className="lattice__foot">
               {Array.from({ length: columns }, (_, column) => <span key={column}>{items[column * rows][across]}</span>)}
-              <i>{symbol}{subscripts[across]} →</i>
+              <i>{`${symbol}${subscripts[across]} →`}</i>
             </div>
           </div>
         ))}
@@ -106,8 +107,10 @@ export default function TensorTraversalExplorer() {
       {state[key].slice(0, state.axes).map((value, axis) => (
         <label key={axis}>
           <span>{symbol}{subscripts[axis]}</span>
+          {/* After Back the browser refills selects by position, so another number of axes would shift the values. */}
           <select
             aria-label={`${name}, axis ${axis + 1}`}
+            autoComplete="off"
             onChange={(event) => reshape({ [key]: replace(state[key], axis, Number(event.target.value)) })}
             value={value}
           >
@@ -119,14 +122,14 @@ export default function TensorTraversalExplorer() {
   );
 
   return (
-    <figure className="diagram-frame interactive-figure tensor-traversal">
+    <figure className="diagram-frame interactive-figure tensor-traversal" ref={replayEarlyEdits}>
       <div className="diagram-frame__body explorer-stack">
         <div className="tensor-traversal__controls">
           <fieldset>
             <legend>Parameters</legend>
             <label>
               <span>ℓ</span>
-              <select aria-label="Number of parameters" onChange={(event) => reshape({ axes: Number(event.target.value) })} value={state.axes}>
+              <select aria-label="Number of parameters" autoComplete="off" onChange={(event) => reshape({ axes: Number(event.target.value) })} value={state.axes}>
                 {[1, 2, 3].map((count) => <option key={count}>{count}</option>)}
               </select>
             </label>
@@ -163,7 +166,7 @@ export default function TensorTraversalExplorer() {
           />
         </div>
         <div aria-live="polite" className="explorer-readout">
-          <p><code>A.LocalValues{cell.map((value) => `{${value}}`).join("")}{`{${state.label + 1}}`}</code> is the coefficient with label {labelText} in cell {cellText}.</p>
+          <p><code>{`A.LocalValues${cell.map((value) => `{${value}}`).join("")}{${state.label + 1}}`}</code><span>{` is the coefficient with label ${labelText} in cell ${cellText}.`}</span></p>
         </div>
       </div>
       <figcaption>Select a square with the mouse, or with Tab and the arrow keys. The number in a square is its position in storage order, and the line joins the squares in that order. The last index changes fastest. Changing a degree changes the labels but keeps the cells.</figcaption>

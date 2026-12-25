@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { readProductDraft, type ProductRoute } from "../lib/assembly-plans.ts";
 import { formatList, formatNumber } from "../lib/bernstein-plot.ts";
+import { replayEarlyEdits } from "../lib/early-edits.ts";
 import { ExplorerField } from "./ExplorerField.tsx";
 import { currentLabel, LabelPicker } from "./LabelPicker.tsx";
 
@@ -16,7 +17,7 @@ export default function ProductPlanExplorer() {
   const pairs = plan ? plan.contributions.filter((item) => item.target.join() === target.join()) : [];
 
   return (
-    <figure aria-label="Coefficient pairs of one product coefficient" className="diagram-frame interactive-figure plan-explorer">
+    <figure aria-label="Coefficient pairs of one product coefficient" className="diagram-frame interactive-figure plan-explorer" ref={replayEarlyEdits}>
       <div className="diagram-frame__body explorer-stack">
         <div className="explorer-fields">
           <label className="explorer-field"><span>Factors P and Q</span>
@@ -36,17 +37,17 @@ export default function ProductPlanExplorer() {
         {plan === null ? <p className="explorer-pending">The pairs appear when every marked field is valid.</p> : <>
           <p aria-live="polite" className="plan-row">
             {plan.outputCoefficients
-              ? <><strong>Coefficients of PQ:</strong> <code>[{formatList(plan.outputCoefficients)}]</code></>
-              : <>PQ has {plan.labelCounts[2]} coefficients. Each one stays affine in the unknown factor.</>}
+              ? <span><strong>Coefficients of PQ:</strong> <code>{`[${formatList(plan.outputCoefficients)}]`}</code></span>
+              : <span>{`PQ has ${plan.labelCounts[2]} coefficients. Each one stays affine in the unknown factor.`}</span>}
           </p>
           <LabelPicker degree={plan.outputDegree} legend="Coefficient of PQ" onChange={setChosen} value={target} />
-          <table className="plan-weights">
-            <caption>(PQ)[{target.join(",")}] is the weighted sum of these products</caption>
+          <div className="table-scroll"><table className="plan-weights">
+            <caption>{`(PQ)[${target.join(",")}] is the weighted sum of these products`}</caption>
             <thead><tr><th scope="col">Product</th><th scope="col">Weight</th></tr></thead>
             <tbody>
-              {pairs.map((item) => <tr key={item.left.join()}><th scope="row">P[{item.left.join(",")}] Q[{item.right.join(",")}]</th><td>{formatNumber(item.weight)}</td></tr>)}
+              {pairs.map((item) => <tr key={item.left.join()}><th scope="row">{`P[${item.left.join(",")}] Q[${item.right.join(",")}]`}</th><td>{formatNumber(item.weight)}</td></tr>)}
             </tbody>
-          </table>
+          </table></div>
         </>}
       </div>
       <figcaption>The labels of P and Q add up to the label of PQ. The weights sum to 1 and are the same for known and unknown factors. The order of P and Q is kept, which matters for matrices.</figcaption>

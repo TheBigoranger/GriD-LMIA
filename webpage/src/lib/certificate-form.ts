@@ -1,5 +1,6 @@
 import type { FieldErrors } from "./assembly-plans.ts";
 import { minimumGramOrder } from "./assembly-plans.ts";
+import { plainNumberText } from "./bernstein.ts";
 import {
   buildCertificateShape, parseRateBounds,
   type CertificateMode, type CertificateSelector, type CertificateShape,
@@ -24,7 +25,7 @@ export type CertificateField = Exclude<keyof CertificateDraft, "rates" | "mode">
 export interface CertificateReading {
   errors: FieldErrors<CertificateField>;
   /** Null while any visible field has a message. */
-  result: { shape: CertificateShape; rateRows: number; call: string; transcript: string } | null;
+  result: { shape: CertificateShape; matrixSize: number; rateRows: number; call: string; transcript: string } | null;
 }
 
 export const initialCertificateDraft: CertificateDraft = {
@@ -53,7 +54,7 @@ function matlabCall(selector: CertificateSelector, increment: number, order: str
 export function readCertificateDraft(selector: CertificateSelector, draft: CertificateDraft): CertificateReading {
   const errors: FieldErrors<CertificateField> = {};
   const integer = (field: CertificateField, name: string, min: number, max: number, note = ""): number => {
-    const text = draft[field].trim();
+    const text = plainNumberText(draft[field]).trim();
     const value = /^\d+$/.test(text) ? Number(text) : Number.NaN;
     if (value >= min && value <= max) return value;
     errors[field] = `${name} must be a whole number from ${min} to ${max}${note}.`;
@@ -95,7 +96,7 @@ export function readCertificateDraft(selector: CertificateSelector, draft: Certi
   });
   const nodes = cells === 1 ? "[0 1]" : cells === 2 ? "[0 0.5 1]" : `linspace(0, 1, ${cells + 1})`;
   const size = draft.mode === "elementwise" ? `${matrixSize}, ${matrixSize}, grid, "full"` : `${matrixSize}, grid, "symmetric"`;
-  const call = `selected = ${matlabCall(selector, increment, draft.order.trim(), window)};`;
+  const call = `selected = ${matlabCall(selector, increment, plainNumberText(draft.order).trim(), window)};`;
   const transcript = [
     "yalmip('clear')",
     `grid = {${[nodes, ...Array(nPar - 1).fill("[0 1]")].join(", ")}};`,
@@ -104,5 +105,5 @@ export function readCertificateDraft(selector: CertificateSelector, draft: Certi
     call,
     "constraints = numel(selected.Constraints)",
   ].join("\n");
-  return { errors, result: { shape, rateRows, call, transcript } };
+  return { errors, result: { shape, matrixSize, rateRows, call, transcript } };
 }

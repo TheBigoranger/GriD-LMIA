@@ -1,5 +1,5 @@
 import { minimumOnUnit } from "./bernstein-plot.ts";
-import { dropNoise, evaluateBernstein, parseCoefficients, plotScale, sampleBernstein } from "./bernstein.ts";
+import { dropNoise, evaluateBernstein, parseCoefficients, plainNumberText, plotScale, sampleBernstein } from "./bernstein.ts";
 import type { PlotPoint } from "./bernstein.ts";
 // This cycle is safe because the tolerance is read only inside buildElevation.
 import { COEFFICIENT_TOLERANCE } from "./polya-ladder.ts";
@@ -70,7 +70,7 @@ export function combinationRows<T>(axes: readonly (readonly T[])[]): T[][] {
 
 /** Read `lower upper` rows separated by semicolons or line breaks, with or without MATLAB brackets. */
 export function parseRateBounds(input: string): RateVertexModel {
-  let text = input.replace(/[\s;]+$/, "").trimStart();
+  let text = plainNumberText(input).replace(/[\s;]+$/, "").trimStart();
   if (text.startsWith("[") && text.endsWith("]")) text = text.slice(1, -1);
   if (/[[\]]/.test(text)) throw new TypeError("Use one matching pair of brackets, as in [-1 2; -3 5].");
   const rows = text.split(/[;\n]+/).map((row) => row.trim()).filter(Boolean);

@@ -6,7 +6,9 @@ import {
   orderCellBernsteinTermsForAxes,
   pdmatCellData,
 } from "../lib/cell-bernstein.ts";
+import { replayEarlyEdits } from "../lib/early-edits.ts";
 import { InlineMath } from "./RenderedMath.tsx";
+import SettledStatus from "./SettledStatus.tsx";
 
 const initial = { cell: 0, alpha1: 0.35, alpha2: 0.6, term: 4 };
 const format = (value: number) => formatNumber(value, 4);
@@ -30,15 +32,19 @@ interface MathMarkup {
   }>;
 }
 
-function MatrixMath({ matrix }: { matrix: Matrix2 }) {
+const matrixText = (matrix: Matrix2) => {
   const values = matrix.map(format);
+  return `matrix ${values[0]}, ${values[1]}; ${values[2]}, ${values[3]}`;
+};
+
+function MatrixMath({ matrix }: { matrix: Matrix2 }) {
   return (
     <span
-      aria-label={`matrix ${values[0]}, ${values[1]}; ${values[2]}, ${values[3]}`}
+      aria-label={matrixText(matrix)}
       className="structured-math-matrix"
       role="math"
     >
-      {values.map((value, index) => <span key={index}>{value}</span>)}
+      {matrix.map((value, index) => <span key={index}>{format(value)}</span>)}
     </span>
   );
 }
@@ -71,7 +77,7 @@ export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMa
   };
 
   return (
-    <figure className="diagram-frame interactive-figure cell-basis-expression">
+    <figure className="diagram-frame interactive-figure cell-basis-expression" ref={replayEarlyEdits}>
       <div className="diagram-frame__body">
         <div className="cell-basis-expression__global-formula formula-one-line">
           <InlineMath markup={mathMarkup.globalLhs} />
@@ -154,7 +160,7 @@ export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMa
                 <input aria-label="alpha 1" max="1" min="0" onChange={(event) => setAlpha1(Number(event.target.value))} step="0.05" type="range" value={alpha1} />
                 <InlineMath markup={mathMarkup.alpha1[sliderIndex(alpha1)]} />
               </label>
-              <p className="cell-basis-coordinate-frame__storage"><code>A.LocalValues{'{'}{model.cell.c1}{'}'}{'{'}1{'}'}</code> stores the nine coefficient matrices of this cell.</p>
+              <p className="cell-basis-coordinate-frame__storage"><code>{`A.LocalValues{${model.cell.c1}}{1}`}</code> stores the nine coefficient matrices of this cell.</p>
               <button className="figure-reset" onClick={() => {
                 setSelectedCell(initial.cell);
                 setAlpha1(initial.alpha1);
@@ -162,7 +168,7 @@ export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMa
                 setSelectedTerm(initial.term);
               }} type="button">Reset</button>
             </div>
-            <aside className="cell-basis-readout" aria-live="polite">
+            <aside className="cell-basis-readout">
               <strong>Selected term</strong>
               <p>
                 <InlineMath markup={cellMath.coefficientLabels[selectedTerm]} />
@@ -176,6 +182,7 @@ export default function CellBernsteinExpressionExplorer({ mathMarkup }: { mathMa
                 <InlineMath markup={cellMath.valuePrefix} />
                 <MatrixMath matrix={model.value} />
               </p>
+              <SettledStatus text={`Basis term (${term.i},${term.j}) has weight ${format(term.weight)}. The cell value is the ${matrixText(model.value)}.`} />
             </aside>
           </div>
         </section>

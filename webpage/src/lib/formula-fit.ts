@@ -25,6 +25,8 @@ export function installFormulaFit(root: Document = document) {
       size.style.width = `${natural * scale}px`;
       size.style.height = `${content.offsetHeight * scale}px`;
       content.style.transform = `scale(${scale})`;
+      // Print styles divide the paper width by this width in em.
+      size.style.setProperty("--formula-ems", String(natural / parseFloat(getComputedStyle(content).fontSize)));
       frame.dataset.formulaScale = String(scale);
       frame.dataset.formulaFitted = "";
       frame.tabIndex = natural * scale > available + 1 ? 0 : -1;

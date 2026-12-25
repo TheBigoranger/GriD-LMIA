@@ -55,7 +55,7 @@ const vertices = ["(−1, −1)", "(−1, +1)", "(+1, −1)", "(+1, +1)"];
   :global(.rhodiff-diagram.compact) .rhodiff-sequence p { display: none; }
   :global(.rhodiff-diagram.compact) .rate-row-list { gap: 0.35rem; margin-block-start: 0.65rem; }
   :global(.rhodiff-diagram.compact) .rate-row-list span { gap: 0.15rem; padding-block-start: 0.3rem; }
-  @media (max-width: 620px) {
+  @container (max-width: 28rem) {
     .rhodiff-sequence { grid-template-columns: 1fr; }
     .sequence-arrow { transform: rotate(90deg); justify-self: center; }
     .rate-row-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -12,12 +12,14 @@ export default function rehypeKatexStrict() {
     const wrap = (parent) => {
       if (!parent.children) return;
       parent.children = parent.children.map((node) => {
+        // Search reads the MathML copy only, as in katex-renderer.js.
+        if (node.tagName === "annotation" || node.properties?.className?.includes("katex-html")) node.properties.dataPagefindIgnore = "";
+        wrap(node);
         if (node.type === "element" && node.properties?.className?.includes("katex-display")) {
           return span("formula-math", [span("formula-fit-size", [span("formula-fit-content", [node])])], {
             className: ["formula-math", "formula-display"], dataFormulaFit: "", tabIndex: 0, ariaLabel: "Mathematical formula",
           });
         }
-        wrap(node);
         return node;
       });
     };

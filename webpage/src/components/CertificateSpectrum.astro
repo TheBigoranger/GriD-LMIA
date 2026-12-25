@@ -17,30 +17,32 @@ const notes = { direct: "signs of the coefficients", polya: "Direct at a higher 
   label={`Six certificates, with ${certificateSources.filter((option) => selected.includes(option.key)).map((option) => option.label).join(" and ")} highlighted`}
   class="certificate-spectrum-figure"
 >
-  <div class="certificate-spectrum" role="list">
+  <ul class="certificate-spectrum" role="list">
     {certificateSources.map((option) => {
       const isSelected = selected.includes(option.key);
       return (
-        <a class:list={{ selected: isSelected }} aria-current={isSelected ? "page" : undefined} href={`${base}${option.detailRoute}`} role="listitem">
-          <strong>{option.label}</strong>
-          <small>{notes[option.key]}</small>
-        </a>
+        <li>
+          <a class:list={{ selected: isSelected }} aria-current={isSelected ? "page" : undefined} href={`${base}${option.detailRoute}`}>
+            <strong>{option.label}</strong>{" "}<small>{notes[option.key]}</small>
+          </a>
+        </li>
       );
     })}
-  </div>
+  </ul>
 </DiagramFrame>
 
 <style>
-  .certificate-spectrum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 0.35rem; }
+  .certificate-spectrum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+  li { display: grid; min-width: 0; margin: 0; }
   a { position: relative; display: grid; gap: 0.25rem; min-width: 0; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 1.1rem 0.65rem; color: var(--sl-color-text); text-align: center; text-decoration: none; }
   strong { min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
   a:hover, a:focus-visible { color: var(--sl-color-text-accent); background: var(--sl-color-accent-low); }
   a.selected { color: var(--diagram-result); background: color-mix(in srgb, var(--diagram-result) 9%, transparent); box-shadow: inset 0 3px var(--diagram-result); }
   small { color: var(--sl-color-gray-2); font-size: 0.72rem; }
-  @media (max-width: 760px) {
+  @container (max-width: 28rem) {
     .certificate-spectrum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 390px) {
+  @container (max-width: 22.5rem) {
     .certificate-spectrum { grid-template-columns: 1fr; }
   }
 </style>

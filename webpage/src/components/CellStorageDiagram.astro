@@ -108,7 +108,7 @@ const lattice = [2, 1, 0].flatMap((i2) => [0, 1, 2].map((i1) => ({ i1, i2, posit
   .tensor-lattice span { display: grid; min-width: 0; min-height: 3rem; margin: 0; place-content: center; border: 1px solid var(--diagram-border); font-size: 0.85rem; font-weight: 700; line-height: 1.35; text-align: center; background: var(--sl-color-bg); }
   .tensor-lattice small { color: var(--sl-color-gray-2); font-size: 0.75rem; font-weight: 500; }
   .tensor-count { margin: 0.8rem 0 0; color: var(--sl-color-gray-2); font-size: 0.85rem; line-height: 1.6; }
-  @media (max-width: 520px) {
+  @container (max-width: 30rem) {
     .storage-row { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
     .control-strip em { font-size: 0.78rem; }
     .tensor-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; }

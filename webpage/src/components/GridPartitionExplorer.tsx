@@ -21,8 +21,10 @@ import {
   type Point3,
 } from "../lib/grid-partition.ts";
 import { hasModifier } from "../lib/bernstein-plot.ts";
+import { replayEarlyEdits } from "../lib/early-edits.ts";
 import { useSvgCanvas } from "../lib/use-svg-canvas.ts";
 import { InlineMath } from "./RenderedMath.tsx";
+import SettledStatus from "./SettledStatus.tsx";
 
 type Dimension = 1 | 2 | 3;
 
@@ -72,7 +74,7 @@ function GridDefinition({
       {knots.map((knot, axis) => (
         <span key={axis}>
           <InlineMath markup={mathMarkup.gridPrefixes[axis]} />
-          {"{"}0, {formatNumber(knot)}, 1{"}"}
+          <span>{`{0, ${formatNumber(knot)}, 1}`}</span>
         </span>
       ))}
     </span>
@@ -101,8 +103,7 @@ function CellDefinition({
         <InlineMath markup={mathMarkup.cellPrefixes[cell.map((index) => index + 1).join(",")]} />
         {bounds.map(([lower, upper], axis) => (
           <span key={axis}>
-            [{formatNumber(lower)}, {formatNumber(upper)}]
-            {axis < bounds.length - 1 ? " × " : ""}
+            {`[${formatNumber(lower)}, ${formatNumber(upper)}]${axis < bounds.length - 1 ? " × " : ""}`}
           </span>
         ))}
       </span>
@@ -141,7 +142,7 @@ function NodeAxis({ axis, knots, mathMarkup, onMove, vertical = false }: Omit<Dr
       />
       {[0, knot, 1].map((value, index) => (
         <span aria-hidden="true" className="node-axis__label" data-near={Math.abs(value - knot) < 0.155 && index !== 1 ? "" : undefined} key={index} style={{ "--at": value } as CSSProperties}>
-          {index === 1 ? <output>{formatNumber(value)}</output> : <b>{value}</b>}
+          {index === 1 ? <output aria-live="off">{formatNumber(value)}</output> : <b>{value}</b>}
           <InlineMath markup={mathMarkup.nodes[axis][index]} />
         </span>
       ))}
@@ -446,7 +447,7 @@ export default function GridPartitionExplorer({
       const dy = event.clientY - drag.current.y;
       drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       setYaw((value) => value + dx * 0.6);
-      setPitch((value) => clampPitch(value - dy * 0.6));
+      setPitch((value) => clampPitch(value + dy * 0.6));
       return;
     }
     drag.current = null;
@@ -461,7 +462,7 @@ export default function GridPartitionExplorer({
   };
 
   return (
-    <figure className="diagram-frame interactive-figure grid-partition-explorer">
+    <figure className="diagram-frame interactive-figure grid-partition-explorer" ref={replayEarlyEdits}>
       <div className="diagram-frame__body">
         <div aria-label="Grid dimensions" className="grid-partition-tabs" role="tablist">
           {dimensions.map((item, index) => (
@@ -497,8 +498,8 @@ export default function GridPartitionExplorer({
                 <div aria-label="Rotate three-dimensional grid" className="grid-rotation-controls" role="group">
                   <button onClick={() => rotate(-10, 0)} type="button">Rotate left</button>
                   <button onClick={() => rotate(10, 0)} type="button">Rotate right</button>
-                  <button onClick={() => rotate(0, 10)} type="button">Tilt up</button>
-                  <button onClick={() => rotate(0, -10)} type="button">Tilt down</button>
+                  <button onClick={() => rotate(0, -10)} type="button">Tilt up</button>
+                  <button onClick={() => rotate(0, 10)} type="button">Tilt down</button>
                   <button onClick={() => {
                     const reset = resetRotation();
                     setYaw(reset.yaw);
@@ -523,7 +524,7 @@ export default function GridPartitionExplorer({
                 <legend>Middle node of each axis</legend>
                 {activeKnots.map((knot, axis) => (
                   <label key={axis}>
-                    <span>{axisLabels[axis]} <output>{formatNumber(knot)}</output></span>
+                    <span>{axisLabels[axis]} <output aria-live="off">{formatNumber(knot)}</output></span>
                     <input
                       aria-label={`Middle node of axis rho ${axis + 1}`}
                       max={KNOT_MAX}
@@ -547,17 +548,18 @@ export default function GridPartitionExplorer({
             </div>
           )}
 
-          <div aria-live="polite" className="grid-partition-readout">
+          <div className="grid-partition-readout">
             <div className="grid-partition-readout__definitions">
               <GridDefinition knots={activeKnots} mathMarkup={mathMarkup} />
               <CellDefinition bounds={bounds} cell={activeCell} mathMarkup={mathMarkup} />
             </div>
             <p>
-              <strong>Cell {labelCell(activeCell)}</strong> has{" "}
+              <strong>{`Cell ${labelCell(activeCell)}`}</strong> has{" "}
               {bounds.map(([lower, upper], axis) => (
-                <span key={axis}>width h{"₁₂₃"[axis]} = {formatNumber(upper - lower)}{axis < bounds.length - 1 ? ", " : "."}</span>
+                <span key={axis}>{`width h${"₁₂₃"[axis]} = ${formatNumber(upper - lower)}${axis < bounds.length - 1 ? ", " : "."}`}</span>
               ))}
             </p>
+            <SettledStatus text={`Cell ${labelCell(activeCell)} has ${bounds.map(([lower, upper], axis) => `width h${"₁₂₃"[axis]} = ${formatNumber(upper - lower)}`).join(", ")}.`} />
           </div>
         </section>
       </div>

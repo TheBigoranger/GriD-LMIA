@@ -1417,7 +1417,7 @@ async function auditPrimerAndPlots(browser, origin, failures) {
 
       for (const [count, violated] of [["3", "2 of 2"], ["9", "8 of 8"]]) {
         await sampling.getByRole("slider").fill(count);
-        const readout = await sampling.getByRole("status").innerText();
+        const readout = await sampling.locator("dl").innerText();
         expect(readout.includes(violated), `sampling with ${count} points must report ${violated}: ${readout}`);
       }
 

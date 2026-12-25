@@ -1,3 +1,5 @@
+import { dropNoise } from "./bernstein.ts";
+
 export interface JoinedCells {
   /** Five coefficients from left to right. Entry 2 belongs to both cells. */
   values: number[];
@@ -18,11 +20,15 @@ export function joinCells(row: readonly number[], knot: number, smooth: boolean)
   const values = [...row];
   // Equal slopes 2(y2 - y1)/t = 2(y3 - y2)/(1 - t) leave one choice for y2.
   if (smooth) values[2] = (1 - knot) * values[1] + knot * values[3];
+  const size = Math.max(...values.map(Math.abs));
   return {
     values,
     positions: [0, knot / 2, knot, (1 + knot) / 2, 1],
     cells: [values.slice(0, 3), values.slice(2)],
-    slopes: [2 * (values[2] - values[1]) / knot, 2 * (values[3] - values[2]) / (1 - knot)],
+    slopes: [
+      dropNoise(2 * (values[2] - values[1]) / knot, size / knot),
+      dropNoise(2 * (values[3] - values[2]) / (1 - knot), size / (1 - knot)),
+    ],
     free: smooth ? 4 : 5,
   };
 }

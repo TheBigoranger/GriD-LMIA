@@ -111,7 +111,7 @@ const solve: PathNode[] = [
 </DiagramFrame>
 
 <style>
-  .mp { --mp-gap: 1.6rem; display: grid; gap: 1.1rem; min-width: 0; }
+  .mp { --mp-gap: 1.3rem; display: grid; gap: 1.1rem; min-width: 0; }
   .mp-panel { display: grid; gap: 0.55rem; min-width: 0; }
   .mp-heading { margin: 0; color: var(--sl-color-gray-2); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
   .mp-flow, .mp-stack { margin: 0; padding: 0; list-style: none; }
@@ -123,7 +123,7 @@ const solve: PathNode[] = [
   .mp-stack { display: grid; gap: 0.5rem; }
   .mp-stack > li { display: grid; margin: 0; padding: 0; }
 
-  .mp-node { position: relative; display: grid; gap: 0.2rem; align-content: center; min-width: 0; margin: 0; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 0.6rem 0.5rem; background: var(--sl-color-bg); color: var(--sl-color-text); text-align: center; text-decoration: none; }
+  .mp-node { position: relative; display: grid; gap: 0.2rem; align-content: center; min-width: 0; margin: 0; border: 1px solid var(--diagram-border); border-radius: 8px; padding: 0.6rem 0.3rem; background: var(--sl-color-bg); color: var(--sl-color-text); text-align: center; text-decoration: none; }
   a.mp-node:hover, a.mp-node:focus-visible { border-color: var(--sl-color-accent); }
   a.mp-node:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
   .mp-node strong { font-size: 0.84rem; line-height: 1.25; }
@@ -148,7 +148,7 @@ const solve: PathNode[] = [
   .mp-swatch--certificate { border: 2px dotted var(--diagram-certificate); }
   .mp-swatch--result { border: 2px solid var(--diagram-result); }
 
-  @media (max-width: 760px) {
+  @container (max-width: 38rem) {
     .mp-flow--build, .mp-flow--solve { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; align-items: stretch; }
     .mp-in::before { content: "\2193"; inset-block-start: auto; inset-block-end: 100%; inset-inline-start: 0; inline-size: 100%; block-size: 1.3rem; translate: 0 0; line-height: 1.3rem; }
   }

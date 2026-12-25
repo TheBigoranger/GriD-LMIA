@@ -44,6 +44,7 @@ const captions = {
   .basis-explorer caption { padding-block-end: 0.3rem; color: var(--sl-color-text); text-align: start; }
   .basis-explorer th,
   .basis-explorer td { border-block-end: 1px solid var(--diagram-border); padding: 0.28rem 0.35rem; text-align: end; }
+  @container (max-width: 17rem) { .basis-explorer :is(th, td) { padding-inline: 0.2rem; } }
   .basis-explorer tr > :first-child { text-align: start; }
   .basis-explorer tfoot :is(th, td) { border-block-end: 0; border-block-start: 2px solid var(--sl-color-gray-3); }
   .hull-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.8rem; }

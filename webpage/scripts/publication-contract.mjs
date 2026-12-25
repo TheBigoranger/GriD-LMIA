@@ -7,7 +7,7 @@ export const expectedPublication = Object.freeze({
   documentationVersion: "v1.6.1",
   latestTaggedRelease: "v1.6.1",
   apiRecordCount: 244,
-  manualSha256: "CEE7CACC98A807501FFC3EE521881F075895F676D6E2D48D2923D202652DFBB6",
+  manualSha256: "1E491FEF5E84A5F181F741F18418F3486F88505E8C76872D02FC3D57EC5C16BF",
   manualPageCount: 260,
 });
 

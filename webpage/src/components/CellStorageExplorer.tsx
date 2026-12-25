@@ -113,7 +113,7 @@ export default function CellStorageExplorer({ mathMarkup }: Props) {
               <div aria-live="polite">
                 <p><strong>Selected cell:</strong>{" "}<InlineMath markup={cellMath.selection} /></p>
                 <p><strong>Physical domain:</strong>{" "}<InlineMath markup={cellMath.domain} /></p>
-                <p className="cell-storage-path"><strong>Storage:</strong> <code>A.LocalValues{'{'}{cell.c1}{'}'}{'{'}1{'}'}</code> is a row of nine matrices. The number in braces under each matrix is its position in that row.</p>
+                <p className="cell-storage-path"><strong>Storage:</strong> <code>{`A.LocalValues{${cell.c1}}{1}`}</code> is a row of nine matrices. The number in braces under each matrix is its position in that row.</p>
               </div>
             </header>
             <div className="cell-coefficient-flow">

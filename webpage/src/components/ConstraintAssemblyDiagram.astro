@@ -21,7 +21,7 @@ import DiagramFrame from "./DiagramFrame.astro";
   li + li { border-inline-start: 1px solid var(--diagram-border); }
   li span { color: var(--sl-color-text-accent); font-size: 0.72rem; font-weight: 850; }
   li small { color: var(--sl-color-gray-2); line-height: 1.35; }
-  @media (max-width: 620px) {
+  @container (max-width: 34rem) {
     .coefficient-to-constraint { grid-template-columns: 1fr; }
     li + li { border-inline-start: 0; border-block-start: 1px solid var(--diagram-border); }
   }

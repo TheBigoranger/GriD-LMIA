@@ -156,7 +156,7 @@ const bibtex = String.raw`@article{xu2026gridlmia,
   :global(.sl-markdown-content) { max-width: none; }
   :global(main:has(.welcome) > .content-panel:first-child) { display:none; }
   :global(.sl-markdown-content > .welcome) { margin-block:0 1rem; }
-  .welcome { --welcome-accent:#075be8; --welcome-teal:#0a918f; --welcome-ink:#06183c; --welcome-muted:#33466d; --welcome-line:#cbd8eb; --welcome-surface:#fff; overflow:hidden; border:2px solid var(--welcome-accent); border-radius:22px; padding:clamp(1.25rem,2vw,2rem); color:var(--welcome-ink); background:var(--welcome-surface); }
+  .welcome { --welcome-accent:#075be8; --welcome-teal:#087f7d; --welcome-ink:#06183c; --welcome-muted:#33466d; --welcome-line:#cbd8eb; --welcome-surface:#fff; overflow:hidden; border:2px solid var(--welcome-accent); border-radius:22px; padding:clamp(1.25rem,2vw,2rem); color:var(--welcome-ink); background:var(--welcome-surface); }
   /* The card stays white in both themes, so linked terms must not take the theme accent. */
   .welcome :global(a.term-link) { color:var(--welcome-accent); }
   .welcome-hero { padding-block-end:clamp(1.1rem,1.8vw,1.55rem); border-block-end:1px solid var(--welcome-line); }
@@ -178,9 +178,9 @@ const bibtex = String.raw`@article{xu2026gridlmia,
   .welcome-actions { display:flex; flex-wrap:wrap; gap:.75rem 1.15rem; margin-block-start:clamp(.9rem,1.5vw,1.2rem); }
   .welcome-action { display:inline-flex; min-width:9.25rem; align-items:center; justify-content:center; gap:.6rem; border:2px solid var(--welcome-accent); border-radius:7px; padding:.68rem 1.1rem; color:var(--welcome-accent); background:var(--welcome-surface); font-size:.95rem; font-weight:750; line-height:1; text-decoration:none; transition:border-color 160ms ease,box-shadow 160ms ease,transform 160ms ease; }
   .welcome-action svg { width:1.5rem; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
-  .welcome-action--primary { border-color:transparent; color:white; background:linear-gradient(120deg,#075be8 0%,#0872d7 56%,#0aa4a0 100%); }
+  .welcome-action--primary { border-color:transparent; color:white; background:linear-gradient(120deg,#075be8 0%,#0872d7 56%,var(--welcome-teal) 100%); }
   .welcome-action:hover { border-color:var(--welcome-teal); box-shadow:0 8px 22px rgb(7 91 232 / .13); transform:translateY(-2px); }
-  .welcome-action:focus-visible,.workflow-step:focus-visible,.welcome-info a:focus-visible { outline:3px solid color-mix(in srgb,var(--welcome-accent) 35%,white); outline-offset:4px; }
+  .welcome-action:focus-visible,.workflow-step:focus-visible,.welcome-info a:focus-visible { outline:3px solid var(--welcome-accent); outline-offset:4px; }
   .welcome-workflow { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(1.15rem,2.6vw,2.4rem); margin:0; padding:clamp(1rem,1.7vw,1.4rem) 0 0; list-style:none; }
   .welcome-workflow > li { position:relative; min-width:0; margin:0; }
   .workflow-step { display:grid; height:100%; min-width:0; grid-template-rows:auto minmax(7.5rem,1fr); gap:.4rem; border-radius:12px; padding:.35rem; color:var(--welcome-ink); text-decoration:none; transition:background 160ms ease,transform 160ms ease; }

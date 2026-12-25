@@ -78,11 +78,11 @@ export default function PrimerCoefficientLab() {
         ))}
       </div>
       <div className="elevation-readout primer-verdict" data-verdict={report.verdict}>
-        <p><strong>{verdictNames[report.verdict]}.</strong> {explain(report, cell)}</p>
+        <p><strong>{`${verdictNames[report.verdict]}.`}</strong> <span>{explain(report, cell)}</span></p>
         <dl>
-          <div><dt>Smallest coefficient</dt><dd>{formatNumber(report.minCoefficient, 4)}</dd><dd>{pieces.length * (degree + 1)} inequalities tested</dd></div>
-          <div><dt>True minimum of S</dt><dd>{formatNumber(Math.abs(report.minimum.y) < 1e-10 ? 0 : report.minimum.y, 4)}</dd><dd>at α = {formatNumber(report.minimum.x, 3)}{cell}</dd></div>
-          <div><dt>Coefficients</dt>{pieces.map((row, piece) => <dd className="primer-row" key={piece}>({formatList(row, 3)})</dd>)}</div>
+          <div><dt>Smallest coefficient</dt><dd>{formatNumber(report.minCoefficient, 4)}</dd><dd>{`${pieces.length * (degree + 1)} inequalities tested`}</dd></div>
+          <div><dt>True minimum of S</dt><dd>{formatNumber(Math.abs(report.minimum.y) < 1e-10 ? 0 : report.minimum.y, 4)}</dd><dd>{`at α = ${formatNumber(report.minimum.x, 3)}${cell}`}</dd></div>
+          <div><dt>Coefficients</dt>{pieces.map((row, piece) => <dd className="primer-row" key={piece}>{`(${formatList(row, 3)})`}</dd>)}</div>
         </dl>
         <SettledStatus text={`${verdictNames[report.verdict]}. ${explain(report, cell)} Smallest coefficient: ${formatNumber(report.minCoefficient, 4)}.`} />
       </div>

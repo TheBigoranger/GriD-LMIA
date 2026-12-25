@@ -61,6 +61,9 @@ const { caption, label, series, marker } = Astro.props;
   .curve-grid path { fill: none; stroke: var(--diagram-border); stroke-width: 1; stroke-dasharray: 4 8; }
   .curve-axes path { fill: none; stroke: var(--sl-color-text); stroke-width: 2; }
   text { fill: var(--sl-color-text); font-family: system-ui, sans-serif; font-size: 14px; }
+  /* The drawing shrinks with the figure, so its text grows to stay readable. */
+  @container (max-width: 34rem) { text { font-size: 22px; } }
+  @container (max-width: 20.5rem) { text { font-size: 30px; } }
   .curve-series path { fill: none; stroke: var(--diagram-input); stroke-width: 4; stroke-linecap: round; }
   .curve-series--second path { stroke: var(--diagram-second); }
   .curve-series--result path { stroke: var(--diagram-result); }

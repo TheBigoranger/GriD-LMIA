@@ -1,3 +1,5 @@
+import { dropNoise, plainNumberText } from "./bernstein.ts";
+
 /** One message per form field, so that a form can mark the input that needs a change. */
 export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
 
@@ -97,7 +99,7 @@ function readField<T, Field extends string>(errors: FieldErrors<Field>, field: F
 }
 
 function listed(text: string): number[] {
-  return text.split(/[\s,]+/).filter(Boolean).map(Number);
+  return plainNumberText(text).split(/[\s,]+/).filter(Boolean).map(Number);
 }
 
 /** Read one whole number for every axis, or a single number that applies to all axes. */
@@ -113,7 +115,7 @@ function readAxisNumbers(text: string, axes: number, max: number, name: string):
 }
 
 function readCoefficients(text: string, count: number): number[] {
-  const wrong = text.split(/[\s,]+/).find((entry) => !Number.isFinite(Number(entry)));
+  const wrong = plainNumberText(text).split(/[\s,]+/).find((entry) => !Number.isFinite(Number(entry)));
   if (wrong) throw new RangeError(`"${wrong}" is not a finite decimal number. Write a value such as 0.25.`);
   const values = listed(text);
   if (values.length !== count) {
@@ -184,18 +186,24 @@ export function buildElevationPlan(input: {
   }
 
   const entries: ElevationEntry[] = [];
-  const transformed = targetLabels.map((target) => sourceLabels.reduce((sum, source, sourceIndex) => {
-    let weight = 1;
-    for (let axis = 0; axis < sourceDegree.length; axis += 1) {
-      const increment = targetDegree[axis] - sourceDegree[axis];
-      const factor = binomial(sourceDegree[axis], source[axis])
-        * binomial(increment, target[axis] - source[axis])
-        / binomial(targetDegree[axis], target[axis]);
-      weight *= factor;
-    }
-    if (weight !== 0) entries.push({ target: [...target], source: [...source], weight });
-    return sum + input.coefficients[sourceIndex] * weight;
-  }, 0));
+  const transformed = targetLabels.map((target) => {
+    let size = 0;
+    const total = sourceLabels.reduce((sum, source, sourceIndex) => {
+      let weight = 1;
+      for (let axis = 0; axis < sourceDegree.length; axis += 1) {
+        const increment = targetDegree[axis] - sourceDegree[axis];
+        const factor = binomial(sourceDegree[axis], source[axis])
+          * binomial(increment, target[axis] - source[axis])
+          / binomial(targetDegree[axis], target[axis]);
+        weight *= factor;
+      }
+      if (weight !== 0) entries.push({ target: [...target], source: [...source], weight });
+      const term = input.coefficients[sourceIndex] * weight;
+      size = Math.max(size, Math.abs(term));
+      return sum + term;
+    }, 0);
+    return dropNoise(total, size);
+  });
 
   if (transformed.some((value) => !Number.isFinite(value))) throw new RangeError("These coefficients are too large to elevate.");
 
@@ -544,7 +552,7 @@ export function readGramDraft(draft: { family: GramFamily; axes: number; degree:
   const sparse = family === "sparseputinar" || family === "sparsefullbox";
   const windowSize = sparse
     ? readField(errors, "window", () => {
-      const value = draft.window.trim() === "" ? Number.NaN : Number(draft.window);
+      const value = draft.window.trim() === "" ? Number.NaN : Number(plainNumberText(draft.window));
       if (!Number.isInteger(value) || value < 1 || value > 9) throw new RangeError("Window side must be a whole number from 1 to 9.");
       return value;
     })

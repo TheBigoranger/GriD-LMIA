@@ -2,7 +2,7 @@
 import { referenceEntries, referenceGroups } from "../data/reference-index.js";
 ---
 
-<div class="reference-category-hub">
+<div class="reference-category-hub-frame"><div class="reference-category-hub">
   <table>
     <caption>Reference families and indexed entry counts</caption>
     <thead>
@@ -27,9 +27,10 @@ import { referenceEntries, referenceGroups } from "../data/reference-index.js";
       })}
     </tbody>
   </table>
-</div>
+</div></div>
 
 <style>
+  .reference-category-hub-frame { container-type: inline-size; }
   .reference-category-hub { max-width: 100%; min-width: 0; margin-block: 0.8rem 1.25rem; border: 1px solid var(--diagram-border); border-radius: 10px; background: var(--diagram-surface); }
   .reference-category-hub table { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; background: transparent; }
   .reference-category-hub caption { padding: 0.72rem 0.82rem; color: var(--sl-color-text-accent); font-weight: 750; text-align: start; }
@@ -44,7 +45,7 @@ import { referenceEntries, referenceGroups } from "../data/reference-index.js";
   .reference-category-hub tbody td:nth-child(2),
   .reference-category-hub tbody td:last-child { color: var(--sl-color-gray-2); }
   .reference-category-hub a { font-weight: 750; }
-  @media (max-width: 620px) {
+  @container (max-width: 34rem) {
     .reference-category-hub { border: 0; background: transparent; }
     .reference-category-hub table { display: block; table-layout: auto; }
     .reference-category-hub caption { display: block; border: 1px solid var(--diagram-border); border-radius: 8px; background: var(--diagram-surface); }

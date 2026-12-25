@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { formatNumber } from "../lib/bernstein-plot.ts";
+import { replayEarlyEdits } from "../lib/early-edits.ts";
 import { fitProjection, mapProjection, projectPoint } from "../lib/grid-partition.ts";
 import { parseRateBounds, type RateVertexModel } from "../lib/manual-explorers.ts";
 import { boxEdges, rateLabelMargin, rateRowFormula, rateScale } from "../lib/rate-rows.ts";
@@ -116,7 +117,7 @@ export default function RateVertexExplorer() {
   const fixed = model?.bounds.flatMap(([lower, upper], axis) => (lower === upper ? [`ρ̇${subscripts[axis]}`] : [])) ?? [];
 
   return (
-    <figure className="diagram-frame interactive-figure rate-explorer">
+    <figure className="diagram-frame interactive-figure rate-explorer" ref={replayEarlyEdits}>
       <div className="diagram-frame__body explorer-stack">
         <div className="elevation-presets" role="group" aria-label="Example rate bounds">
           {presets.map((item) => (
@@ -142,17 +143,17 @@ export default function RateVertexExplorer() {
             <>
               <RateBox model={model} onSelect={setSelected} selected={selected} />
               <div className="explorer-readout" aria-live="polite">
-                <p><strong>{model.vertices.length} {model.vertices.length === 1 ? "vertex" : "vertices"}</strong>, so every cell stores {model.vertices.length} {model.vertices.length === 1 ? "row" : "rows"} of coefficients.{fixed.length ? <> Equal bounds contribute one value: <span className="rate-explorer__symbol">{fixed.join(", ")}</span>.</> : null}</p>
+                <p><strong>{`${model.vertices.length} ${model.vertices.length === 1 ? "vertex" : "vertices"}`}</strong><span>{`, so every cell stores ${model.vertices.length} ${model.vertices.length === 1 ? "row" : "rows"} of coefficients.`}</span>{fixed.length ? <span> Equal bounds contribute one value: <span className="rate-explorer__symbol">{fixed.join(", ")}</span>.</span> : null}</p>
                 <ol className="vertex-list">
                   {model.vertices.map((vertex, index) => (
                     <li key={index}>
                       <button aria-pressed={index === selected} onClick={() => setSelected(index)} type="button">
-                        <code>row {index + 1}: ({vertex.map((rate) => formatNumber(rate)).join(", ")})</code>
+                        <code>{`row ${index + 1}: (${vertex.map((rate) => formatNumber(rate)).join(", ")})`}</code>
                       </button>
                     </li>
                   ))}
                 </ol>
-                <p>Row {selected + 1} stores the coefficients of <span className="rate-explorer__formula">{rateRowFormula(model.vertices[selected])}.</span></p>
+                <p><span>{`Row ${selected + 1} stores the coefficients of `}</span><span className="rate-explorer__formula">{`${rateRowFormula(model.vertices[selected])}.`}</span></p>
               </div>
             </>
           ) : <p>The vertices appear here once the bounds are complete.</p>}

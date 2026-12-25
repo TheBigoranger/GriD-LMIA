@@ -5,7 +5,7 @@
   "apiRecordCount": 244,
   "manual": {
     "repositoryPath": "doc/manual.pdf",
-    "sha256": "CEE7CACC98A807501FFC3EE521881F075895F676D6E2D48D2923D202652DFBB6",
+    "sha256": "1E491FEF5E84A5F181F741F18418F3486F88505E8C76872D02FC3D57EC5C16BF",
     "pageCount": 260
   },
   "artifacts": {
@@ -40,9 +40,9 @@
     "src/assets/call-graphs/elevation-desktop-light.svg": "DC7E82C4FB2F756604C903CF9F3BA603CFCDAFADB849599E5C60788DF6951010",
     "src/assets/call-graphs/elevation-mobile-dark.svg": "F105BAF66F320DABB950A64BB84C9D1A233E0745FF298D9E14C59BAADBB442FE",
     "src/assets/call-graphs/elevation-mobile-light.svg": "8459870A457A5149FDD1AAB17195883DD1C1639D43F9EB1B808F93FA1B52FEA5",
-    "src/assets/call-graphs/multiplication-desktop-dark.svg": "2C7822E32DE0EA5B0C199080F8091ED52FD47E205AECCE27B76F63322AD03853",
-    "src/assets/call-graphs/multiplication-desktop-light.svg": "3E01FB57C39B9E1FFF9F8EE220161C38C89D1C3CE0B5F38591178074A7690F9C",
-    "src/assets/call-graphs/multiplication-mobile-dark.svg": "185C0821D325BF51717FF4D12482924799C981CF85DB841F812B9AFB5A6A4B84",
-    "src/assets/call-graphs/multiplication-mobile-light.svg": "CC40A86F6330339499681DB7B5A3C7BB65A01917BE279FF40B011499B58879BF"
+    "src/assets/call-graphs/multiplication-desktop-dark.svg": "2C48691D9B0CF07CA922C890C67A3E78B66DF30996136E48054DD69C733B9596",
+    "src/assets/call-graphs/multiplication-desktop-light.svg": "5C67C30258B7F8961562F341CAE25AC60967F004E6A7320F72B32A23C218755A",
+    "src/assets/call-graphs/multiplication-mobile-dark.svg": "B350EC3903AFADD052219848B5263D5BA9AC2E45BE6E3D7A24DE550A776952B2",
+    "src/assets/call-graphs/multiplication-mobile-light.svg": "F8C236F11F8E264E4BAF2E15DBF1A3D86F759600D69A8C0F0EF527EF3B1C6770"
   }
 }

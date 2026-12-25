@@ -15,8 +15,8 @@ const local = (path) => `${base.replace(/\/?$/, "/")}${path.replace(/^\/+/, "")}
 ---
 
 <figure class="journey-pipeline" aria-labelledby="journey-title" aria-describedby="journey-desc">
-  <figcaption id="journey-title" class="journey-title">Five-stage <Term id="dpd-lmi" /> modeling and solution workflow</figcaption>
-  <p id="journey-desc" class="journey-description">The workflow starts from the general continuum <Term id="dpd-lmi" /> and uses the exact partition of an axis-aligned parameter box. The functions get a local Bernstein representation on each cell, and a finite certificate is then selected. YALMIP export, solution, status validation, and recovery follow.</p>
+  <figcaption id="journey-title" class="journey-title">Five-stage <Term id="dpd-lmi" plain /> modeling and solution workflow</figcaption>
+  <p id="journey-desc" class="journey-description">The workflow starts from the general continuum <Term id="dpd-lmi" plain /> and uses the exact partition of an axis-aligned parameter box. The functions get a local Bernstein representation on each cell, and a finite certificate is then selected. YALMIP export, solution, status validation, and recovery follow.</p>
 
   <div class="journey-desktop">
     <svg viewBox="0 0 1120 310" aria-hidden="true">
@@ -40,7 +40,7 @@ const local = (path) => `${base.replace(/\/?$/, "/")}${path.replace(/^\/+/, "")}
 </figure>
 
 <style>
-  .journey-pipeline { min-width: 0; margin: 0; color: var(--sl-color-text); }
+  .journey-pipeline { container-type: inline-size; min-width: 0; margin: 0; color: var(--sl-color-text); }
   .journey-title, .journey-description { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .journey-desktop { position: relative; }
   .journey-desktop svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -60,7 +60,7 @@ const local = (path) => `${base.replace(/\/?$/, "/")}${path.replace(/^\/+/, "")}
   .journey-stage-map strong { font-size: clamp(0.84rem, 1.3vw, 1.05rem); }
   .journey-math { font-style: normal; }
   .journey-mobile { display: none; }
-  @media (max-width: 900px) {
+  @container (max-width: 34rem) {
     .journey-desktop { display: none; }
     .journey-mobile { display: grid; gap: 1.2rem; }
     .journey-mobile li { position: relative; display: block; min-height: 4rem; padding: 0.75rem; }

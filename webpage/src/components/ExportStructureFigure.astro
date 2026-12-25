@@ -54,7 +54,7 @@ const identities = ["0", "1", "2"];
           </div>
         </div>
         <span class="es-arrow" aria-hidden="true">&rarr;</span>
-        <div class="es-result"><code>true</code><small>or <code>false</code> with warning <code>pdlmi:InconclusiveCertificate</code></small></div>
+        <div class="es-result"><code>true</code><small>or <code>false</code> with warning <code>pdlmi:<wbr />InconclusiveCertificate</code></small></div>
       </div>
     </section>
   </div>
@@ -78,7 +78,7 @@ const identities = ["0", "1", "2"];
   .es-result code { background: transparent; padding: 0; font-size: 0.78rem; overflow-wrap: anywhere; }
   .es-result small { color: var(--sl-color-gray-2); font-size: 0.74rem; line-height: 1.35; }
 
-  @media (max-width: 620px) {
+  @container (max-width: 28rem) {
     .es-body { grid-template-columns: minmax(0, 1fr); }
     .es-arrow { justify-self: center; transform: rotate(90deg); }
     .es-entry { min-inline-size: 3.6rem; }

@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import type { CertificateKey } from "../data/certificate-data.ts";
 import { certificateFields, initialCertificateDraft, readCertificateDraft, type CertificateDraft } from "../lib/certificate-form.ts";
 import { hasModifier } from "../lib/bernstein-plot.ts";
+import { replayEarlyEdits } from "../lib/early-edits.ts";
 import { ExplorerField } from "./ExplorerField.tsx";
 import { DisplayMath } from "./RenderedMath.tsx";
 import { TermText } from "./TermText.tsx";
@@ -49,7 +50,7 @@ export default function CertificateChooser({ options }: { options: CertificateOp
   }
 
   return (
-    <figure aria-label="Certificate calculator" className="diagram-frame interactive-figure certificate-chooser">
+    <figure aria-label="Certificate calculator" className="diagram-frame interactive-figure certificate-chooser" ref={replayEarlyEdits}>
       <div className="diagram-frame__body">
         <p className="certificate-origin"><strong>Your problem</strong> <code>L = E &gt;= 0</code></p>
         <div className="explorer-fields">
@@ -94,7 +95,7 @@ export default function CertificateChooser({ options }: { options: CertificateOp
           ))}
         </div>
         <section aria-labelledby={`${panelId}-tab-${selected}`} id={`${panelId}-panel`} role="tabpanel">
-          <h3>{option.label}{result ? <>: <code>{result.call}</code></> : null}</h3>
+          <h3><span>{result ? `${option.label}: ` : option.label}</span>{result ? <code>{result.call}</code> : null}</h3>
           <p><TermText>{option.description}</TermText></p>
           <div className="certificate-formula">
             {option.formulaMarkup.map((markup, index) => (
@@ -111,25 +112,25 @@ export default function CertificateChooser({ options }: { options: CertificateOp
           <div aria-live="polite">
             {result && shape ? <>
               <div className="certificate-shape-readout">
-                <p><strong>Total constraints</strong> {shape.totalConstraints}</p>
-                <p><strong><TermText>Largest PSD block</TermText></strong> {Math.max(...(shape.blocks.length ? shape.blocks.map((block) => block.dimension) : [draft.mode === "semidefinite" ? Number(draft.matrixSize) : 1]))}</p>
-                <p><strong><TermText>{shape.coefficientTests ? "Coefficient tests" : "Gram PSD blocks"}</TermText></strong> {shape.coefficientTests || shape.psdBlocks}</p>
-                <p><strong>Coefficient identities</strong> {shape.coefficientIdentities}</p>
-                <p><strong>Matching degree</strong> {show(shape.targetDegree)}</p>
+                <p><strong>Total constraints</strong> <span>{shape.totalConstraints}</span></p>
+                <p><strong><TermText>Largest PSD block</TermText></strong> <span>{Math.max(...(shape.blocks.length ? shape.blocks.map((block) => block.dimension) : [draft.mode === "semidefinite" ? result.matrixSize : 1]))}</span></p>
+                <p><strong><TermText>{shape.coefficientTests ? "Coefficient tests" : "Gram PSD blocks"}</TermText></strong> <span>{shape.coefficientTests || shape.psdBlocks}</span></p>
+                <p><strong>Coefficient identities</strong> <span>{shape.coefficientIdentities}</span></p>
+                <p><strong>Matching degree</strong> <span>{show(shape.targetDegree)}</span></p>
               </div>
-              {shape.effectiveSelector === option.key ? null : <p><strong>This window returns {options.find((item) => item.key === shape.effectiveSelector)?.label}.</strong> The counts above are for that certificate.</p>}
-              {result.rateRows ? <p>The rate box has {result.rateRows} distinct {result.rateRows === 1 ? "vertex" : "vertices"}, so every cell is certified {result.rateRows === 1 ? "once" : `${result.rateRows} times`}.</p> : null}
-              {blocks.size ? <div className="gram-block-list"><strong>Gram blocks of one certificate{shape.copies > 1 ? `, repeated ${shape.copies} times` : ""}</strong><ul>{[...blocks].map(([term, block]) => <li key={term}>{term}: {block.count} block{block.count === 1 ? "" : "s"} of size {block.dimension} × {block.dimension}</li>)}</ul></div> : null}
+              {shape.effectiveSelector === option.key ? null : <p><strong>{`This window returns ${options.find((item) => item.key === shape.effectiveSelector)?.label}.`}</strong> The counts above are for that certificate.</p>}
+              {result.rateRows ? <p>{`The rate box has ${result.rateRows} distinct ${result.rateRows === 1 ? "vertex" : "vertices"}, so every cell is certified ${result.rateRows === 1 ? "once" : `${result.rateRows} times`}.`}</p> : null}
+              {blocks.size ? <div className="gram-block-list"><strong>{`Gram blocks of one certificate${shape.copies > 1 ? `, repeated ${shape.copies} times` : ""}`}</strong><ul>{[...blocks].map(([term, block]) => <li key={term}>{`${term}: ${block.count} block${block.count === 1 ? "" : "s"} of size ${block.dimension} × ${block.dimension}`}</li>)}</ul></div> : null}
               <details className="certificate-transcript">
                 <summary>MATLAB code for these inputs</summary>
                 <pre><code>{result.transcript}</code></pre>
-                <p>MATLAB prints <code>constraints = {shape.totalConstraints}</code>. Continue with <code>selected.toYalmip()</code> to get the YALMIP constraints.</p>
+                <p>MATLAB prints <code>{`constraints = ${shape.totalConstraints}`}</code>. Continue with <code>selected.toYalmip()</code> to get the YALMIP constraints.</p>
               </details>
-            </> : <p className="explorer-pending">The counts for {option.label} appear when every marked field is valid.</p>}
+            </> : <p className="explorer-pending">{`The counts for ${option.label} appear when every marked field is valid.`}</p>}
           </div>
           <p><strong>Count:</strong> <TermText>{option.constraintCount}</TermText></p>
           <p><strong>If it fails:</strong> <TermText>{option.boundaryNote}</TermText></p>
-          <a href={option.href}>Open the {option.label} mathematics →</a>
+          <a href={option.href}>{`Open the ${option.label} mathematics →`}</a>
         </section>
       </div>
       <figcaption>Set the problem once and switch between the six certificates. The counts are the constraints that <code>pdlmi</code> stores, before the solver starts.</figcaption>

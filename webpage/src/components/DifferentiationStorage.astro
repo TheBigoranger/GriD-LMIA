@@ -86,7 +86,7 @@ const boundaryX = margin.left + plotWidth / 2;
   .diff-arrow { display: grid; gap: 0.25rem; color: var(--sl-color-text-accent); font-size: 0.75rem; font-weight: 800; text-align: center; }
   .diff-arrow i { position: relative; display: block; border-block-start: 2px solid var(--sl-color-accent); }
   .diff-arrow i::after { position: absolute; content: ""; inset-block-start: -5px; inset-inline-end: 0; width: 8px; height: 8px; border-block-start: 2px solid var(--sl-color-accent); border-inline-end: 2px solid var(--sl-color-accent); transform: rotate(45deg); }
-  @media (max-width: 760px) {
+  @container (max-width: 30rem) {
     .diff-plots { grid-template-columns: 1fr; }
     .diff-arrow { width: auto; height: 3.2rem; grid-template-rows: auto 1fr; gap: 0.15rem; justify-self: center; }
     .diff-arrow i { width: 0; height: 1.7rem; border-block-start: 0; border-inline-start: 2px solid var(--sl-color-accent); transform: none; justify-self: center; }

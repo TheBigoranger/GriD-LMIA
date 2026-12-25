@@ -77,8 +77,8 @@ export function rotationForKey({ yaw, pitch }: Rotation, key: string): Rotation 
   switch (key) {
     case "ArrowLeft": return { yaw: yaw - 10, pitch };
     case "ArrowRight": return { yaw: yaw + 10, pitch };
-    case "ArrowUp": return { yaw, pitch: clampPitch(pitch + 10) };
-    case "ArrowDown": return { yaw, pitch: clampPitch(pitch - 10) };
+    case "ArrowUp": return { yaw, pitch: clampPitch(pitch - 10) };
+    case "ArrowDown": return { yaw, pitch: clampPitch(pitch + 10) };
     case "Home": return resetRotation();
     default: return null;
   }

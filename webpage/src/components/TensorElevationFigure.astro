@@ -74,7 +74,7 @@ const lattice = (values: number[], degree: number[], axis: number) =>
   .axes { margin: 0.3rem 0 0; color: var(--sl-color-gray-2); font-size: 0.78rem; }
   .arrow { display: grid; justify-items: center; color: var(--sl-color-text-accent); font-size: 0.75rem; }
   .arrow::after { content: "→"; font-size: 1.4rem; line-height: 1; }
-  @media (max-width: 760px) {
+  @container (max-width: 28rem) {
     .stages { grid-template-columns: minmax(0, 1fr); justify-items: start; }
     .arrow::after { content: "↓"; }
   }

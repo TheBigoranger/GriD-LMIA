@@ -26,8 +26,8 @@ export default function BernsteinBasisExplorer() {
         xLabel="α"
       />
       <p>Drag along the plot, or focus the dot and press the arrow keys. The dot is the sum of the three heights, so it stays at 1.</p>
-      <table>
-        <caption>Value of q at α = {formatNumber(alpha, 3)} as a weighted average of its coefficients</caption>
+      <div className="table-scroll"><table>
+        <caption>{`Value of q at α = ${formatNumber(alpha, 3)} as a weighted average of its coefficients`}</caption>
         <thead>
           <tr><th scope="col">Label i</th><th scope="col">Weight</th><th scope="col">Coefficient</th><th scope="col">Product</th></tr>
         </thead>
@@ -44,7 +44,7 @@ export default function BernsteinBasisExplorer() {
         <tfoot>
           <tr><th scope="row">Sum</th><td>{formatNumber(weightSum, 4)}</td><td /><td><strong>{formatNumber(value, 5)}</strong></td></tr>
         </tfoot>
-      </table>
+      </table></div>
     </div>
   );
 }

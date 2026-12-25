@@ -4,6 +4,7 @@ import BernsteinPlot from "./BernsteinPlot.tsx";
 import SettledStatus from "./SettledStatus.tsx";
 import { sampleBernstein } from "../lib/bernstein.ts";
 import { formatList, formatNumber } from "../lib/bernstein-plot.ts";
+import { replayEarlyEdits } from "../lib/early-edits.ts";
 import { buildElevation, maxElevationCoefficients, type ElevationVerdict } from "../lib/manual-explorers.ts";
 import { COEFFICIENT_TOLERANCE } from "../lib/polya-ladder.ts";
 
@@ -55,7 +56,7 @@ export default function DegreeElevationExplorer() {
   };
 
   return (
-    <figure className="diagram-frame interactive-figure elevation-explorer">
+    <figure className="diagram-frame interactive-figure elevation-explorer" ref={replayEarlyEdits}>
       <div className="diagram-frame__body explorer-stack">
         <div className="elevation-presets" role="group" aria-label="Example coefficient rows">
           {presets.map((item) => (
@@ -66,7 +67,7 @@ export default function DegreeElevationExplorer() {
         </div>
         <div className="coefficient-inputs">
           <label>
-            Coefficients of S, degree {degree}
+            <span>{`Coefficients of S, degree ${degree}`}</span>
             <input
               aria-describedby={`${id}-help ${id}-error`}
               aria-invalid={Boolean(error)}
@@ -76,7 +77,7 @@ export default function DegreeElevationExplorer() {
             <span className="input-error" id={`${id}-error`} role="alert">{error}</span>
           </label>
           <label>
-            <span>Elevation d = {increment}: degree {degree} → {degree + increment}</span>
+            <span>{`Elevation d = ${increment}: degree ${degree} → ${degree + increment}`}</span>
             <input
               aria-valuetext={`d = ${increment}, degree ${degree + increment}`}
               max={8}
@@ -104,14 +105,14 @@ export default function DegreeElevationExplorer() {
         />
         <div className="elevation-readout">
           <dl>
-            <div><dt>Min coefficient, degree {degree}</dt><dd>{formatNumber(Math.min(...model.original), 4)}</dd><dd>Direct test {originalPasses ? "passes" : "fails"}</dd></div>
-            <div><dt>Min coefficient, degree {degree + increment}</dt><dd>{formatNumber(model.minimum, 4)}</dd><dd>Direct test {model.verdict === "passes" ? "passes" : "fails"}</dd></div>
-            <div><dt>Min of the curve</dt><dd>{formatNumber(model.curveMinimum.y, 4)}</dd><dd>at α = {formatNumber(model.curveMinimum.x, 3)}</dd></div>
+            <div><dt>{`Min coefficient, degree ${degree}`}</dt><dd>{formatNumber(Math.min(...model.original), 4)}</dd><dd>{`Direct test ${originalPasses ? "passes" : "fails"}`}</dd></div>
+            <div><dt>{`Min coefficient, degree ${degree + increment}`}</dt><dd>{formatNumber(model.minimum, 4)}</dd><dd>{`Direct test ${model.verdict === "passes" ? "passes" : "fails"}`}</dd></div>
+            <div><dt>Min of the curve</dt><dd>{formatNumber(model.curveMinimum.y, 4)}</dd><dd>{`at α = ${formatNumber(model.curveMinimum.x, 3)}`}</dd></div>
           </dl>
           <p>{verdictText[model.verdict]}</p>
           <SettledStatus text={`Smallest coefficient at degree ${degree + increment}: ${formatNumber(model.minimum, 4)}. ${verdictText[model.verdict]}`} />
         </div>
-        <p className="elevation-row"><span>Elevated row</span> <code>[{formatList(model.elevated, 4)}]</code></p>
+        <p className="elevation-row"><span>Elevated row</span> <code>{`[${formatList(model.elevated, 4)}]`}</code></p>
       </div>
       <figcaption>Elevation keeps the curve and moves the coefficients toward it. The Direct test for S ≥ 0 requires every coefficient to be at least 0. It can fail at a low degree and pass at a higher one. While the input is invalid, the plot and the results keep the last valid row.</figcaption>
     </figure>

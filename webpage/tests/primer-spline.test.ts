@@ -42,3 +42,10 @@ test("rejects a knot that leaves an empty cell and a row of the wrong length", (
   assert.throws(() => joinCells(safe, 1, false), RangeError);
   assert.throws(() => joinCells([1, 2, 3], 0.5, false), RangeError);
 });
+
+test("a curve that is flat at the knot has the slope 0 on both sides, without rounding noise", () => {
+  for (const knot of [0.23, 0.3, 0.41, 0.77]) {
+    assert.deepEqual(joinCells([0.7, 0.75, 0.8, 0.75, 0.35], knot, true).slopes, [0, 0], `knot ${knot}`);
+  }
+  assert.ok(joinCells([0, 0, 1e-9, 1, 1], 0.5, false).slopes[0] > 0);
+});

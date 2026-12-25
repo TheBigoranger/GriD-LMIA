@@ -30,6 +30,10 @@ const localKatexFonts = [
 ---
 
 <StarlightHead />
+{/* Reading blocked storage throws, which would stop the theme scripts of Starlight. They do handle missing storage. */}
+<script is:inline>
+  try { void localStorage; } catch { Object.defineProperty(window, "localStorage", { value: undefined }); }
+</script>
 {/* One note under every interactive figure. Without scripts the figures keep their server-rendered start. */}
 <noscript>
   <style is:inline>

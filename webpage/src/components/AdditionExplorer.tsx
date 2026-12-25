@@ -9,6 +9,7 @@ import {
 } from "../lib/addition-input.ts";
 import { sampleBernstein } from "../lib/bernstein.ts";
 import { formatList, formatNumber } from "../lib/bernstein-plot.ts";
+import { replayEarlyEdits } from "../lib/early-edits.ts";
 
 /** Explore exact common-degree addition while retaining the last valid plot. */
 export default function AdditionExplorer() {
@@ -21,7 +22,7 @@ export default function AdditionExplorer() {
   const degree = aligned.sum.length - 1;
 
   return (
-    <figure className="diagram-frame interactive-figure">
+    <figure className="diagram-frame interactive-figure" ref={replayEarlyEdits}>
       <div className="diagram-frame__body explorer-stack">
         <div className="coefficient-inputs">
           <label>
@@ -50,9 +51,9 @@ export default function AdditionExplorer() {
         </p>
         <section className="addition-readout" aria-live="polite">
           <p><span>Common degree</span><code>{degree}</code></p>
-          <p><span>Elevated A</span><code>[{formatList(aligned.left)}]</code></p>
-          <p><span>Elevated B</span><code>[{formatList(aligned.right)}]</code></p>
-          <p><span>A + B</span><code>[{aligned.sum.map((value) => formatNumber(value)).join(", ")}]</code></p>
+          <p><span>Elevated A</span><code>{`[${formatList(aligned.left)}]`}</code></p>
+          <p><span>Elevated B</span><code>{`[${formatList(aligned.right)}]`}</code></p>
+          <p><span>A + B</span><code>{`[${aligned.sum.map((value) => formatNumber(value)).join(", ")}]`}</code></p>
         </section>
         <BernsteinPlot
           ariaLabel={`A, B, and their sum, each with its ${degree + 1} coefficients of degree ${degree}`}
