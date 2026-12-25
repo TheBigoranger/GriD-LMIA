@@ -32,7 +32,7 @@ Script: [discrete_time_robust_stability.m](discrete_time_robust_stability.m).
 
 Script: [continuous_time_robust_stability.m](continuous_time_robust_stability.m).
 
-- **Source:** Yu and Duan (2013), Example 4.9.
+- **Source:** Duan and Yu (2013), Example 4.9.
 - **Default:** Constant $P$, Direct.
 - **Comparison:** Quadratic Hurwitz certificate.
 
@@ -40,7 +40,7 @@ Script: [continuous_time_robust_stability.m](continuous_time_robust_stability.m)
 
 Script: [mass_spring_damper_stability.m](mass_spring_damper_stability.m).
 
-- **Source:** Yu and Duan (2013), Example 4.10.
+- **Source:** Duan and Yu (2013), Example 4.10.
 - **Default:** Constant $P$, Direct.
 - **Comparison:** One certified box and one non-certified box.
 
